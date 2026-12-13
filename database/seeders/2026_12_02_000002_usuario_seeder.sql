@@ -1,0 +1,28 @@
+-- Seeder: usuario_seeder (7 registros)
+-- Base: rifas
+SET FOREIGN_KEY_CHECKS=0;
+SET NAMES utf8mb4;
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+INSERT INTO `usuario` (`usuarioId`, `alias`, `email`, `telefono`, `nombres`, `apellidos`, `passwordHash`, `activo`, `creadoEn`) VALUES (1,'admin','admin@rifas.local',NULL,'Administrador','Sistema','$2b$12$viUqEHYk0RmE3LYRD4ShzeO8REs4/7QTQm4whzf2epBM1Z53Clxxa',1,'2026-11-12 06:29:49.032'),(2,'AnaParticipante','participante1@rifas.local','70100002','Ana','Rojas','$2b$10$x4MJGM2eTLjsNFG1P0EiS.lU30la37CuhgBU3z1FAfS2plTz97Hxm',1,'2026-11-12 07:10:41.334'),(3,'OrgSolidario','organizador@rifas.local','70100001','Carlos','Mendoza','$2b$10$x4MJGM2eTLjsNFG1P0EiS.lU30la37CuhgBU3z1FAfS2plTz97Hxm',1,'2026-11-12 07:10:41.334'),(4,'LuisSolidario','participante2@rifas.local','70100003','Luis','Pérez','$2b$10$x4MJGM2eTLjsNFG1P0EiS.lU30la37CuhgBU3z1FAfS2plTz97Hxm',1,'2026-11-12 07:10:41.334'),(5,'DiegoV','participante4@rifas.local','70100006','Diego','Vargas','$2b$10$1VAmIsCgKrut83dijw3vY.lBDhn3ui7/Vr0TUirq77oRtVij78a3S',1,'2026-11-12 08:49:36.950'),(6,'LuciaCausa','organizador2@rifas.local','70100004','Lucía','Salvatierra','$2b$10$1VAmIsCgKrut83dijw3vY.lBDhn3ui7/Vr0TUirq77oRtVij78a3S',1,'2026-11-12 08:49:36.950'),(7,'MariaSolidaria','participante3@rifas.local','70100005','María','Fernández','$2b$10$1VAmIsCgKrut83dijw3vY.lBDhn3ui7/Vr0TUirq77oRtVij78a3S',1,'2026-11-12 08:49:36.951');
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+SET FOREIGN_KEY_CHECKS=1;
