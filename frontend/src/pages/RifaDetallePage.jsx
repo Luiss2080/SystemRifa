@@ -15,6 +15,7 @@ import {
   ShoppingCart,
   Trash2,
   Trophy,
+  Ticket,
 } from 'lucide-react';
 import {
   getDetalleRifa,
@@ -39,150 +40,6 @@ import { useToast } from '../components/ui/Toast.jsx';
 const MAX_SELECCION = 10;
 const BLOQUE_TAMANO = 100;
 const RESERVA_SEGUNDOS_TOTAL = 15 * 60;
-
-const FALLBACK_RIFAS_DETALLE = {
-  1: {
-    rifaId: 1,
-    nombre: 'Gran Rifa Pro Albergue Animal',
-    descripcion:
-      'Apoya el rescate y alimentación de más de 120 perritos rescatados. ¡Gana una motocicleta 0km lista para rodar!',
-    causa: {
-      causaId: 1,
-      nombre: 'Albergue Esperanza Canina',
-      descripcion:
-        'Rescate, alimentación diaria, atención veterinaria y esterilizaciones para animales abandonados.',
-    },
-    precioTicket: '25.00',
-    cantidadTickets: 200,
-    estado: 'ACTIVA',
-    fechaFin: new Date(Date.now() + 42 * 60 * 60 * 1000).toISOString(),
-    conteos: { DISPONIBLE: 120, RESERVADO: 15, VENDIDO: 65 },
-    premios: [
-      {
-        premioId: 1,
-        nombre: 'Motocicleta 150cc 0km Modelo 2026',
-        descripcion: 'Incluye placa, SOAT vigente y trámite de propiedad a nombre del ganador.',
-        valor: '14500.00',
-      },
-      {
-        premioId: 2,
-        nombre: 'Casco Certificado DOT + Guantes',
-        descripcion: 'Kit de protección vial homologado de primera calidad.',
-        valor: '800.00',
-      },
-    ],
-  },
-  2: {
-    rifaId: 2,
-    nombre: 'Rifa Tecnológica Semillas del Saber',
-    descripcion:
-      'Equipamiento de aulas de computación con internet satelital para escuelas comunitarias rurales.',
-    causa: {
-      causaId: 2,
-      nombre: 'Educación Digital Rural',
-      descripcion: 'Dotación de computadoras e internet satelital para escuelas de valles interandinos.',
-    },
-    precioTicket: '20.00',
-    cantidadTickets: 150,
-    estado: 'ACTIVA',
-    fechaFin: new Date(Date.now() + 68 * 60 * 60 * 1000).toISOString(),
-    conteos: { DISPONIBLE: 85, RESERVADO: 10, VENDIDO: 55 },
-    premios: [
-      {
-        premioId: 3,
-        nombre: 'Laptop Lenovo IdeaPad 15" Core i5',
-        descripcion: '16GB RAM, 512GB SSD NVMe, pantalla FHD antirreflejo.',
-        valor: '5200.00',
-      },
-    ],
-  },
-  4: {
-    rifaId: 4,
-    nombre: 'Kit Médico y Hogar Pro-Salud',
-    descripcion:
-      'Financiamiento directo de medicamentos oncológicos e insumos médicos para niños de escasos recursos.',
-    causa: {
-      causaId: 3,
-      nombre: 'Salud y Esperanza Infantil',
-      descripcion: 'Cobertura de medicamentos oncológicos para niños y albergue familiar.',
-    },
-    precioTicket: '15.00',
-    cantidadTickets: 100,
-    estado: 'ACTIVA',
-    fechaFin: new Date(Date.now() + 28 * 60 * 60 * 1000).toISOString(),
-    conteos: { DISPONIBLE: 45, RESERVADO: 8, VENDIDO: 47 },
-    premios: [
-      {
-        premioId: 4,
-        nombre: 'Heladera No Frost 380L + Kit Hogar',
-        descripcion: 'Eficiencia energética A+, dispensador de agua y garantía oficial.',
-        valor: '4800.00',
-      },
-    ],
-  },
-  5: {
-    rifaId: 5,
-    nombre: 'Rifa Gamer y Robótica Educativa',
-    descripcion:
-      'Kits de electrónica y robótica para jóvenes talentos de colegios fiscales en competencias nacionales.',
-    causa: {
-      causaId: 2,
-      nombre: 'Educación Digital Rural',
-      descripcion: 'Laboratorios de ciencia y robótica para escuelas públicas.',
-    },
-    precioTicket: '30.00',
-    cantidadTickets: 100,
-    estado: 'ACTIVA',
-    fechaFin: new Date(Date.now() + 92 * 60 * 60 * 1000).toISOString(),
-    conteos: { DISPONIBLE: 60, RESERVADO: 5, VENDIDO: 35 },
-    premios: [
-      {
-        premioId: 5,
-        nombre: 'Consola Nintendo Switch OLED + Juego',
-        descripcion: 'Edición especial con pantalla OLED de 7 pulgadas y kit de accesorios.',
-        valor: '3800.00',
-      },
-    ],
-  },
-  7: {
-    rifaId: 7,
-    nombre: 'Eco-Rifa Chiquitanía Viva',
-    descripcion:
-      'Reforestación de especies nativas y protección de cuencas de agua afectadas por quemas forestales.',
-    causa: {
-      causaId: 5,
-      nombre: 'Reforestación Chiquitanía',
-      descripcion: 'Siembra comunitaria de árboles y recuperación de bosques.',
-    },
-    precioTicket: '10.00',
-    cantidadTickets: 300,
-    estado: 'ACTIVA',
-    fechaFin: new Date(Date.now() + 110 * 60 * 60 * 1000).toISOString(),
-    conteos: { DISPONIBLE: 210, RESERVADO: 20, VENDIDO: 70 },
-    premios: [
-      {
-        premioId: 6,
-        nombre: 'Bicicleta Montañera Rodado 29',
-        descripcion: 'Cuadro de aluminio, cambios Shimano 21 velocidades y frenos de disco.',
-        valor: '2400.00',
-      },
-    ],
-  },
-};
-
-function generarTicketsFallback(cantidad = 100) {
-  return Array.from({ length: Math.min(cantidad, 200) }, (_, idx) => {
-    const num = idx + 1;
-    let estado = 'DISPONIBLE';
-    if (num % 7 === 0) estado = 'RESERVADO';
-    else if (num % 5 === 0) estado = 'VENDIDO';
-    return {
-      ticketId: num,
-      numeroTicket: num,
-      estado,
-    };
-  });
-}
 
 const INSTRUCCIONES_METODO = {
   TRANSFERENCIA_QR:
@@ -275,7 +132,7 @@ export function RifaDetallePage() {
   const [enviandoPago, setEnviandoPago] = useState(false);
   const [liberando, setLiberando] = useState(false);
 
-  const { data: detalleData, isLoading: loadingDetalle } = useQuery({
+  const { data: detalleData, isLoading: loadingDetalle, error: errorDetalle } = useQuery({
     queryKey: ['rifa-detalle', id],
     queryFn: () => getDetalleRifa(id),
   });
@@ -283,6 +140,7 @@ export function RifaDetallePage() {
   const {
     data: ticketsData,
     isLoading: loadingTickets,
+    isError: errorTickets,
     refetch: refetchTickets,
     isFetching: fetchingTickets,
   } = useQuery({
@@ -299,13 +157,8 @@ export function RifaDetallePage() {
     }
   }, [seleccionados, storageKey]);
 
-  const rifa = detalleData?.rifa || FALLBACK_RIFAS_DETALLE[id] || FALLBACK_RIFAS_DETALLE[1];
-  const tickets = useMemo(() => {
-    if (ticketsData?.items && ticketsData.items.length > 0) {
-      return ticketsData.items;
-    }
-    return generarTicketsFallback(rifa?.cantidadTickets || 100);
-  }, [ticketsData, rifa?.cantidadTickets]);
+  const rifa = detalleData?.rifa;
+  const tickets = useMemo(() => ticketsData?.items || [], [ticketsData]);
 
   // Limpia de la selección los números que ya dejaron de estar DISPONIBLE
   useEffect(() => {
@@ -352,7 +205,27 @@ export function RifaDetallePage() {
     return base.slice(start, start + BLOQUE_TAMANO);
   }, [tickets, bloqueIdx, busquedaNumero, filtroTablero, seleccionados]);
 
-  if (loadingDetalle && !rifa) return <FullPageSpinner message="Cargando detalle de la rifa..." />;
+  if (loadingDetalle) return <FullPageSpinner message="Cargando detalle de la rifa..." />;
+
+  if (!rifa) {
+    const noExiste = errorDetalle?.response?.status === 404;
+    return (
+      <EmptyState
+        icon={Ticket}
+        title={noExiste ? 'Rifa no encontrada' : 'No pudimos cargar la rifa'}
+        description={
+          noExiste
+            ? 'Puede que se haya retirado o que el enlace no sea correcto.'
+            : 'Revisa tu conexión e inténtalo de nuevo en unos minutos.'
+        }
+        action={
+          <Link to={autenticado ? '/explorar' : '/'}>
+            <Button variant="secondary">Volver al catálogo</Button>
+          </Link>
+        }
+      />
+    );
+  }
 
   const rifaAbierta =
     rifa.estado !== 'FINALIZADA' && new Date(rifa.fechaFin).getTime() > Date.now();
@@ -764,7 +637,9 @@ export function RifaDetallePage() {
             <FullPageSpinner message="Cargando números..." />
           ) : ticketsVisibles.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
-              No hay números que coincidan con el filtro actual.
+              {errorTickets
+                ? 'No pudimos cargar los números. Inténtalo de nuevo.'
+                : 'No hay números que coincidan con el filtro actual.'}
             </div>
           ) : (
             <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">

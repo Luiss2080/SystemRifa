@@ -31,105 +31,6 @@ const CATEGORIAS_CAUSAS = [
   'Medio Ambiente',
 ];
 
-const FALLBACK_CAUSAS_PUBLICAS = [
-  {
-    causaId: 1,
-    nombre: 'Albergue Esperanza Canina',
-    categoria: 'Albergues y Rescate Animal',
-    descripcion:
-      'Rescate, alimentación diaria, atención veterinaria y esterilizaciones para más de 120 perritos rescatados de situaciones de maltrato y abandono.',
-    meta: '35000.00',
-    recaudado: '24500.00',
-    rifasCount: 2,
-    beneficiarios: '120 animales protegidos',
-    ubicacion: 'Santa Cruz de la Sierra',
-    entidad: 'Fundación Huellitas con Amor',
-    icono: '🐾',
-    colorStripe: 'from-emerald-600 to-teal-700',
-    colorTag: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  },
-  {
-    causaId: 2,
-    nombre: 'Educación Digital Rural',
-    categoria: 'Educación y Niñez',
-    descripcion:
-      'Equipamiento de aulas de computación con internet satelital y capacitación informática para escuelas comunitarias en los valles interandinos.',
-    meta: '28000.00',
-    recaudado: '18400.00',
-    rifasCount: 1,
-    beneficiarios: '320 estudiantes rurales',
-    ubicacion: 'Cochabamba - Valles',
-    entidad: 'Asociación Semillas del Saber',
-    icono: '💻',
-    colorStripe: 'from-sky-600 to-indigo-700',
-    colorTag: 'bg-sky-50 text-sky-800 border-sky-200',
-  },
-  {
-    causaId: 3,
-    nombre: 'Salud y Esperanza Infantil',
-    categoria: 'Salud y Bienestar',
-    descripcion:
-      'Financiamiento directo de medicamentos oncológicos, quimioterapias y hospedaje para familias de niños en tratamiento especializado.',
-    meta: '50000.00',
-    recaudado: '39200.00',
-    rifasCount: 3,
-    beneficiarios: '45 niños y sus familias',
-    ubicacion: 'La Paz & El Alto',
-    entidad: 'Voluntariado Oncológico Infantil',
-    icono: '❤️',
-    colorStripe: 'from-rose-600 to-pink-700',
-    colorTag: 'bg-rose-50 text-rose-800 border-rose-200',
-  },
-  {
-    causaId: 4,
-    nombre: 'Comedor Comunitario San José',
-    categoria: 'Apoyo Comunitario',
-    descripcion:
-      'Provisión de 180 raciones nutritivas diarias, desayunos escolares y talleres de apoyo escolar para familias en situación de vulnerabilidad extrema.',
-    meta: '18000.00',
-    recaudado: '14100.00',
-    rifasCount: 2,
-    beneficiarios: '180 raciones diarias',
-    ubicacion: 'Santa Cruz - Plan 3000',
-    entidad: 'Comunidad Solidaria San José',
-    icono: '🍲',
-    colorStripe: 'from-amber-600 to-orange-700',
-    colorTag: 'bg-amber-50 text-amber-800 border-amber-200',
-  },
-  {
-    causaId: 5,
-    nombre: 'Reforestación Chiquitanía Viva',
-    categoria: 'Medio Ambiente',
-    descripcion:
-      'Creación de viveros comunitarios de plantines nativos y protección de cuencas de agua vitales afectadas por quemas forestales recurrentes.',
-    meta: '42000.00',
-    recaudado: '29800.00',
-    rifasCount: 1,
-    beneficiarios: '3 comunidades chiquitanas',
-    ubicacion: 'Chiquitanía, Santa Cruz',
-    entidad: 'Eco-Guardianes del Bosque',
-    icono: '🌱',
-    colorStripe: 'from-teal-600 to-emerald-800',
-    colorTag: 'bg-teal-50 text-teal-800 border-teal-200',
-  },
-  {
-    causaId: 6,
-    nombre: 'Rehabilitación Pediátrica y Prótesis',
-    categoria: 'Salud y Bienestar',
-    descripcion:
-      'Sesiones de fisioterapia infantil, donación de sillas de ruedas adaptadas y soporte psicopedagógico continuo para niños con discapacidad motriz.',
-    meta: '32000.00',
-    recaudado: '22800.00',
-    rifasCount: 2,
-    beneficiarios: '65 infantes atendidos',
-    ubicacion: 'Tarija y Chuquisaca',
-    entidad: 'Fundación Pasitos Firmes',
-    icono: '🩺',
-    colorStripe: 'from-indigo-600 to-purple-700',
-    colorTag: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-  },
-];
-
 export function CausasPublicPage() {
   const { autenticado } = useAuth();
   const navigate = useNavigate();
@@ -139,30 +40,15 @@ export function CausasPublicPage() {
   const [orden, setOrden] = useState('rifas');
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['causas-publicas'],
     queryFn: getCausasPublicas,
   });
 
-  // Si la API devuelve causas de base de datos, las complementamos para presentación comercial
-  const causasBase = useMemo(() => {
-    const apiItems = data?.items;
-    if (Array.isArray(apiItems) && apiItems.length > 0) {
-      return apiItems.map((c, idx) => {
-        const fallback = FALLBACK_CAUSAS_PUBLICAS[idx % FALLBACK_CAUSAS_PUBLICAS.length];
-        return {
-          ...fallback,
-          ...c,
-          causaId: c.causaId,
-          nombre: c.nombre || fallback.nombre,
-          descripcion: c.descripcion || fallback.descripcion,
-          meta: c.meta || fallback.meta,
-          rifasCount: c.rifasCount ?? fallback.rifasCount,
-        };
-      });
-    }
-    return FALLBACK_CAUSAS_PUBLICAS;
-  }, [data]);
+  // Solo se muestran los datos que devuelve la API: nada de montos ni entidades de relleno
+  const causasBase = useMemo(() => data?.items || [], [data]);
+  const hayCategorias = causasBase.some((c) => c.categoria);
+  const hayRecaudacion = causasBase.some((c) => c.recaudado != null);
 
   // Filtrado reactivo por categoría, búsqueda y orden
   const causasFiltradas = useMemo(() => {
@@ -258,6 +144,7 @@ export function CausasPublicPage() {
       {/* 2. BARRA DE BÚSQUEDA Y FILTROS COMERCIALES */}
       <section className="space-y-4">
         {/* Chips de Categorías */}
+        {hayCategorias && (
         <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
           {CATEGORIAS_CAUSAS.map((cat) => {
             const activo = categoriaSeleccionada === cat;
@@ -280,6 +167,7 @@ export function CausasPublicPage() {
             );
           })}
         </div>
+        )}
 
         {/* Buscador + Ordenador */}
         <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
@@ -292,7 +180,7 @@ export function CausasPublicPage() {
                 setBusqueda(e.target.value);
                 setPage(1);
               }}
-              placeholder="Buscar por causa, ciudad, beneficiarios o fundación..."
+              placeholder="Buscar por nombre o descripción de la causa..."
               className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-200/50 focus:outline-none"
             />
             {busqueda && (
@@ -319,7 +207,7 @@ export function CausasPublicPage() {
                 className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer"
               >
                 <option value="rifas">Más rifas activas</option>
-                <option value="recaudado">Mayor recaudación</option>
+                {hayRecaudacion && <option value="recaudado">Mayor recaudación</option>}
                 <option value="meta">Mayor meta objetivo</option>
               </select>
             </div>
@@ -345,23 +233,36 @@ export function CausasPublicPage() {
         <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-xs">
           <HeartHandshake className="mx-auto h-12 w-12 text-slate-300" />
           <h3 className="mt-4 text-base font-bold text-slate-800">
-            No encontramos causas con esos criterios
+            {isError
+              ? 'No pudimos cargar las causas'
+              : hayFiltros
+                ? 'No encontramos causas con esos criterios'
+                : 'Todavía no hay causas publicadas'}
           </h3>
           <p className="mt-1 text-xs text-slate-500">
-            Prueba ajustando el término de búsqueda o seleccionando otra categoría.
+            {isError
+              ? 'Inténtalo de nuevo en unos minutos.'
+              : hayFiltros
+                ? 'Prueba con otro término de búsqueda.'
+                : 'Vuelve pronto para conocer las iniciativas que podrás apoyar.'}
           </p>
-          <div className="mt-4">
-            <Button variant="secondary" size="sm" onClick={limpiarFiltros}>
-              Ver todas las causas
-            </Button>
-          </div>
+          {hayFiltros && (
+            <div className="mt-4">
+              <Button variant="secondary" size="sm" onClick={limpiarFiltros}>
+                Ver todas las causas
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {causasPaginadas.map((causa) => {
-            const metaNum = Number(causa.meta) || 1;
+            const metaNum = Number(causa.meta) || 0;
+            const tieneRecaudado = causa.recaudado != null && metaNum > 0;
             const recaudadoNum = Number(causa.recaudado) || 0;
-            const porcentaje = Math.min(100, Math.round((recaudadoNum / metaNum) * 100));
+            const porcentaje = tieneRecaudado
+              ? Math.min(100, Math.round((recaudadoNum / metaNum) * 100))
+              : 0;
 
             return (
               <article
@@ -393,16 +294,12 @@ export function CausasPublicPage() {
                 {/* Contenido descriptivo */}
                 <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-500">
-                      <span className="inline-flex items-center gap-1">
+                    {(causa.ubicacion || causa.entidad) && (
+                      <p className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
                         <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                        {causa.ubicacion || 'Bolivia'}
-                      </span>
-                      <span>·</span>
-                      <span className="truncate text-slate-600 font-medium">
-                        {causa.entidad || 'Iniciativa ciudadana'}
-                      </span>
-                    </div>
+                        {[causa.ubicacion, causa.entidad].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
 
                     <p className="text-xs leading-relaxed text-slate-600 line-clamp-3">
                       {causa.descripcion}
@@ -411,24 +308,30 @@ export function CausasPublicPage() {
 
                   {/* Barra de progreso de recaudación hacia la meta */}
                   <div className="space-y-2 border-t border-slate-100 pt-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-extrabold text-slate-900">
-                        {formatearBs(recaudadoNum)}
-                        <span className="ml-1 text-[11px] font-medium text-slate-500">
-                          de {formatearBs(metaNum)}
-                        </span>
-                      </span>
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
-                        {porcentaje}%
-                      </span>
-                    </div>
+                    {tieneRecaudado ? (
+                      <>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-extrabold text-slate-900">
+                            {formatearBs(recaudadoNum)}
+                            <span className="ml-1 text-[11px] font-medium text-slate-500">
+                              de {formatearBs(metaNum)}
+                            </span>
+                          </span>
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
+                            {porcentaje}%
+                          </span>
+                        </div>
 
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
-                        style={{ width: `${porcentaje}%` }}
-                      />
-                    </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
+                            style={{ width: `${porcentaje}%` }}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-xs font-extrabold text-slate-900">Meta: {formatearBs(metaNum)}</p>
+                    )}
 
                     {causa.beneficiarios && (
                       <p className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
@@ -446,7 +349,7 @@ export function CausasPublicPage() {
                       className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm shadow-emerald-700/20 transition hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800 cursor-pointer"
                     >
                       <Ticket className="h-3.5 w-3.5" />
-                      <span>Ver rifas activas ({causa.rifasCount ?? 1})</span>
+                      <span>Ver rifas activas ({causa.rifasCount ?? 0})</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>

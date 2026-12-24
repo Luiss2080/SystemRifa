@@ -18,160 +18,16 @@ import { getResumenPublico } from '../features/rifas/publicApi.js';
 import { formatearBs, formatearFechaCorta } from '../utils/format.js';
 import { Button } from '../components/ui/Button.jsx';
 
-const FALLBACK_SORTEOS_EXPANDIDOS = [
-  {
-    sorteoId: 101,
-    rifaId: 1,
-    nombreRifa: 'Gran Rifa Pro Albergue Animal',
-    fechaSorteo: '2026-11-12T20:00:00.000Z',
-    numeroGanadorPrincipal: 142,
-    causa: { nombre: 'Albergue Esperanza Canina', categoria: 'Albergues y Rescate Animal' },
-    premioPrincipal: {
-      nombre: 'Motocicleta 150cc 0km Modelo 2026',
-      valor: '14500.00',
-      reclamado: true,
-      fechaEntrega: '2026-11-14T15:30:00.000Z',
-    },
-    premiosCount: 2,
-    ganador: {
-      alias: 'carlos_bo',
-      iniciales: 'CB',
-      ciudad: 'Santa Cruz',
-    },
-    hashAuditoria: 'sha256-e8f49b1a039d7c2b5f8841c769411d61536bca4',
-    totalBoletosParticipantes: 200,
-  },
-  {
-    sorteoId: 102,
-    rifaId: 2,
-    nombreRifa: 'Rifa Tecnológica Semillas del Saber',
-    fechaSorteo: '2026-10-28T19:00:00.000Z',
-    numeroGanadorPrincipal: 87,
-    causa: { nombre: 'Educación Digital Rural', categoria: 'Educación y Niñez' },
-    premioPrincipal: {
-      nombre: 'Laptop Lenovo IdeaPad 15" Core i5',
-      valor: '5200.00',
-      reclamado: true,
-      fechaEntrega: '2026-10-30T11:00:00.000Z',
-    },
-    premiosCount: 1,
-    ganador: {
-      alias: 'mariae_cbba',
-      iniciales: 'ME',
-      ciudad: 'Cochabamba',
-    },
-    hashAuditoria: 'sha256-7a1b9c3f2d84950e18c642f53d9e0184b238ef',
-    totalBoletosParticipantes: 150,
-  },
-  {
-    sorteoId: 103,
-    rifaId: 4,
-    nombreRifa: 'Kit Médico y Hogar Pro-Salud',
-    fechaSorteo: '2026-10-15T21:00:00.000Z',
-    numeroGanadorPrincipal: 34,
-    causa: { nombre: 'Salud y Esperanza Infantil', categoria: 'Salud y Bienestar' },
-    premioPrincipal: {
-      nombre: 'Heladera No Frost 380L + Kit Hogar',
-      valor: '4800.00',
-      reclamado: true,
-      fechaEntrega: '2026-10-18T16:00:00.000Z',
-    },
-    premiosCount: 1,
-    ganador: {
-      alias: 'roberto_lpz',
-      iniciales: 'RL',
-      ciudad: 'La Paz',
-    },
-    hashAuditoria: 'sha256-4c28e93ba91730dff718a5996b12a8019c45b8',
-    totalBoletosParticipantes: 100,
-  },
-  {
-    sorteoId: 104,
-    rifaId: 7,
-    nombreRifa: 'Eco-Rifa Chiquitanía Viva',
-    fechaSorteo: '2026-09-30T18:30:00.000Z',
-    numeroGanadorPrincipal: 56,
-    causa: { nombre: 'Eco-Guardianes del Bosque', categoria: 'Medio Ambiente' },
-    premioPrincipal: {
-      nombre: 'Bicicleta Montañera Rodado 29 + Casco',
-      valor: '2900.00',
-      reclamado: true,
-      fechaEntrega: '2026-10-02T10:30:00.000Z',
-    },
-    premiosCount: 2,
-    ganador: {
-      alias: 'valeria_scz',
-      iniciales: 'VS',
-      ciudad: 'Santa Cruz',
-    },
-    hashAuditoria: 'sha256-91e82f5b40d6c3749a15bc8e390248ad619f72',
-    totalBoletosParticipantes: 250,
-  },
-  {
-    sorteoId: 105,
-    rifaId: 5,
-    nombreRifa: 'Rifa Gamer y Robótica Educativa',
-    fechaSorteo: '2026-09-12T20:00:00.000Z',
-    numeroGanadorPrincipal: 119,
-    causa: { nombre: 'Educación Digital Rural', categoria: 'Educación y Niñez' },
-    premioPrincipal: {
-      nombre: 'Consola Nintendo Switch OLED + 2 Juegos',
-      valor: '3800.00',
-      reclamado: true,
-      fechaEntrega: '2026-09-15T14:00:00.000Z',
-    },
-    premiosCount: 1,
-    ganador: {
-      alias: 'kevin_sucre',
-      iniciales: 'KS',
-      ciudad: 'Sucre',
-    },
-    hashAuditoria: 'sha256-32d845e9a01f78bc4619d853e028bca8711e56',
-    totalBoletosParticipantes: 100,
-  },
-  {
-    sorteoId: 106,
-    rifaId: 3,
-    nombreRifa: 'Pro-Comedor Solidario San José',
-    fechaSorteo: '2026-08-25T19:30:00.000Z',
-    numeroGanadorPrincipal: 62,
-    causa: { nombre: 'Comedor Comunitario San José', categoria: 'Apoyo Comunitario' },
-    premioPrincipal: {
-      nombre: 'Smart TV 55" 4K UHD Samsung',
-      valor: '3600.00',
-      reclamado: true,
-      fechaEntrega: '2026-08-27T17:00:00.000Z',
-    },
-    premiosCount: 1,
-    ganador: {
-      alias: 'patricia_trj',
-      iniciales: 'PT',
-      ciudad: 'Tarija',
-    },
-    hashAuditoria: 'sha256-11f98a44b20ce75390e65c9284da785a932b17',
-    totalBoletosParticipantes: 180,
-  },
-];
-
 export function SorteosPublicPage() {
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('todos');
 
-  const { data: resumenPublico } = useQuery({
+  const { data: resumenPublico, isPending, isError } = useQuery({
     queryKey: ['resumen-publico-sorteos'],
     queryFn: getResumenPublico,
   });
 
-  const sorteosBase = useMemo(() => {
-    const backendSorteos = resumenPublico?.ultimosSorteos;
-    if (backendSorteos && backendSorteos.length > 0) {
-      // Unir sorteos del backend con los datos expandidos de muestra para una experiencia rica
-      const idsExistentes = new Set(backendSorteos.map((s) => s.sorteoId || s.rifaId));
-      const complementarios = FALLBACK_SORTEOS_EXPANDIDOS.filter((f) => !idsExistentes.has(f.sorteoId));
-      return [...backendSorteos, ...complementarios];
-    }
-    return FALLBACK_SORTEOS_EXPANDIDOS;
-  }, [resumenPublico]);
+  const sorteosBase = useMemo(() => resumenPublico?.ultimosSorteos ?? [], [resumenPublico]);
 
   const sorteosFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -199,6 +55,24 @@ export function SorteosPublicPage() {
       return acc + (isNaN(val) ? 3500 : val);
     }, 0);
   }, [sorteosBase]);
+
+  let mensajeVacio = {
+    titulo: 'No se encontraron sorteos',
+    detalle: 'Prueba cambiando los términos de búsqueda o limpiando los filtros.',
+  };
+  if (isPending) {
+    mensajeVacio = { titulo: 'Cargando sorteos...', detalle: 'Estamos consultando los resultados oficiales.' };
+  } else if (isError) {
+    mensajeVacio = {
+      titulo: 'No se pudieron cargar los sorteos',
+      detalle: 'Inténtalo de nuevo en unos minutos.',
+    };
+  } else if (sorteosBase.length === 0) {
+    mensajeVacio = {
+      titulo: 'Todavía no hay sorteos realizados',
+      detalle: 'Cuando se realice el primer sorteo, su resultado y acta aparecerán aquí.',
+    };
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8 py-1 sm:py-2">
@@ -308,10 +182,8 @@ export function SorteosPublicPage() {
         {sorteosFiltrados.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-slate-200 bg-white/70 py-16 text-center">
             <Trophy className="mx-auto h-12 w-12 text-slate-300" />
-            <h3 className="mt-3 text-sm font-bold text-slate-800">No se encontraron sorteos</h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Prueba cambiando los términos de búsqueda o limpiando los filtros.
-            </p>
+            <h3 className="mt-3 text-sm font-bold text-slate-800">{mensajeVacio.titulo}</h3>
+            <p className="mt-1 text-xs text-slate-500">{mensajeVacio.detalle}</p>
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
