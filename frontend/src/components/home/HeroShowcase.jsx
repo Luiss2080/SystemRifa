@@ -34,169 +34,6 @@ const CARD_PALETTES = [
   'from-cyan-600 via-sky-600 to-emerald-700',
 ];
 
-const FALLBACK_SHOWCASE_RIFAS = [
-  {
-    rifaId: 1,
-    nombre: 'Gran Rifa Pro Albergue Animal',
-    causa: { nombre: 'Albergue Esperanza Canina' },
-    premios: [{ nombre: 'Motocicleta 150cc 0km Modelo 2026' }],
-    precioTicket: 25,
-    ticketsDisponibles: 120,
-    cantidadTickets: 200,
-    estado: 'ACTIVA',
-  },
-  {
-    rifaId: 2,
-    nombre: 'Rifa Tecnológica Semillas del Saber',
-    causa: { nombre: 'Educación Digital Rural' },
-    premios: [{ nombre: 'Laptop Lenovo IdeaPad 15" Core i5' }],
-    precioTicket: 20,
-    ticketsDisponibles: 85,
-    cantidadTickets: 150,
-    estado: 'ACTIVA',
-  },
-  {
-    rifaId: 4,
-    nombre: 'Kit Médico y Hogar Pro-Salud',
-    causa: { nombre: 'Salud y Esperanza Infantil' },
-    premios: [{ nombre: 'Heladera No Frost 380L + Kit Hogar' }],
-    precioTicket: 15,
-    ticketsDisponibles: 45,
-    cantidadTickets: 100,
-    estado: 'ACTIVA',
-  },
-  {
-    rifaId: 5,
-    nombre: 'Rifa Gamer y Robótica Educativa',
-    causa: { nombre: 'Robótica y Juventud' },
-    premios: [{ nombre: 'Consola Nintendo Switch OLED + Juego' }],
-    precioTicket: 30,
-    ticketsDisponibles: 60,
-    cantidadTickets: 100,
-    estado: 'ACTIVA',
-  },
-  {
-    rifaId: 7,
-    nombre: 'Eco-Rifa Chiquitanía Viva',
-    causa: { nombre: 'Reforestación Chiquitana' },
-    premios: [{ nombre: 'Bicicleta Montañera Rodado 29' }],
-    precioTicket: 10,
-    ticketsDisponibles: 210,
-    cantidadTickets: 300,
-    estado: 'ACTIVA',
-  },
-];
-
-const FALLBACK_DESTACADAS_CAUSAS = [
-  {
-    causaId: 1,
-    nombre: 'Albergue Esperanza Canina',
-    categoria: 'Albergues y Rescate Animal',
-    descripcion:
-      'Rescate, alimentación diaria, atención veterinaria y esterilizaciones para más de 120 perritos rescatados de situaciones de maltrato y abandono.',
-    meta: '35000.00',
-    recaudado: '24500.00',
-    rifasCount: 2,
-    beneficiarios: '120 animales protegidos',
-    colorStripe: 'from-emerald-600 to-teal-700',
-  },
-  {
-    causaId: 3,
-    nombre: 'Salud y Esperanza Infantil',
-    categoria: 'Salud y Bienestar',
-    descripcion:
-      'Financiamiento directo de medicamentos oncológicos, quimioterapias y soporte integral para niños de familias de escasos recursos.',
-    meta: '50000.00',
-    recaudado: '39200.00',
-    rifasCount: 3,
-    beneficiarios: '45 niños y sus familias',
-    colorStripe: 'from-rose-600 to-pink-700',
-  },
-  {
-    causaId: 2,
-    nombre: 'Educación Digital Rural',
-    categoria: 'Educación y Niñez',
-    descripcion:
-      'Equipamiento de aulas de computación con internet satelital y capacitación informática para escuelas comunitarias en valles interandinos.',
-    meta: '28000.00',
-    recaudado: '18400.00',
-    rifasCount: 1,
-    beneficiarios: '320 estudiantes rurales',
-    colorStripe: 'from-sky-600 to-indigo-700',
-  },
-];
-
-const FALLBACK_SORTEOS_PUBLICOS = [
-  {
-    sorteoId: 101,
-    rifaId: 1,
-    nombreRifa: 'Gran Rifa Pro Albergue Animal',
-    fechaSorteo: '2026-11-12T20:00:00.000Z',
-    numeroGanadorPrincipal: 142,
-    causa: { nombre: 'Albergue Esperanza Canina' },
-    premioPrincipal: {
-      nombre: 'Motocicleta 150cc 0km Modelo 2026',
-      reclamado: true,
-    },
-    premiosCount: 2,
-    ganador: {
-      alias: 'carlos_bo',
-      iniciales: 'C.B.',
-    },
-  },
-  {
-    sorteoId: 102,
-    rifaId: 2,
-    nombreRifa: 'Rifa Tecnológica Semillas del Saber',
-    fechaSorteo: '2026-11-08T19:30:00.000Z',
-    numeroGanadorPrincipal: 87,
-    causa: { nombre: 'Educación Digital Rural' },
-    premioPrincipal: {
-      nombre: 'Laptop Lenovo IdeaPad 15" Core i5',
-      reclamado: true,
-    },
-    premiosCount: 1,
-    ganador: {
-      alias: 'lucia_lp',
-      iniciales: 'L.M.',
-    },
-  },
-  {
-    sorteoId: 103,
-    rifaId: 4,
-    nombreRifa: 'Rifa Kit Médico y Hogar Pro-Salud',
-    fechaSorteo: '2026-11-02T21:00:00.000Z',
-    numeroGanadorPrincipal: 45,
-    causa: { nombre: 'Salud y Esperanza Infantil' },
-    premioPrincipal: {
-      nombre: 'Heladera No Frost 380L + Kit Hogar',
-      reclamado: true,
-    },
-    premiosCount: 2,
-    ganador: {
-      alias: 'roberto_scz',
-      iniciales: 'R.P.',
-    },
-  },
-  {
-    sorteoId: 104,
-    rifaId: 7,
-    nombreRifa: 'Eco-Rifa Chiquitanía Viva',
-    fechaSorteo: '2026-10-25T18:00:00.000Z',
-    numeroGanadorPrincipal: 210,
-    causa: { nombre: 'Reforestación Chiquitana' },
-    premioPrincipal: {
-      nombre: 'Bicicleta Montañera Rodado 29 de Aluminio',
-      reclamado: true,
-    },
-    premiosCount: 1,
-    ganador: {
-      alias: 'mariana_cbba',
-      iniciales: 'M.R.',
-    },
-  },
-];
-
 export function CauseMarqueeTicker({ causas = [], onSelectCausa, fullBleed = true }) {
   const items = useMemo(() => {
     if (!causas || causas.length === 0) return [];
@@ -262,7 +99,7 @@ export function HeroShowcase({
   rifas = [],
   causas = [],
   resumenPublico = null,
-  _loadingRifas = false,
+  loadingRifas = false,
   onSelectCausa,
 }) {
   const navigate = useNavigate();
@@ -279,13 +116,8 @@ export function HeroShowcase({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const displayRifas = useMemo(() => {
-    if (Array.isArray(rifas) && rifas.length > 0) return rifas;
-    return FALLBACK_SHOWCASE_RIFAS;
-  }, [rifas]);
-
   const cards = useMemo(() => {
-    return displayRifas.slice(0, 5).map((r, idx) => ({
+    return (rifas || []).slice(0, 5).map((r, idx) => ({
       id: r.rifaId,
       rifaId: r.rifaId,
       nombre: r.nombre,
@@ -298,7 +130,7 @@ export function HeroShowcase({
       fechaFin: r.fechaFin,
       palette: CARD_PALETTES[idx % CARD_PALETTES.length],
     }));
-  }, [displayRifas]);
+  }, [rifas]);
 
   const metricas = resumenPublico?.metricas;
   const activeIdx = cards.length > 0 ? Math.min(centerIndex, cards.length - 1) : 0;
@@ -383,6 +215,19 @@ export function HeroShowcase({
           {/* Columna Derecha: Carteles / Rifas en Abanico Vertical */}
           <div className="lg:col-span-6">
             <div className="relative isolate mx-auto flex h-[390px] max-w-[560px] items-center justify-center overflow-hidden sm:h-[430px] sm:overflow-visible">
+              {cards.length === 0 && (
+                <div className="w-full max-w-sm rounded-3xl border border-dashed border-emerald-300 bg-white/80 p-8 text-center">
+                  <Ticket className="mx-auto h-10 w-10 text-emerald-600" />
+                  <p className="mt-3 text-base font-extrabold text-slate-900">
+                    {loadingRifas ? 'Cargando rifas...' : 'Pronto habrá nuevas rifas'}
+                  </p>
+                  {!loadingRifas && (
+                    <p className="mt-1 text-xs text-slate-600">
+                      Ahora mismo no hay rifas publicadas. Vuelve pronto para participar.
+                    </p>
+                  )}
+                </div>
+              )}
               {cards.map((card, idx) => {
                 const offset = idx - activeIdx;
                 const isCenter = offset === 0;
@@ -661,8 +506,8 @@ export function HeroShowcase({
 }
 
 export function CausasDestacadasSection({ causas = [], onSelectCausa }) {
-  const listaCausas = causas && causas.length > 0 ? causas : FALLBACK_DESTACADAS_CAUSAS;
-  const destacadas = listaCausas.slice(0, 3);
+  const destacadas = (causas || []).slice(0, 3);
+  if (destacadas.length === 0) return null;
 
   return (
     <section id="causas-destacadas" className="space-y-3.5">
@@ -690,10 +535,13 @@ export function CausasDestacadasSection({ causas = [], onSelectCausa }) {
 
       <div className="grid gap-4 md:grid-cols-3">
         {destacadas.map((causa) => {
-          const cantRifas = causa.rifasCount ?? 1;
-          const metaNum = Number(causa.meta) || 1;
-          const recaudadoNum = Number(causa.recaudado) || Math.round(metaNum * 0.65);
-          const porcentaje = Math.min(100, Math.round((recaudadoNum / metaNum) * 100));
+          const cantRifas = causa.rifasCount ?? 0;
+          const metaNum = Number(causa.meta) || 0;
+          const tieneRecaudado = causa.recaudado != null && metaNum > 0;
+          const recaudadoNum = Number(causa.recaudado) || 0;
+          const porcentaje = tieneRecaudado
+            ? Math.min(100, Math.round((recaudadoNum / metaNum) * 100))
+            : 0;
 
           return (
             <article
@@ -731,24 +579,30 @@ export function CausasDestacadasSection({ causas = [], onSelectCausa }) {
                 </p>
 
                 <div className="space-y-2 border-t border-slate-100 pt-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-extrabold text-slate-900">
-                      {formatearBs(recaudadoNum)}
-                      <span className="ml-1 text-[11px] font-medium text-slate-500">
-                        de {formatearBs(metaNum)}
-                      </span>
-                    </span>
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
-                      {porcentaje}%
-                    </span>
-                  </div>
+                  {tieneRecaudado ? (
+                    <>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-extrabold text-slate-900">
+                          {formatearBs(recaudadoNum)}
+                          <span className="ml-1 text-[11px] font-medium text-slate-500">
+                            de {formatearBs(metaNum)}
+                          </span>
+                        </span>
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
+                          {porcentaje}%
+                        </span>
+                      </div>
 
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
-                      style={{ width: `${porcentaje}%` }}
-                    />
-                  </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
+                          style={{ width: `${porcentaje}%` }}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-xs font-extrabold text-slate-900">Meta: {formatearBs(metaNum)}</p>
+                  )}
 
                   {causa.beneficiarios && (
                     <p className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
@@ -950,7 +804,8 @@ export function LandingFinalCta() {
 }
 
 export function UltimosSorteosSection({ sorteos = [] }) {
-  const listaSorteos = sorteos && sorteos.length > 0 ? sorteos : FALLBACK_SORTEOS_PUBLICOS;
+  const listaSorteos = sorteos || [];
+  if (listaSorteos.length === 0) return null;
 
   return (
     <section id="ultimos-sorteos" className="space-y-3.5">

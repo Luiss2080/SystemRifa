@@ -28,42 +28,6 @@ const ESTADOS_PAGO = [
   { key: 'RECHAZADO', label: 'Rechazados' },
 ];
 
-const FALLBACK_MIS_PAGOS = [
-  {
-    pagoId: 88,
-    rifaId: 1,
-    rifa: { nombre: 'Gran Rifa Pro Albergue Animal' },
-    tickets: [{ ticketId: 101, numeroTicket: 42 }],
-    monto: '25.00',
-    metodo: 'TRANSFERENCIA_QR',
-    referencia: 'QR-BMSC-849201',
-    estado: 'CONFIRMADO',
-    creadoEn: '2026-11-14T15:30:00.000Z',
-  },
-  {
-    pagoId: 89,
-    rifaId: 2,
-    rifa: { nombre: 'Rifa Tecnológica Semillas del Saber' },
-    tickets: [{ ticketId: 103, numeroTicket: 15 }],
-    monto: '20.00',
-    metodo: 'TRANSFERENCIA_BANCARIA',
-    referencia: 'TRF-UNION-491028',
-    estado: 'CONFIRMADO',
-    creadoEn: '2026-11-13T18:20:00.000Z',
-  },
-  {
-    pagoId: 90,
-    rifaId: 1,
-    rifa: { nombre: 'Gran Rifa Pro Albergue Animal' },
-    tickets: [{ ticketId: 102, numeroTicket: 87 }],
-    monto: '25.00',
-    metodo: 'TRANSFERENCIA_QR',
-    referencia: 'QR-PENDIENTE-901',
-    estado: 'PENDIENTE',
-    creadoEn: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
-  },
-];
-
 export function MisPagosPage() {
   const [estado, setEstado] = useState('');
   const [busqueda, setBusqueda] = useState('');
@@ -80,11 +44,7 @@ export function MisPagosPage() {
       }),
   });
 
-  const baseItems = useMemo(() => {
-    const raw = data?.items || [];
-    if (raw.length > 0) return raw;
-    return FALLBACK_MIS_PAGOS;
-  }, [data]);
+  const baseItems = useMemo(() => data?.items || [], [data]);
 
   const itemsFiltrados = useMemo(() => {
     let list = baseItems;
