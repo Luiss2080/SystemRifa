@@ -36,74 +36,6 @@ import {
   RowActionButton,
 } from '../../components/panel/PanelKit.jsx';
 
-const FALLBACK_ADMIN_CAUSAS = [
-  {
-    causaId: 1,
-    nombre: 'Albergue Esperanza Canina',
-    categoria: 'Albergues y Rescate Animal',
-    descripcion:
-      'Rescate, alimentación diaria, atención veterinaria y esterilizaciones para más de 120 perritos rescatados.',
-    meta: '35000.00',
-    recaudado: '24500.00',
-    rifasCount: 2,
-    beneficiarios: '120 animales protegidos',
-    icono: '🐾',
-    colorStripe: 'from-emerald-600 to-teal-700',
-  },
-  {
-    causaId: 2,
-    nombre: 'Educación Digital Rural',
-    categoria: 'Educación y Niñez',
-    descripcion:
-      'Equipamiento de aulas de computación con internet satelital y capacitación para escuelas comunitarias.',
-    meta: '28000.00',
-    recaudado: '18400.00',
-    rifasCount: 1,
-    beneficiarios: '320 estudiantes rurales',
-    icono: '💻',
-    colorStripe: 'from-sky-600 to-indigo-700',
-  },
-  {
-    causaId: 3,
-    nombre: 'Salud y Esperanza Infantil',
-    categoria: 'Salud y Bienestar',
-    descripcion:
-      'Financiamiento directo de medicamentos oncológicos y tratamientos especializados para niños de escasos recursos.',
-    meta: '50000.00',
-    recaudado: '39200.00',
-    rifasCount: 3,
-    beneficiarios: '45 niños y sus familias',
-    icono: '❤️',
-    colorStripe: 'from-rose-600 to-pink-700',
-  },
-  {
-    causaId: 4,
-    nombre: 'Comedor Comunitario San José',
-    categoria: 'Apoyo Comunitario',
-    descripcion:
-      'Provisión de 180 raciones nutritivas diarias y talleres escolares para familias en situación vulnerable.',
-    meta: '18000.00',
-    recaudado: '14100.00',
-    rifasCount: 2,
-    beneficiarios: '180 raciones diarias',
-    icono: '🍲',
-    colorStripe: 'from-amber-600 to-orange-700',
-  },
-  {
-    causaId: 5,
-    nombre: 'Reforestación Chiquitanía Viva',
-    categoria: 'Medio Ambiente',
-    descripcion:
-      'Recuperación de áreas afectadas por incendios forestales mediante siembra comunitaria de especies nativas.',
-    meta: '42000.00',
-    recaudado: '26800.00',
-    rifasCount: 2,
-    beneficiarios: '12 comunidades chiquitanas',
-    icono: '🌿',
-    colorStripe: 'from-teal-600 to-emerald-800',
-  },
-];
-
 export function AdminCausasPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -123,11 +55,7 @@ export function AdminCausasPage() {
   const [aEliminar, setAEliminar] = useState(null);
   const [eliminando, setEliminando] = useState(false);
 
-  const causasBase = useMemo(() => {
-    const raw = data?.items || [];
-    if (raw.length > 0) return raw;
-    return FALLBACK_ADMIN_CAUSAS;
-  }, [data]);
+  const causasBase = useMemo(() => data?.items || [], [data]);
 
   const causasFiltradas = useMemo(() => {
     const q = busqueda.trim().toLowerCase();

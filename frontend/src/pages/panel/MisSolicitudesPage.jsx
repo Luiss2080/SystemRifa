@@ -30,31 +30,6 @@ const ESTADOS_SOLICITUD = [
   { key: 'RECHAZADA', label: 'Rechazadas' },
 ];
 
-const FALLBACK_MIS_SOLICITUDES = [
-  {
-    rifaSolicitadaId: 10,
-    nombre: 'Gran Rifa Pro Albergue Animal',
-    precioTicket: '25.00',
-    cantidadTickets: 200,
-    costoServicio: '100.00',
-    estado: 'APROBADA',
-    referenciaPago: 'DEP-849201',
-    observacion: 'Campaña aprobada con 2 premios validados.',
-    rifaId: 1,
-  },
-  {
-    rifaSolicitadaId: 11,
-    nombre: 'Campaña Solidaria Equipamiento Odontológico',
-    precioTicket: '20.00',
-    cantidadTickets: 150,
-    costoServicio: '100.00',
-    estado: 'PAGO_CONFIRMADO',
-    referenciaPago: 'DEP-BMSC-9921',
-    observacion: 'Comprobante verificado. Pendiente de activación.',
-    rifaId: null,
-  },
-];
-
 export function MisSolicitudesPage() {
   const [estado, setEstado] = useState('');
   const [busqueda, setBusqueda] = useState('');
@@ -71,11 +46,7 @@ export function MisSolicitudesPage() {
       }),
   });
 
-  const baseItems = useMemo(() => {
-    const raw = data?.items || [];
-    if (raw.length > 0) return raw;
-    return FALLBACK_MIS_SOLICITUDES;
-  }, [data]);
+  const baseItems = useMemo(() => data?.items || [], [data]);
 
   const itemsFiltrados = useMemo(() => {
     let raw = [...baseItems];
