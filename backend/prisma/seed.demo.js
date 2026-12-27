@@ -2,6 +2,7 @@ import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
 import { runSeed } from './seed.js';
+import { sembrarNovedades } from './demo.novedades.js';
 
 const prisma = new PrismaClient();
 
@@ -726,6 +727,8 @@ async function main() {
       ]
     });
   }
+
+  if (adminId) await sembrarNovedades(prisma, adminId);
 
   console.log('✅ Seed demo ampliado ejecutado correctamente.');
 }
