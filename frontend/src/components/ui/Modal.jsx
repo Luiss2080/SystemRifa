@@ -107,6 +107,7 @@ export function ConfirmModal({
   variant = 'danger',
   maxWidth = 'max-w-lg',
   loading = false,
+  disabled = false,
   badge = 'Confirmación',
   children,
 }) {
@@ -125,7 +126,7 @@ export function ConfirmModal({
           <Button variant="secondary" size="sm" onClick={onClose} disabled={loading}>
             {cancelText}
           </Button>
-          <Button variant={variant} size="sm" onClick={onConfirm} loading={loading}>
+          <Button variant={variant} size="sm" onClick={onConfirm} loading={loading} disabled={disabled}>
             {confirmText}
           </Button>
         </>
