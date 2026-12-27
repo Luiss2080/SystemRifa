@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Gift, HeartHandshake, Pencil, PiggyBank, Plus, Settings2, Target, Trash2, TrendingUp, Wallet } from 'lucide-react';
 import { Avance } from '../../components/admin/Avance.jsx';
 import { CausaModal } from '../../components/admin/CausaModal.jsx';
-import { useAccion } from '../../components/admin/useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 import {
   PanelFilterBar,
   PanelHero,
@@ -38,7 +38,7 @@ export function AdminCausasPage() {
   const [filtros, setFiltros] = useState(INICIAL);
   const [editando, setEditando] = useState(null);
   const [aEliminar, setAEliminar] = useState(null);
-  const { ejecutar, ocupado } = useAccion('causas-publicas', 'reporte-causas');
+  const [ocupado, ejecutar] = useAccion([['causas-publicas'], ['reporte-causas']]);
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['causas-publicas'],
     queryFn: getCausasPublicas,
@@ -59,7 +59,7 @@ export function AdminCausasPage() {
   }, [causas, filtros]);
 
   async function eliminar() {
-    const listo = await ejecutar(() => eliminarCausaApi(aEliminar.causaId), 'Causa eliminada');
+    const listo = await ejecutar(() => eliminarCausaApi(aEliminar.causaId), { exito: ['Causa eliminada'] });
     if (listo) setAEliminar(null);
   }
 
