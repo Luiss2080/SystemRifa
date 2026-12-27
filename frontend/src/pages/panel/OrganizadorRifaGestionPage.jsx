@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, Clock, ExternalLink, Gift, Lock, Trophy, Wallet } from 'lucide-react';
+import { CalendarClock, Clock, ExternalLink, Gift, Image, Lock, Presentation, Trophy, Users, Wallet } from 'lucide-react';
+import { AficheModal } from '../../components/organizador/AficheModal.jsx';
 import { GanadoresRifa } from '../../components/organizador/GanadoresRifa.jsx';
 import { PremiosRifa } from '../../components/organizador/PremiosRifa.jsx';
 import { SorteoModal } from '../../components/organizador/SorteoModal.jsx';
 import { SorteoRifa } from '../../components/organizador/SorteoRifa.jsx';
 import { TableroNumeros } from '../../components/organizador/TableroNumeros.jsx';
 import { PanelHero, PanelKpiGrid } from '../../components/panel/PanelKit.jsx';
+import { VentasPorDia } from '../../components/panel/VentasPorDia.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState, ErrorState, FullPageSpinner } from '../../components/ui/Feedback.jsx';
@@ -25,6 +27,7 @@ export function OrganizadorRifaGestionPage() {
   const { id } = useParams();
   const { esAdmin, tienePermiso } = useAuth();
   const [sorteando, setSorteando] = useState(false);
+  const [creandoAfiche, setCreandoAfiche] = useState(false);
 
   const detalle = useQuery({ queryKey: ['rifa-detalle', id], queryFn: () => getDetalleRifa(id) });
   const tickets = useQuery({ queryKey: ['rifa-tickets', id], queryFn: () => getTicketsRifa(id) });
@@ -116,6 +119,25 @@ export function OrganizadorRifaGestionPage() {
             <Button to={`/rifas/${id}`} variant="vidrio" size="sm">
               <ExternalLink /> Ver en la web
             </Button>
+            {puede.administrar && (
+              <Button to={`/organizador/participantes?rifa=${id}`} variant="vidrio" size="sm">
+                <Users /> Participantes
+              </Button>
+            )}
+            {!finalizada && (
+              <Button variant="vidrio" size="sm" onClick={() => setCreandoAfiche(true)}>
+                <Image /> Afiche
+              </Button>
+            )}
+            {puede.sortear && (!finalizada || conteos.VENDIDO > 0) && (
+              <Button
+                to={`/organizador/rifas/${id}/sala`}
+                variant={finalizada ? 'vidrio' : 'amber'}
+                size="sm"
+              >
+                <Presentation /> Sala de sorteo
+              </Button>
+            )}
             {finalizada && (
               <Button to={`/rifas/${id}/resultado`} variant="amber" size="sm">
                 <Trophy /> Resultado público
@@ -133,11 +155,13 @@ export function OrganizadorRifaGestionPage() {
           <SorteoRifa rifa={rifa} puede={puede} onSortear={() => setSorteando(true)} />
         </div>
       )}
+      {reporte && <VentasPorDia rifaId={rifa.rifaId} />}
       <TableroNumeros
         rifa={rifa}
         consulta={tickets}
         puedeAnular={!finalizada && puede.administrar}
       />
+      {creandoAfiche && <AficheModal rifa={rifa} onClose={() => setCreandoAfiche(false)} />}
       {sorteando && (
         <SorteoModal
           rifa={rifa}
