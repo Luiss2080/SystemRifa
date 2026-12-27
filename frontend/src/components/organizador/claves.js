@@ -12,3 +12,7 @@ export const clavesRifa = (id) => [
 export const COLORES_BOLILLO = ['ambar', 'verde', 'petroleo'];
 
 export const pasoCierre = ({ fechaFin }) => new Date(fechaFin) <= new Date();
+
+/** Todavía no llega el cierre y quedan números por pagar: sortear ahora es adelantarlo. */
+export const seAdelanta = (rifa) =>
+  !pasoCierre(rifa) && rifa.conteos.DISPONIBLE + rifa.conteos.RESERVADO > 0;
