@@ -113,9 +113,13 @@ function Mega({ grupo }) {
             {grupo.accion.texto} <ArrowRight />
           </Button>
         </div>
-        {grupo.enlaces.map((enlace) => (
-          <EnlaceMenu key={enlace.to} {...enlace} />
-        ))}
+        <div
+          className={`col-span-3 grid gap-3 ${grupo.enlaces.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}
+        >
+          {grupo.enlaces.map((enlace) => (
+            <EnlaceMenu key={enlace.to} {...enlace} />
+          ))}
+        </div>
       </div>
     </div>
   );
