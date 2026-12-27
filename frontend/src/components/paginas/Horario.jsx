@@ -1,18 +1,20 @@
 import { CalendarClock } from 'lucide-react';
-import { HORARIO, atencionAhora } from '../../utils/horario.js';
+import { useAjustes } from '../../hooks/useAjustes.js';
+import { atencionAhora, formatoHora, turnosDeSemana } from '../../utils/horario.js';
 import { Titulo } from '../ui/Titulo.jsx';
 
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 /** La semana se muestra desde el lunes. */
 const ORDEN = [1, 2, 3, 4, 5, 6, 0];
-const INICIO = 8;
-const LARGO = 11;
-
-const hora = (h) => `${String(h).padStart(2, '0')}:00`;
 
 /** Horario semanal en barras, con el día de hoy marcado. */
 export function Horario() {
-  const { dia: hoy, abierto } = atencionAhora();
+  const { horario } = useAjustes().contacto;
+  const { dia: hoy, abierto } = atencionAhora(horario);
+  const turnos = turnosDeSemana(horario);
+  const abiertos = turnos.filter(Boolean);
+  const inicio = Math.min(...abiertos.map(([abre]) => abre));
+  const largo = Math.max(...abiertos.map(([, cierra]) => cierra)) - inicio;
 
   return (
     <section className="tono-petroleo seccion">
@@ -26,7 +28,7 @@ export function Horario() {
         </p>
         <ul className="space-y-1.5">
           {ORDEN.map((dia) => {
-            const turno = HORARIO[dia];
+            const turno = turnos[dia];
             return (
               <li
                 key={dia}
@@ -37,10 +39,13 @@ export function Horario() {
                 <span className="relative h-7 flex-1 rounded-lg bg-petroleo/10">
                   {turno ? (
                     <span
-                      className="absolute inset-y-0 left-0 flex origin-left animate-avance items-center justify-center rounded-lg bg-petroleo text-xs font-bold whitespace-nowrap text-white [animation-duration:900ms]"
-                      style={{ width: `${((turno[1] - INICIO) / LARGO) * 100}%` }}
+                      className="absolute inset-y-0 flex origin-left animate-avance items-center justify-center rounded-lg bg-petroleo text-xs font-bold whitespace-nowrap text-white [animation-duration:900ms]"
+                      style={{
+                        left: `${((turno[0] - inicio) / largo) * 100}%`,
+                        width: `${((turno[1] - turno[0]) / largo) * 100}%`,
+                      }}
                     >
-                      {hora(turno[0])} a {hora(turno[1])}
+                      {formatoHora(turno[0])} a {formatoHora(turno[1])}
                     </span>
                   ) : (
                     <span className="flex h-full items-center justify-center text-xs font-bold text-tinta/65">
