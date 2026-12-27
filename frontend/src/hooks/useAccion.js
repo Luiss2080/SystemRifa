@@ -12,7 +12,7 @@ export function useAccion(claves) {
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  async function ejecutar(accion, { exito, error }) {
+  async function ejecutar(accion, { exito, error = 'No se pudo completar' }) {
     setOcupado(true);
     try {
       const respuesta = await accion();
