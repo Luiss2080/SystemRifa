@@ -16,7 +16,7 @@ import { Button } from '../ui/Button.jsx';
 import { ErrorState, Spinner } from '../ui/Feedback.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { agruparPorRecurso, clavePermiso, nombrePermiso, nombreRecurso, nombreRol } from './etiquetas.js';
-import { useAccion } from './useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 
 const OPCION =
   'flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60';
@@ -41,7 +41,7 @@ export function UsuarioAccesosModal({ usuario, onClose }) {
   const { tienePermiso } = useAuth();
   const puedeRoles = tienePermiso('roles', 'administrar');
   const puedePermisos = tienePermiso('permisos', 'administrar');
-  const { ejecutar, ocupado } = useAccion('admin-usuario-detalle', 'admin-usuarios', 'admin-roles');
+  const [ocupado, ejecutar] = useAccion([['admin-usuario-detalle'], ['admin-usuarios'], ['admin-roles']]);
 
   const detalle = useQuery({
     queryKey: ['admin-usuario-detalle', usuario.usuarioId],
@@ -64,17 +64,10 @@ export function UsuarioAccesosModal({ usuario, onClose }) {
   const efectivos = new Set(detalle.data?.permisosEfectivos);
 
   const alternarRol = ({ rolId, nombre }, tiene) =>
-    ejecutar(
-      () => (tiene ? quitarRolUsuarioApi(id, rolId) : asignarRolUsuarioApi(id, rolId)),
-      `Rol ${tiene ? 'quitado' : 'asignado'}: ${nombreRol(nombre)}`
-    );
+    ejecutar(() => (tiene ? quitarRolUsuarioApi(id, rolId) : asignarRolUsuarioApi(id, rolId)), { exito: [`Rol ${tiene ? 'quitado' : 'asignado'}: ${nombreRol(nombre)}`] });
   const alternarPermiso = (permiso, tiene) =>
-    ejecutar(
-      () =>
-        (tiene ? quitarPermisoUsuarioApi : asignarPermisoUsuarioApi)(id, permiso.permisoId),
-      `Permiso ${tiene ? 'quitado' : 'asignado'}`,
-      nombrePermiso(permiso)
-    );
+    ejecutar(() =>
+        (tiene ? quitarPermisoUsuarioApi : asignarPermisoUsuarioApi)(id, permiso.permisoId), { exito: [`Permiso ${tiene ? 'quitado' : 'asignado'}`, nombrePermiso(permiso)] });
 
   return (
     <Modal
