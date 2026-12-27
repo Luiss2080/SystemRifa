@@ -59,6 +59,11 @@ model Usuario {
   refreshTokens        RefreshToken[]
   histAdmin            HistorialPermiso[]    @relation("HistAdmin")
   histAfectado         HistorialPermiso[]    @relation("HistAfectado")
+  favoritos            Favorito[]
+  novedades            Novedad[]
+  mensajesApoyo        MensajeApoyo[]
+  consultas            Consulta[]            @relation("ConsultaAutor")
+  consultasAtendidas   Consulta[]            @relation("ConsultaResponsable")
 
   @@map("usuario")
 }
@@ -156,6 +161,8 @@ model CausaSolidaria {
   meta        Decimal?         @db.Decimal(12, 2)
   rifas       Rifa[]
   solicitudes RifaSolicitada[]
+  novedades   Novedad[]
+  mensajes    MensajeApoyo[]
 
   @@map("causa_solidaria")
 }
@@ -207,6 +214,8 @@ model Rifa {
   premios   Premio[]
   pagos     Pago[]
   sorteo    Sorteo?
+  favoritos Favorito[]
+  novedades Novedad[]
 
   @@index([estado, fechaFin])
   @@map("rifa")
@@ -336,4 +345,105 @@ model Auditoria {
 
   @@index([entidad, entidadId])
   @@map("auditoria")
+}
+
+enum NovedadTipo {
+  AVANCE
+  ENTREGA
+  AGRADECIMIENTO
+  ANUNCIO
+}
+
+enum MensajeEstado {
+  PENDIENTE
+  PUBLICADO
+  OCULTO
+}
+
+enum ConsultaEstado {
+  NUEVA
+  EN_PROCESO
+  RESUELTA
+}
+
+/// Rifas que una persona guarda para seguirlas.
+model Favorito {
+  usuarioId Int
+  rifaId    Int
+  creadoEn  DateTime @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [usuarioId], onDelete: Cascade)
+  rifa    Rifa    @relation(fields: [rifaId], references: [rifaId], onDelete: Cascade)
+
+  @@id([usuarioId, rifaId])
+  @@index([rifaId])
+  @@map("favorito")
+}
+
+/// Avances y evidencias de una causa. `imagen` guarda una foto comprimida como data URL.
+model Novedad {
+  novedadId  Int         @id @default(autoincrement())
+  autorId    Int
+  causaId    Int?
+  rifaId     Int?
+  tipo       NovedadTipo @default(AVANCE)
+  titulo     String      @db.VarChar(140)
+  contenido  String      @db.Text
+  imagen     String?     @db.MediumText
+  montoUsado Decimal?    @db.Decimal(12, 2)
+  publicada  Boolean     @default(true)
+  creadoEn   DateTime    @default(now())
+
+  autor Usuario         @relation(fields: [autorId], references: [usuarioId])
+  causa CausaSolidaria? @relation(fields: [causaId], references: [causaId], onDelete: SetNull)
+  rifa  Rifa?           @relation(fields: [rifaId], references: [rifaId], onDelete: SetNull)
+
+  @@index([publicada, creadoEn])
+  @@map("novedad")
+}
+
+/// Palabras de ánimo para una causa. Se publican después de revisarlas.
+model MensajeApoyo {
+  mensajeId Int           @id @default(autoincrement())
+  usuarioId Int
+  causaId   Int
+  texto     String        @db.VarChar(280)
+  estado    MensajeEstado @default(PENDIENTE)
+  creadoEn  DateTime      @default(now())
+
+  usuario Usuario        @relation(fields: [usuarioId], references: [usuarioId], onDelete: Cascade)
+  causa   CausaSolidaria @relation(fields: [causaId], references: [causaId], onDelete: Cascade)
+
+  @@index([causaId, estado])
+  @@map("mensaje_apoyo")
+}
+
+/// Consultas enviadas desde el formulario de contacto.
+model Consulta {
+  consultaId    Int            @id @default(autoincrement())
+  usuarioId     Int?
+  responsableId Int?
+  nombre        String         @db.VarChar(120)
+  contacto      String         @db.VarChar(120)
+  motivo        String         @db.VarChar(40)
+  mensaje       String         @db.Text
+  notaInterna   String?        @db.Text
+  estado        ConsultaEstado @default(NUEVA)
+  creadoEn      DateTime       @default(now())
+  atendidaEn    DateTime?
+
+  usuario     Usuario? @relation("ConsultaAutor", fields: [usuarioId], references: [usuarioId], onDelete: SetNull)
+  responsable Usuario? @relation("ConsultaResponsable", fields: [responsableId], references: [usuarioId], onDelete: SetNull)
+
+  @@index([estado, creadoEn])
+  @@map("consulta")
+}
+
+/// Datos del sitio que edita administración: cobro, contacto y anuncio.
+model Ajuste {
+  clave         String   @id @db.VarChar(40)
+  valor         String   @db.MediumText
+  actualizadoEn DateTime @updatedAt
+
+  @@map("ajuste")
 }
