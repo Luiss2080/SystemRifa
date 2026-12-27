@@ -6,6 +6,7 @@ import { resolverAccesoRol } from '../features/auth/roleAccess.js';
 import { useContadores } from '../hooks/useContadores.js';
 import { BarraSuperior } from './panel/BarraSuperior.jsx';
 import { MenuLateral } from './panel/MenuLateral.jsx';
+import { Recorrido } from './panel/Recorrido.jsx';
 
 const CLAVE_MENU = 'rifas_menu_corto';
 const NOMBRE_ROL = {
@@ -77,9 +78,11 @@ export function RoleShell({ children }) {
           contadores={contadores}
           persona={persona}
           onAbrirMenu={() => setAbierto(true)}
+          onSalir={salir}
         />
         {children}
       </div>
+      <Recorrido nombre={usuario?.nombres || usuario?.alias} />
     </div>
   );
 }
