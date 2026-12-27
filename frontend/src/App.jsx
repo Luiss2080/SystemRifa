@@ -42,6 +42,11 @@ const AdminRoles = pagina(() => import('./pages/admin/AdminRolesPage.jsx'), 'Adm
 const AdminPlantillas = pagina(() => import('./pages/admin/AdminPlantillasPage.jsx'), 'AdminPlantillasPage');
 const AdminReportes = pagina(() => import('./pages/admin/AdminReportesPage.jsx'), 'AdminReportesPage');
 const AdminAuditoria = pagina(() => import('./pages/admin/AdminAuditoriaPage.jsx'), 'AdminAuditoriaPage');
+const AdminRifas = pagina(() => import('./pages/admin/AdminRifasPage.jsx'), 'AdminRifasPage');
+const AdminEntregas = pagina(() => import('./pages/admin/AdminEntregasPage.jsx'), 'AdminEntregasPage');
+const Calendario = pagina(() => import('./pages/panel/CalendarioPage.jsx'), 'CalendarioPage');
+const Participantes = pagina(() => import('./pages/panel/ParticipantesPage.jsx'), 'ParticipantesPage');
+const SalaSorteo = pagina(() => import('./pages/panel/SalaSorteoPage.jsx'), 'SalaSorteoPage');
 
 const GESTION_RIFAS = [
   ['rifas', 'administrar'],
@@ -96,6 +101,10 @@ function Rutas() {
       </Route>
 
       <Route element={<RequireAuth />}>
+        {/* Pantalla completa para proyectar: va sin el marco del panel. */}
+        <Route element={<RequirePermiso recurso="sorteos" accion="realizar" />}>
+          <Route path="/organizador/rifas/:id/sala" element={<SalaSorteo />} />
+        </Route>
         <Route element={<PanelLayout />}>
           <Route path="/panel" element={<Resumen />} />
           <Route path="/perfil" element={<Perfil />} />
@@ -110,7 +119,15 @@ function Rutas() {
             <Route path="/organizador/rifas" element={<Rifas />} />
             <Route path="/organizador/rifas/:id" element={<RifaGestion />} />
           </Route>
+          <Route element={<RequirePermiso recurso="rifas" accion="administrar" />}>
+            <Route path="/organizador/participantes" element={<Participantes />} />
+            <Route path="/panel/calendario" element={<Calendario />} />
+          </Route>
+          <Route element={<RequirePermiso recurso="ganadores" accion="publicar" />}>
+            <Route path="/admin/entregas" element={<AdminEntregas />} />
+          </Route>
           <Route element={<RequirePermiso recurso="solicitudes" accion="revisar" />}>
+            <Route path="/admin/rifas" element={<AdminRifas />} />
             <Route path="/admin/solicitudes" element={<AdminSolicitudes />} />
           </Route>
           <Route element={<RequirePermiso recurso="pagos" accion="verificar" />}>
