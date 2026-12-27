@@ -16,7 +16,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { DetallePago } from '../../components/pagos/DetallePago.jsx';
-import { nombreMetodo, nombrePersona } from '../../components/pagos/pagos.js';
 import { ConfirmarPago, RechazarPago } from '../../components/pagos/ResolverPago.jsx';
 import { Numeros } from '../../components/panel/Datos.jsx';
 import {
@@ -33,7 +32,8 @@ import { ErrorState } from '../../components/ui/Feedback.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { getPagosAdminApi } from '../../features/panel/panelApi.js';
 import { useListado, useTotales } from '../../hooks/useListado.js';
-import { formatearBs, formatearFecha } from '../../utils/format.js';
+import { formatearBs, formatearFecha, nombrePersona } from '../../utils/format.js';
+import { metodoPago } from '../../datos/pagos.js';
 
 const ESTADOS = [
   { value: '', label: 'Todos los estados' },
@@ -108,7 +108,7 @@ export function AdminPagosPage() {
       render: (p) => (
         <>
           <p className="font-bold">{p.referencia || 'Sin referencia'}</p>
-          <p className="text-xs text-tinta/65">{nombreMetodo(p.metodo)}</p>
+          <p className="text-xs text-tinta/65">{metodoPago(p.metodo).nombre}</p>
         </>
       ),
     },
