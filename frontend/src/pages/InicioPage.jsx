@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, CalendarClock, Ticket, Trophy } from 'lucide-react';
 import { Agenda } from '../components/inicio/Agenda.jsx';
+import { Apoyo } from '../components/inicio/Apoyo.jsx';
 import { CausasInicio } from '../components/inicio/Causas.jsx';
 import { Cierre } from '../components/inicio/Cierre.jsx';
 import { Cinta } from '../components/inicio/Cinta.jsx';
@@ -114,6 +115,7 @@ export function InicioPage() {
         </section>
       )}
 
+      <Apoyo />
       <Collage />
       <Dudas />
       <Cierre />
