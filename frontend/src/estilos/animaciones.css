@@ -181,18 +181,47 @@
       visibility: hidden;
     }
   }
+  @keyframes pagina {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Capas de color que cruzan la pantalla al cambiar de página. */
+  @keyframes telon {
+    from {
+      transform: translateX(-120%) skewX(-14deg);
+    }
+    to {
+      transform: translateX(120vw) skewX(-14deg);
+    }
+  }
+  @keyframes paralaje {
+    from {
+      transform: translateY(-9%) scale(1.2);
+    }
+    to {
+      transform: translateY(9%) scale(1.2);
+    }
+  }
+  @keyframes voltear {
+    from {
+      opacity: 0;
+      transform: rotateX(-85deg);
+    }
+  }
   @keyframes entrar {
     from {
       opacity: 0;
-      transform: translateY(60px) scale(0.95);
+      transform: var(--entrada, translateY(60px) scale(0.95));
     }
   }
+  /* El margen negativo deja ver la sombra y los bordes girados. */
   @keyframes subrayar {
     from {
-      clip-path: inset(0 100% 0 0);
+      clip-path: inset(-40% 105% -40% -5%);
     }
     to {
-      clip-path: inset(0);
+      clip-path: inset(-40% -5%);
     }
   }
   @keyframes cinta {
