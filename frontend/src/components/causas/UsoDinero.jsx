@@ -40,7 +40,7 @@ export function UsoDinero({ causa, novedades }) {
       </dl>
       <ol className="revelar mt-3 grid gap-2.5 rounded-3xl border border-white/20 bg-white/8 p-4 backdrop-blur-sm">
         {gastos.map((n) => (
-          <li key={n.novedadId}>
+          <li key={n.novedadId} className="min-w-0">
             <Link
               to={`/novedades?ver=${n.novedadId}`}
               className="group block rounded-2xl bg-white p-3.5 text-tinta transition hover:shadow-xl"
