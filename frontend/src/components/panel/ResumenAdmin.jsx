@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, CreditCard, Gift, HeartHandshake, Ticket, Users, Wallet } from 'lucide-react';
+import { ClipboardList, CreditCard, Gift, HeartHandshake, MessageSquareText, Ticket, Users, Wallet } from 'lucide-react';
+import { motivoPorId } from '../../datos/consultas.js';
+import { getConsultasApi } from '../../features/atencion/atencionApi.js';
 import {
   getPagosAdminApi,
   getReporteCausasApi,
@@ -25,6 +27,11 @@ export function ResumenAdmin() {
   const { data: solicitudes } = useQuery({
     queryKey: ['admin-solicitudes', 'resumen'],
     queryFn: () => getSolicitudesAdminApi({ page: 1, limit: FILAS, estado: 'REVISION' }),
+  });
+
+  const { data: consultas } = useQuery({
+    queryKey: ['admin-consultas', 'inicio'],
+    queryFn: () => getConsultasApi({ page: 1, limit: FILAS, estado: 'NUEVA' }),
   });
 
   const rifas = resumen?.rifasPorEstado ?? {};
@@ -63,7 +70,7 @@ export function ResumenAdmin() {
           />
         </PanelCard>
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
         <ListaCorta
           icon={CreditCard}
           title="Pagos por verificar"
@@ -94,6 +101,23 @@ export function ResumenAdmin() {
             detalle: `${s.cantidadTickets} números a ${formatearBs(s.precioTicket)}`,
             extra: formatearFechaCorta(s.fechaFin),
             to: '/admin/solicitudes',
+          }))}
+        />
+        <ListaCorta
+          icon={MessageSquareText}
+          title="Consultas nuevas"
+          subtitle="Mensajes que esperan respuesta"
+          accent="verde"
+          className="lg:max-xl:col-span-2"
+          vacio="No hay consultas nuevas."
+          enlace={{ texto: 'Ir a consultas', to: '/admin/consultas' }}
+          filas={(consultas?.items ?? []).map((c) => ({
+            id: c.consultaId,
+            icon: motivoPorId(c.motivo).icono,
+            titulo: c.nombre,
+            detalle: c.mensaje,
+            extra: formatearFechaCorta(c.creadoEn),
+            to: '/admin/consultas',
           }))}
         />
       </div>
