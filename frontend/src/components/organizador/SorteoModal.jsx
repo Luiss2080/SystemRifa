@@ -7,7 +7,7 @@ import { Bolillo, Chispas } from '../ui/Adornos.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Textarea } from '../ui/Input.jsx';
 import { Modal } from '../ui/Modal.jsx';
-import { clavesRifa, COLORES_BOLILLO, pasoCierre } from './claves.js';
+import { clavesRifa, COLORES_BOLILLO, seAdelanta } from './claves.js';
 import { EsferaSorteo } from './EsferaSorteo.jsx';
 
 const MEZCLA_MS = 2600;
@@ -21,9 +21,7 @@ export function SorteoModal({ rifa, vendidos, onClose }) {
   const [ocupado, ejecutar] = useAccion(clavesRifa(rifa.rifaId));
 
   // Se fija al abrir: la rifa cambia de estado mientras se muestran los ganadores.
-  const [adelantado] = useState(
-    () => !pasoCierre(rifa) && rifa.conteos.DISPONIBLE + rifa.conteos.RESERVADO > 0
-  );
+  const [adelantado] = useState(() => seAdelanta(rifa));
   const cantidad = rifa.conteos.VENDIDO;
   const terminado = Boolean(ganadores) && visibles >= ganadores.length;
   const enCurso = ocupado || (Boolean(ganadores) && !terminado);
