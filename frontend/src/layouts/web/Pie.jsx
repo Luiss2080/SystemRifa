@@ -20,8 +20,8 @@ export function Pie() {
     <footer className="noche relative isolate overflow-hidden">
       <Franja />
       <Chispas />
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-9 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr_1.25fr] lg:gap-0 lg:divide-x lg:divide-white/15 lg:px-8">
-        <div className="lg:pr-6">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-7 px-4 py-9 lg:grid-cols-[1.35fr_1fr_1fr_1fr_1.25fr] lg:gap-0 lg:divide-x lg:divide-white/15 lg:px-8">
+        <div className="max-lg:col-span-2 lg:pr-6">
           <BrandLogo dark size="lg" />
           <p className="mt-3 text-sm text-white/80">
             Rifas para apoyar causas reales, con pagos verificados y resultados públicos.
@@ -60,7 +60,7 @@ export function Pie() {
           </nav>
         ))}
 
-        <address className="not-italic lg:pl-6">
+        <address className="min-w-0 not-italic lg:pl-6">
           <h2 className="text-sm font-extrabold">Contacto</h2>
           <ul className="mt-3 space-y-2.5 text-sm text-white/80">
             <Dato icono={MapPin}>{CONTACTO.ciudad}</Dato>
