@@ -25,7 +25,7 @@ export function BarrasDinero({ datos, color = 'verde' }) {
           <YAxis
             type="category"
             dataKey="nombre"
-            width={132}
+            width={150}
             axisLine={false}
             tickLine={false}
             tick={{ fontSize: 11.5, fill: TINTA }}
