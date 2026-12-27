@@ -15,10 +15,12 @@ export function LineaTiempo({ novedades }) {
       {novedades.map((novedad, i) => {
         const { icono: Icono, acento } = tipoNovedad(novedad.tipo);
         const derecha = i % 2 === 1;
+        // Sin pareja al lado, la última ocupa todo el ancho y tapa el final de la línea.
+        const sola = !derecha && i === novedades.length - 1;
         return (
-          <li key={novedad.novedadId} className={`relative ${acento} ${derecha ? 'lg:top-10' : ''}`}>
+          <li key={novedad.novedadId} className={`relative ${acento} ${derecha ? 'lg:top-10' : ''} ${sola ? 'lg:top-10 lg:col-span-2' : ''}`}>
             <span
-              className={`absolute top-6 -left-9 z-10 flex size-7 items-center justify-center rounded-full border-2 border-white bg-(--acento) text-(--sobre-acento) shadow-lg lg:size-9 ${
+              className={`absolute top-6 -left-9 z-10 flex size-7 items-center justify-center rounded-full border-2 border-white bg-(--acento) text-(--sobre-acento) shadow-lg lg:size-9 ${sola ? 'lg:hidden' : ''} ${
                 derecha
                   ? 'lg:-left-10 lg:-translate-x-1/2'
                   : 'lg:-right-10 lg:left-auto lg:translate-x-1/2'
