@@ -15,7 +15,10 @@ export function TarjetaCausa({ causa }) {
     <article
       className={`inclina group flex flex-col overflow-hidden rounded-3xl border border-b-4 border-tinta/10 border-b-(--acento) bg-white shadow-lg shadow-tinta/10 hover:-translate-y-1.5 hover:shadow-2xl ${acento}`}
     >
-      <div className="relative h-40 overflow-hidden bg-(--acento)">
+      <Link
+        to={`/causas/${causaId}`}
+        className="relative block h-40 shrink-0 overflow-hidden bg-(--acento)"
+      >
         <img
           src={fotoCausa(id)}
           alt=""
@@ -32,7 +35,10 @@ export function TarjetaCausa({ causa }) {
         <h3 className="absolute inset-x-4 bottom-3 font-titulo text-lg leading-tight font-extrabold text-white">
           {nombre}
         </h3>
-      </div>
+        <span className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-white text-(--acento-texto) shadow-lg transition group-hover:rotate-0 -rotate-45">
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </span>
+      </Link>
       <div className="flex flex-1 flex-col p-4">
         <p className="line-clamp-3 text-sm text-tinta/75">{descripcion}</p>
         <div className="mt-auto pt-4">
