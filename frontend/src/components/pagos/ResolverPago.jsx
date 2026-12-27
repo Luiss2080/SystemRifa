@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { verificarPagoAdminApi } from '../../features/panel/panelApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
-import { formatearBs } from '../../utils/format.js';
+import { formatearBs, nombrePersona } from '../../utils/format.js';
 import { Numeros } from '../panel/Datos.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Textarea } from '../ui/Input.jsx';
 import { ConfirmModal, Modal } from '../ui/Modal.jsx';
-import { nombrePersona } from './pagos.js';
 
 const CLAVES = [['admin-pagos'], ['contador', 'pagos'], ['reporte-resumen'], ['reporte-causas']];
 const MOTIVOS = [
