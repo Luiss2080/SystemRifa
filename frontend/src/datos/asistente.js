@@ -88,12 +88,21 @@ export function temaPorId(id) {
   return TEMAS.find((t) => t.id === id);
 }
 
+/** Palabras que aparecen en casi cualquier pregunta: valen menos que las propias de un tema. */
+const GENERICAS = new Set(['rifa', 'premio', 'numero', 'ticket', 'bolet', 'causa', 'cuenta']);
+
+function puntuar(claves, texto) {
+  return claves
+    .filter((clave) => texto.includes(clave))
+    .reduce((suma, clave) => suma + (GENERICAS.has(clave) ? 1 : 2), 0);
+}
+
 /** Busca el tema con más palabras en común con la pregunta. */
 export function responder(pregunta) {
   const texto = sinTildes(pregunta);
   const mejor = TEMAS.map((tema) => ({
     tema,
-    puntos: tema.claves.filter((clave) => texto.includes(clave)).length,
+    puntos: puntuar(tema.claves, texto),
   })).sort((a, b) => b.puntos - a.puntos)[0];
   if (mejor.puntos > 0) return mejor.tema;
   const cortesia = CORTESIAS.find(([patron]) => patron.test(texto));
