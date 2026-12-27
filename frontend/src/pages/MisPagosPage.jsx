@@ -19,6 +19,7 @@ import {
 import { ModalDetallePago } from '../components/cuenta/ModalDetallePago.jsx';
 import {
   PanelFilterBar,
+  PanelHero,
   PanelKpiGrid,
   RowActionButton,
   RowActions,
@@ -145,6 +146,13 @@ export function MisPagosPage() {
 
   return (
     <>
+      <PanelHero
+        icon={CreditCard}
+        sobre="Participar"
+        title="Tus pagos"
+        resalte="enviados"
+        subtitle="Mira en qué estado está cada comprobante."
+      />
       <PanelKpiGrid
         items={[
           { label: 'Aporte confirmado', value: suma(de('CONFIRMADO')), icon: Wallet, trendText: 'A causas solidarias' },
