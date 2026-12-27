@@ -8,5 +8,6 @@ export const METODOS_PAGO = [
 ];
 
 export function metodoPago(id) {
-  return METODOS_PAGO.find((m) => m.id === id) || { id, texto: id, nombre: id, icon: Banknote };
+  const nombre = id || 'Sin método';
+  return METODOS_PAGO.find((m) => m.id === id) || { id, texto: nombre, nombre, icon: Banknote };
 }
