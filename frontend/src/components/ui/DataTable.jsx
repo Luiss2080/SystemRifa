@@ -77,7 +77,7 @@ export function DataTable({
                   <th
                     key={key}
                     scope="col"
-                    className={`px-4 py-3 text-center whitespace-nowrap ${headerClassName}`}
+                    className={`px-3 py-3 text-center whitespace-nowrap ${headerClassName}`}
                   >
                     <span className="inline-flex items-center justify-center gap-1.5">
                       {IconoCol && (
@@ -96,7 +96,7 @@ export function DataTable({
                   className="transition-[background-color,box-shadow] hover:bg-(--acento)/8 hover:shadow-[inset_3px_0_0_var(--acento)]"
                 >
                   {columns.map((col) => (
-                    <td key={col.key} className={`px-4 py-2.5 ${col.cellClassName || ''}`}>
+                    <td key={col.key} className={`px-3 py-2.5 ${col.cellClassName || ''}`}>
                       {col.render ? col.render(fila) : fila[col.key]}
                     </td>
                   ))}
