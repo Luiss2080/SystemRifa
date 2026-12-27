@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   Mail,
   Megaphone,
+  Newspaper,
   PackageCheck,
   ShieldCheck,
   Store,
@@ -70,6 +71,7 @@ const SECCIONES = [
       { texto: 'Participantes', to: '/organizador/participantes', icono: Users, detalle: 'Quiénes compraron y reservaron', permiso: [['rifas', 'administrar']] },
       { texto: 'Calendario', to: '/panel/calendario', icono: CalendarDays, detalle: 'Inicios, cierres y sorteos', permiso: [['rifas', 'administrar']] },
       { texto: 'Entregas', to: '/admin/entregas', icono: PackageCheck, detalle: 'Premios por entregar', permiso: [['ganadores', 'publicar']], contador: 'entregas', urgente: true },
+      { texto: 'Novedades', to: '/panel/novedades', icono: Newspaper, detalle: 'Avances y evidencias', permiso: [['novedades', 'publicar']] },
       { texto: 'Nueva solicitud', to: '/solicitudes/nueva', icono: FilePlus2, detalle: 'Proponer una rifa', permiso: [['solicitudes', 'crear']] },
       { texto: 'Mis solicitudes', to: '/solicitudes/mias', icono: FolderKanban, detalle: 'Estado de tus propuestas', permiso: [['solicitudes', 'crear']] },
     ],
@@ -128,6 +130,7 @@ const OTRAS = { texto: 'Rifas Solidarias', icono: Gift, color: 'verde', seccion:
 /** Páginas de la web que no están en el menú del panel. */
 const TITULOS_WEB = {
   '/causas': 'Causas solidarias',
+  '/novedades': 'Novedades de las causas',
   '/garantias': 'Garantías',
   '/como-funciona': 'Cómo funciona',
   '/preguntas-frecuentes': 'Preguntas frecuentes',
@@ -141,6 +144,7 @@ export function moduloDe(ruta) {
   const candidatos = SECCIONES.flatMap(({ titulo, color, modulos }) =>
     modulos.map((m) => ({ ...m, seccion: titulo, color }))
   ).filter(({ to }) => ruta === to || ruta.startsWith(`${to}/`));
+  if (ruta.startsWith('/causas/')) return { ...OTRAS, texto: 'Causa solidaria' };
   if (ruta.startsWith('/rifas/')) {
     const texto = ruta.endsWith('/resultado') ? 'Resultado del sorteo' : 'Detalle de la rifa';
     return { ...moduloDe('/explorar'), texto };
