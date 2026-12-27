@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { KeyRound, Mail, Megaphone, Power, Settings2, ShieldCheck, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
 import { nombreRol } from '../../components/admin/etiquetas.js';
-import { useAccion } from '../../components/admin/useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 import { UsuarioAccesosModal } from '../../components/admin/UsuarioAccesosModal.jsx';
 import { UsuarioNuevoModal } from '../../components/admin/UsuarioNuevoModal.jsx';
 import {
@@ -45,7 +45,7 @@ export function AdminUsuariosPage() {
   const [creando, setCreando] = useState(false);
   const [accesos, setAccesos] = useState(null);
   const [aCambiar, setACambiar] = useState(null);
-  const { ejecutar, ocupado } = useAccion('admin-usuarios');
+  const [ocupado, ejecutar] = useAccion([['admin-usuarios']]);
 
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['admin-usuarios', { ...filtros, page }],
@@ -73,11 +73,7 @@ export function AdminUsuariosPage() {
 
   async function cambiarEstado() {
     const activar = !aCambiar.activo;
-    const listo = await ejecutar(
-      () => cambiarActivoUsuarioApi(aCambiar.usuarioId, activar),
-      activar ? 'Cuenta activada' : 'Cuenta desactivada',
-      `@${aCambiar.alias}`
-    );
+    const listo = await ejecutar(() => cambiarActivoUsuarioApi(aCambiar.usuarioId, activar), { exito: [activar ? 'Cuenta activada' : 'Cuenta desactivada', `@${aCambiar.alias}`] });
     if (listo) setACambiar(null);
   }
 
