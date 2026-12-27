@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellRing, CheckCheck, MailCheck } from 'lucide-react';
 import { TarjetaAviso } from '../components/cuenta/TarjetaAviso.jsx';
-import { PanelFilterBar, PanelKpiGrid } from '../components/panel/PanelKit.jsx';
+import { PanelFilterBar, PanelHero, PanelKpiGrid } from '../components/panel/PanelKit.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { EmptyState, ErrorState } from '../components/ui/Feedback.jsx';
 import { PaginationCard } from '../components/ui/Paginacion.jsx';
@@ -72,6 +72,13 @@ export function NotificacionesPage() {
 
   return (
     <>
+      <PanelHero
+        icon={Bell}
+        sobre="Mi cuenta"
+        title="Avisos"
+        resalte="de tu cuenta"
+        subtitle="Reservas, pagos y sorteos que te interesan."
+      />
       <PanelKpiGrid
         items={[
           { label: 'Avisos recibidos', value: avisos.length, icon: BellRing, trendText: 'En total' },
