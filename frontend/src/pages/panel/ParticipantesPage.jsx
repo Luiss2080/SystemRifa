@@ -109,7 +109,7 @@ const COLUMNAS = [
     render: (p) =>
       p.premios.length ? (
         <Badge color={p.premios.every((x) => x.entregado) ? 'emerald' : 'amber'}>
-          {p.premios.map((x) => x.nombre).join(', ')}
+          {p.premios.length === 1 ? p.premios[0].nombre : `Ganó ${p.premios.length} premios`}
         </Badge>
       ) : (
         <span className="text-tinta/50">—</span>
