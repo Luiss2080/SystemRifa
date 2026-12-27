@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CheckCheck, Send, X } from 'lucide-react';
-import { CONTACTO, enlaceWhatsApp } from '../../datos/contacto.js';
+import { useAjustes } from '../../hooks/useAjustes.js';
 import { LogoWhatsApp } from './LogoWhatsApp.jsx';
 
 const MOTIVOS = [
@@ -12,6 +12,7 @@ const MOTIVOS = [
 
 /** Ventana para preparar el mensaje antes de abrir WhatsApp. */
 export function WhatsApp({ onCerrar }) {
+  const { contacto, enlaceWhatsApp } = useAjustes();
   const [mensaje, setMensaje] = useState(MOTIVOS[0][1]);
 
   return (
@@ -25,7 +26,7 @@ export function WhatsApp({ onCerrar }) {
         </span>
         <div className="flex-1">
           <p className="font-extrabold">Atención por WhatsApp</p>
-          <p className="text-xs text-white/85">{CONTACTO.telefono}</p>
+          <p className="text-xs text-white/85">{contacto.telefono}</p>
         </div>
         <button
           type="button"
@@ -74,7 +75,7 @@ export function WhatsApp({ onCerrar }) {
         >
           <Send className="size-4" aria-hidden="true" /> Abrir WhatsApp
         </a>
-        <p className="mt-2 text-center text-[11px] text-tinta/65">{CONTACTO.horario}</p>
+        <p className="mt-2 text-center text-[11px] text-tinta/65">{contacto.textoHorario}</p>
       </div>
     </section>
   );
