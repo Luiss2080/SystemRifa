@@ -2,12 +2,13 @@ import { AppError } from '../utils/AppError.js';
 import { formatDecimal } from '../utils/money.js';
 import * as causaRepo from '../repositories/causa.repository.js';
 
-function formatCausa(causa) {
+function formatCausa(causa, recaudado) {
   return {
     causaId: causa.causaId,
     nombre: causa.nombre,
     descripcion: causa.descripcion,
     meta: formatDecimal(causa.meta),
+    ...(recaudado !== undefined ? { recaudado: formatDecimal(recaudado) } : {}),
     ...(causa._count
       ? {
           rifasCount: causa._count.rifas,
@@ -18,8 +19,11 @@ function formatCausa(causa) {
 }
 
 export async function listarCausas() {
-  const items = await causaRepo.findAllCausas();
-  return { items: items.map(formatCausa) };
+  const [items, recaudadoPorCausa] = await Promise.all([
+    causaRepo.findAllCausas(),
+    causaRepo.sumRecaudadoPorCausa()
+  ]);
+  return { items: items.map((c) => formatCausa(c, recaudadoPorCausa.get(c.causaId) ?? 0)) };
 }
 
 export async function obtenerCausa(causaId) {
