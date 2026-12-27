@@ -1,0 +1,13 @@
+/** Consultas que cambian cuando se modifica una rifa. */
+export const clavesRifa = (id) => [
+  ['rifa-detalle', String(id)],
+  ['rifa-tickets', String(id)],
+  ['reporte-rifa', String(id)],
+  ['rifa-resultado', String(id)],
+  ['mis-rifas'],
+];
+
+/** Colores de los bolillos, por turnos. */
+export const COLORES_BOLILLO = ['ambar', 'verde', 'petroleo'];
+
+export const pasoCierre = ({ fechaFin }) => new Date(fechaFin) <= new Date();
