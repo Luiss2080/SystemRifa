@@ -89,3 +89,22 @@ export function deDatetimeLocalLaPazAUtcIso(valorLocal) {
   return fecha.toISOString();
 }
 
+
+/** Texto en minúsculas y sin tildes, para comparar búsquedas. */
+export function sinTildes(texto) {
+  return String(texto ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** Tiempo que falta hasta una fecha: «3 días», «5 h», «12 min» o «Cerrada». */
+export function tiempoRestante(isoUtc, ahora = Date.now()) {
+  const minutos = Math.floor((new Date(isoUtc).getTime() - ahora) / 60_000);
+  if (Number.isNaN(minutos)) return '—';
+  if (minutos <= 0) return 'Cerrada';
+  if (minutos < 60) return `${minutos} min`;
+  if (minutos < 48 * 60) return `${Math.floor(minutos / 60)} h`;
+  return `${Math.floor(minutos / (60 * 24))} días`;
+}
