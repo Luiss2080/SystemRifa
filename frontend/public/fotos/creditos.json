@@ -28,5 +28,23 @@
     "autor": "melvil",
     "licencia": "CC BY-SA 4.0",
     "fuente": "https://commons.wikimedia.org/wiki/File:Stethoscope-ja-2019.jpg"
+  },
+  "alimento": {
+    "titulo": "Vegetables at vegetable market, Havelock Island, Andamans.jpg",
+    "autor": "Vyacheslav Argenberg",
+    "licencia": "CC BY 4.0",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Vegetables_at_vegetable_market,_Havelock_Island,_Andamans.jpg"
+  },
+  "educacion": {
+    "titulo": "Classroom in the U.S.jpg",
+    "autor": "Marie from Malang, East Java, Indonesia",
+    "licencia": "CC BY-SA 2.0",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Classroom_in_the_U.S.jpg"
+  },
+  "hogar": {
+    "titulo": "Holding hands by wall (Unsplash).jpg",
+    "autor": "freestocks.org freestocks",
+    "licencia": "CC0",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Holding_hands_by_wall_(Unsplash).jpg"
   }
 }
