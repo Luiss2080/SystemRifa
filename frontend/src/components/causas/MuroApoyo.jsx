@@ -9,6 +9,7 @@ import { Titulo } from '../ui/Titulo.jsx';
 import { FormularioApoyo } from './FormularioApoyo.jsx';
 
 const DE_ENTRADA = 6;
+const POCOS = 3;
 
 /** Muro de una causa: mensajes ya revisados y el formulario para sumar uno. */
 export function MuroApoyo({ causaId }) {
@@ -34,22 +35,8 @@ export function MuroApoyo({ causaId }) {
         </div>
         <div>
           {isError && <ErrorState onRetry={refetch} />}
-          {isSuccess && mensajes.length === 0 && (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-(--acento) bg-white/70 p-9 text-center">
-              <MessageCircleHeart
-                className="size-11 animate-flotar text-(--acento-texto)"
-                aria-hidden="true"
-              />
-              <p className="font-titulo text-lg font-extrabold">
-                Este muro espera su primer mensaje
-              </p>
-              <p className="max-w-sm text-sm text-tinta/75">
-                Unas palabras tuyas pueden animar a quienes trabajan por esta causa.
-              </p>
-            </div>
-          )}
           {visibles.length > 0 && (
-            <div className="escalonado gap-4 sm:columns-2">
+            <div className={`escalonado gap-4 ${visibles.length >= POCOS ? 'sm:columns-2' : ''}`}>
               {visibles.map((m, i) => (
                 <TarjetaMensaje
                   key={m.mensajeId}
@@ -58,6 +45,22 @@ export function MuroApoyo({ causaId }) {
                   className="mb-4 break-inside-avoid"
                 />
               ))}
+            </div>
+          )}
+          {isSuccess && mensajes.length < POCOS && (
+            <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-(--acento) bg-white/70 p-9 text-center">
+              <MessageCircleHeart
+                className="size-11 animate-flotar text-(--acento-texto)"
+                aria-hidden="true"
+              />
+              <p className="font-titulo text-lg font-extrabold">
+                {mensajes.length
+                  ? 'Queda lugar para el tuyo'
+                  : 'Este muro espera su primer mensaje'}
+              </p>
+              <p className="max-w-sm text-sm text-tinta/75">
+                Unas palabras tuyas pueden animar a quienes trabajan por esta causa.
+              </p>
             </div>
           )}
           {!todos && mensajes.length > DE_ENTRADA && (
