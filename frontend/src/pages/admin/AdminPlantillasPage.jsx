@@ -4,7 +4,7 @@ import { Bell, Braces, CircleCheck, CirclePause, Eye, Mail, MessageSquareText, P
 import { Interruptor } from '../../components/admin/Interruptor.jsx';
 import { PlantillaModal } from '../../components/admin/PlantillaModal.jsx';
 import { evento, nombreVariable } from '../../components/admin/plantillas.js';
-import { useAccion } from '../../components/admin/useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 import { VistaPlantilla } from '../../components/admin/VistaPlantilla.jsx';
 import { colorPanel } from '../../components/panel/colores.js';
 import {
@@ -26,7 +26,7 @@ export function AdminPlantillasPage() {
   const [estado, setEstado] = useState('todas');
   const [editando, setEditando] = useState(null);
   const [viendo, setViendo] = useState(null);
-  const { ejecutar, ocupado } = useAccion('admin-plantillas');
+  const [ocupado, ejecutar] = useAccion([['admin-plantillas']]);
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['admin-plantillas'],
     queryFn: getTiposNotificacionApi,
@@ -43,11 +43,7 @@ export function AdminPlantillasPage() {
   const activas = plantillas.filter((p) => p.estaActivo).length;
 
   const alternar = (p) =>
-    ejecutar(
-      () => actualizarTipoNotificacionApi(p.tipoNotificacionId, { estaActivo: !p.estaActivo }),
-      p.estaActivo ? 'Aviso en pausa' : 'Aviso activado',
-      evento(p.codigo).nombre
-    );
+    ejecutar(() => actualizarTipoNotificacionApi(p.tipoNotificacionId, { estaActivo: !p.estaActivo }), { exito: [p.estaActivo ? 'Aviso en pausa' : 'Aviso activado', evento(p.codigo).nombre] });
 
   const columnas = [
     {
