@@ -108,3 +108,9 @@ export function tiempoRestante(isoUtc, ahora = Date.now()) {
   if (minutos < 48 * 60) return `${Math.floor(minutos / 60)} h`;
   return `${Math.floor(minutos / (60 * 24))} días`;
 }
+
+/** Nombre completo de una cuenta o, si no lo hay, su alias. */
+export function nombrePersona(usuario) {
+  if (!usuario) return 'Sin datos';
+  return [usuario.nombres, usuario.apellidos].filter(Boolean).join(' ') || `@${usuario.alias}`;
+}
