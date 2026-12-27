@@ -4,24 +4,20 @@ import { crearRolApi } from '../../features/panel/panelApi.js';
 import { Button } from '../ui/Button.jsx';
 import { Input, Textarea } from '../ui/Input.jsx';
 import { Modal } from '../ui/Modal.jsx';
-import { useAccion } from './useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 
 export function RolModal({ onClose }) {
   const [form, setForm] = useState({ nombre: '', descripcion: '' });
-  const { ejecutar, ocupado } = useAccion('admin-roles');
+  const [ocupado, ejecutar] = useAccion([['admin-roles']]);
   const cambiar = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   async function crear(e) {
     e.preventDefault();
-    const listo = await ejecutar(
-      () =>
+    const listo = await ejecutar(() =>
         crearRolApi({
           nombre: form.nombre.trim().toUpperCase(),
           descripcion: form.descripcion.trim() || null,
-        }),
-      'Rol creado',
-      'Ahora asígnale permisos en la matriz.'
-    );
+        }), { exito: ['Rol creado', 'Ahora asígnale permisos en la matriz.'] });
     if (listo) onClose();
   }
 
