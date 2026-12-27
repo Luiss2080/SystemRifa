@@ -20,7 +20,7 @@ export function BarrasDinero({ datos, color = 'verde' }) {
   return (
     <>
       <ResponsiveContainer width="100%" height={Math.max(150, datos.length * 42)}>
-        <BarChart data={datos} layout="vertical" margin={{ left: 0, right: 74, top: 4, bottom: 4 }}>
+        <BarChart data={datos} layout="vertical" margin={{ left: 12, right: 74, top: 4, bottom: 4 }}>
           <XAxis type="number" hide />
           <YAxis
             type="category"
