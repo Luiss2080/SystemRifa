@@ -262,7 +262,7 @@ export function AdminRifasPage() {
         />
       )}
       {vista === 'tarjetas' && visibles.length > 0 && (
-        <div className="escalonado grid grid-cols-[repeat(auto-fit,minmax(17rem,1fr))] gap-3">
+        <div className="escalonado grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {visibles.map((rifa, i) => (
             <TarjetaRifa key={rifa.rifaId} rifa={rifa} color={TURNOS[i % 3]} />
           ))}
