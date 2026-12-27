@@ -1,20 +1,31 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, HeartHandshake } from 'lucide-react';
+import { ArrowRight, Clock, Eye, GitCompareArrows, HeartHandshake } from 'lucide-react';
 import { dibujoPremio } from '../../datos/premios.js';
 import { formatearBs, tiempoRestante } from '../../utils/format.js';
+import { BotonFavorita } from '../comunidad/BotonFavorita.jsx';
+import { VistaRapida } from '../comunidad/VistaRapida.jsx';
 
 const ACENTOS = ['acento-verde', 'acento-ambar', 'acento-petroleo'];
 const HORAS_URGENTE = 48;
+const REDONDO =
+  'flex size-9 items-center justify-center rounded-full shadow-md shadow-tinta/15 transition duration-300 hover:scale-110 active:scale-90';
 
-/** Rifa abierta en forma de boleto: premio, precio, avance de venta y cierre. */
-export function TarjetaRifa({ rifa, turno = 0 }) {
+/**
+ * Rifa en forma de boleto: premio, precio, avance de venta y cierre.
+ * Con `onComparar` muestra el botón para sumarla al comparador.
+ */
+export function TarjetaRifa({ rifa, turno = 0, onComparar, comparada = false }) {
+  const [vista, setVista] = useState(false);
   const { rifaId, nombre, causa, premios = [], precioTicket, cantidadTickets, fechaFin } = rifa;
   const libres = rifa.ticketsDisponibles ?? 0;
   const tomados = cantidadTickets - libres;
   const avance = Math.round((tomados / Math.max(1, cantidadTickets)) * 100);
   const premio = premios[0];
   const Dibujo = dibujoPremio(premio?.nombre);
-  const urgente = new Date(fechaFin) - Date.now() < HORAS_URGENTE * 3_600_000;
+  const restante = new Date(fechaFin) - Date.now();
+  const abierta = restante > 0 && rifa.estado !== 'FINALIZADA';
+  const urgente = abierta && restante < HORAS_URGENTE * 3_600_000;
 
   return (
     <article
@@ -30,19 +41,46 @@ export function TarjetaRifa({ rifa, turno = 0 }) {
           <span className="flex size-14 items-center justify-center rounded-2xl bg-white text-(--acento-texto) shadow-lg shadow-tinta/15 transition duration-500 group-hover:-rotate-6">
             <Dibujo className="size-8" strokeWidth={1.6} aria-hidden="true" />
           </span>
-          <span
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${urgente ? 'animate-latido bg-rose-600 text-white [--latido:var(--color-rose-500)]' : 'bg-white text-tinta'}`}
-          >
-            <Clock className="size-3.5" aria-hidden="true" />
-            {tiempoRestante(fechaFin)}
-          </span>
+          <div className="flex flex-col items-end gap-2">
+            <span
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${urgente ? 'animate-latido bg-rose-600 text-white [--latido:var(--color-rose-500)]' : 'bg-white text-tinta'}`}
+            >
+              <Clock className="size-3.5" aria-hidden="true" />
+              {tiempoRestante(fechaFin)}
+            </span>
+            <div className="flex gap-1.5">
+              {onComparar && (
+                <button
+                  type="button"
+                  onClick={() => onComparar(rifa)}
+                  aria-pressed={comparada}
+                  aria-label={`Comparar ${nombre}`}
+                  title={comparada ? 'Quitar de la comparación' : 'Comparar'}
+                  className={`${REDONDO} ${comparada ? 'bg-tinta text-ambar' : 'bg-white text-tinta'}`}
+                >
+                  <GitCompareArrows className="size-4.5" aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setVista(true)}
+                aria-label={`Vista rápida de ${nombre}`}
+                title="Vista rápida"
+                className={`${REDONDO} bg-white text-tinta`}
+              >
+                <Eye className="size-4.5" aria-hidden="true" />
+              </button>
+              <BotonFavorita rifa={rifa} />
+            </div>
+          </div>
         </div>
         <p className="mt-3 line-clamp-1 font-titulo text-lg leading-tight font-extrabold">
           {premio?.nombre || 'Premio por confirmar'}
         </p>
         <p className="text-xs font-semibold opacity-90">
           {premio && `Valor ${formatearBs(premio.valor)}`}
-          {premios.length > 1 && ` y ${premios.length - 1} premio${premios.length > 2 ? 's' : ''} más`}
+          {premios.length > 1 &&
+            ` y ${premios.length - 1} premio${premios.length > 2 ? 's' : ''} más`}
         </p>
       </div>
 
@@ -63,7 +101,8 @@ export function TarjetaRifa({ rifa, turno = 0 }) {
         <div className="mt-3">
           <div className="flex justify-between text-xs">
             <span className="text-tinta/70">
-              <strong className="text-tinta tabular-nums">{libres}</strong> de {cantidadTickets} libres
+              <strong className="text-tinta tabular-nums">{libres}</strong> de {cantidadTickets}{' '}
+              libres
             </span>
             <strong className="tabular-nums">{avance}%</strong>
           </div>
@@ -77,17 +116,21 @@ export function TarjetaRifa({ rifa, turno = 0 }) {
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           <p>
             <span className="block text-[11px] text-tinta/65">Cada número</span>
-            <strong className="font-titulo text-xl font-extrabold">{formatearBs(precioTicket)}</strong>
+            <strong className="font-titulo text-xl font-extrabold">
+              {formatearBs(precioTicket)}
+            </strong>
           </p>
           <Link
             to={`/rifas/${rifaId}`}
-            aria-label={`Elegir números de ${nombre}`}
+            aria-label={`${abierta ? 'Elegir números de' : 'Ver'} ${nombre}`}
             className="flex h-10 items-center gap-1.5 rounded-full bg-(--acento) px-4 text-sm font-extrabold text-(--sobre-acento) shadow-md transition hover:brightness-110 [&>svg]:transition hover:[&>svg]:translate-x-1"
           >
-            Elegir números <ArrowRight className="size-4" aria-hidden="true" />
+            {abierta ? 'Elegir números' : 'Ver la rifa'}{' '}
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       </div>
+      {vista && <VistaRapida rifa={rifa} abierta={abierta} onClose={() => setVista(false)} />}
     </article>
   );
 }
