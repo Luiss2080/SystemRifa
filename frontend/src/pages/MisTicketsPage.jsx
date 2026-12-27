@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Clock, HeartHandshake, SearchCheck, Ticket } from 'lucide-react';
+import { ModalBoleto } from '../components/boleto/ModalBoleto.jsx';
 import { agruparTickets, SITUACIONES } from '../components/cuenta/situaciones.js';
 import { TalonRifa } from '../components/cuenta/TalonRifa.jsx';
 import { PanelFilterBar, PanelHero, PanelKpiGrid } from '../components/panel/PanelKit.jsx';
@@ -29,6 +30,7 @@ export function MisTicketsPage() {
   const [pagina, setPagina] = useState(1);
   const [porPagar, setPorPagar] = useState(null);
   const [porLiberar, setPorLiberar] = useState(null);
+  const [boleto, setBoleto] = useState(null);
 
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['mis-tickets'],
@@ -142,7 +144,13 @@ export function MisTicketsPage() {
         <>
           <div className="escalonado grid gap-3 lg:grid-cols-2">
             {enPagina.map((grupo) => (
-              <TalonRifa key={grupo.id} grupo={grupo} onPagar={setPorPagar} onLiberar={setPorLiberar} />
+              <TalonRifa
+                key={grupo.id}
+                grupo={grupo}
+                onPagar={setPorPagar}
+                onLiberar={setPorLiberar}
+                onBoleto={setBoleto}
+              />
             ))}
           </div>
           {paginas > 1 && (
@@ -159,6 +167,7 @@ export function MisTicketsPage() {
           )}
         </>
       )}
+      {boleto && <ModalBoleto grupo={boleto} onClose={() => setBoleto(null)} />}
       <ModalPago reserva={porPagar} onClose={() => setPorPagar(null)} />
       <ConfirmModal
         open={Boolean(porLiberar)}
