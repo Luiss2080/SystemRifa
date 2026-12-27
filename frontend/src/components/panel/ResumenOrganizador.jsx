@@ -5,6 +5,7 @@ import { formatearBs, formatearFechaCorta, multiplicarMontoBs, sumarMontosBs, ti
 import { Badge } from '../ui/Badge.jsx';
 import { PanelKpiGrid } from './Kpi.jsx';
 import { ListaCorta } from './ListaCorta.jsx';
+import { VentasPorDia } from './VentasPorDia.jsx';
 
 /** Resumen de quien organiza: venta de sus rifas y estado de sus solicitudes. */
 export function ResumenOrganizador() {
@@ -32,6 +33,7 @@ export function ResumenOrganizador() {
           { label: 'Por sortear', value: abiertas.filter((r) => new Date(r.fechaFin) < Date.now()).length, icon: Trophy, accent: 'verde', trendText: 'Ya llegaron a su cierre' },
         ]}
       />
+      <VentasPorDia />
       <div className="grid gap-3 lg:grid-cols-2">
         <ListaCorta
           icon={Ticket}
