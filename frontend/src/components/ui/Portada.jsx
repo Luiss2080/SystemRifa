@@ -8,12 +8,14 @@ export function Portada({ titulo, resalte, texto, foto, icon: Icono, miga = titu
     <section className="noche relative isolate flex min-h-[20rem] items-center overflow-hidden text-center lg:min-h-[23rem]">
       {foto && (
         <>
-          <img
-            src={foto}
-            alt=""
-            fetchPriority="high"
-            className="absolute inset-0 -z-20 size-full animate-acercar object-cover"
-          />
+          <span className="paralaje absolute inset-0 -z-20" aria-hidden="true">
+            <img
+              src={foto}
+              alt=""
+              fetchPriority="high"
+              className="size-full animate-acercar object-cover"
+            />
+          </span>
           <span
             className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/75 to-tinta/50"
             aria-hidden="true"
