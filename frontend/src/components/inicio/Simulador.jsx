@@ -35,8 +35,8 @@ export function Simulador({ rifas }) {
         titulo="Haz tus cuentas"
         resalte="antes de jugar"
       />
-      <div className="revelar mx-auto mt-7 grid max-w-5xl gap-4 rounded-3xl border border-white/20 bg-white/8 p-4 backdrop-blur-sm sm:p-6 lg:grid-cols-[1.1fr_1fr]">
-        <div className="flex flex-col justify-center gap-5">
+      <div className="revelar mx-auto mt-7 grid max-w-5xl grid-cols-1 gap-4 rounded-3xl border border-white/20 bg-white/8 p-4 backdrop-blur-sm sm:p-6 lg:grid-cols-[1.1fr_1fr]">
+        <div className="flex min-w-0 flex-col justify-center gap-5">
           <Fichas
             etiqueta="Rifa"
             fichas={opciones.map((r) => ({
@@ -62,7 +62,7 @@ export function Simulador({ rifas }) {
             />
           </label>
         </div>
-        <div className="flex flex-col gap-2.5">
+        <div className="flex min-w-0 flex-col gap-2.5">
           {datos.map(([Icono, nombre, valor]) => (
             <div key={nombre} className="flex items-center gap-3 rounded-2xl bg-white p-3 text-tinta">
               <span className="flex size-11 items-center justify-center rounded-xl bg-ambar">
@@ -74,7 +74,7 @@ export function Simulador({ rifas }) {
               </strong>
             </div>
           ))}
-          <Button to={`/rifas/${rifa.rifaId}`} className="mt-1 h-12 w-full">
+          <Button to={`/rifas/${rifa.rifaId}`} className="mt-1 h-12 w-full text-center">
             Elegir en «{rifa.nombre}» <ArrowRight />
           </Button>
         </div>
