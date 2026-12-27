@@ -58,11 +58,11 @@ export function CalendarioPage() {
             : 'Inicios, cierres, sorteos y reservas por vencer de tus rifas.'
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 max-sm:[&_button]:px-3">
             <Button variant="vidrio" onClick={() => setMes(moverMes(mes, -1))} aria-label="Mes anterior">
               <ChevronLeft />
             </Button>
-            <strong className="min-w-36 text-center font-titulo font-extrabold" aria-live="polite">
+            <strong className="min-w-32 text-center max-sm:text-sm font-titulo font-extrabold" aria-live="polite">
               {titulo}
             </strong>
             <Button variant="vidrio" onClick={() => setMes(moverMes(mes, 1))} aria-label="Mes siguiente">
