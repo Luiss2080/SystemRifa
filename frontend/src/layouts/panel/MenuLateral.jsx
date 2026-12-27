@@ -16,6 +16,7 @@ export function MenuLateral({ secciones, contadores, persona, corto, onPlegar, a
 
   return (
     <aside
+      data-guia="menu"
       className={`fixed inset-y-0 left-0 z-40 flex w-66 flex-col gap-2 border-r border-tinta/10 bg-nube p-2.5 transition-[translate,width,visibility] duration-300 lg:visible lg:translate-x-0 ${corto ? 'lg:w-18' : ''} ${abierto ? 'translate-x-0' : 'invisible -translate-x-full'}`}
     >
       <div
