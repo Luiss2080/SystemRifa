@@ -10,7 +10,6 @@ import {
   SlidersHorizontal,
   User,
 } from 'lucide-react';
-import { nombrePersona } from '../../components/pagos/pagos.js';
 import {
   PanelFilterBar,
   PanelHero,
@@ -36,6 +35,7 @@ import { DataTable } from '../../components/ui/DataTable.jsx';
 import { ErrorState } from '../../components/ui/Feedback.jsx';
 import { getSolicitudesAdminApi } from '../../features/panel/panelApi.js';
 import { useListado, useTotales } from '../../hooks/useListado.js';
+import { nombrePersona } from '../../utils/format.js';
 
 const CLAVE = 'admin-solicitudes';
 
