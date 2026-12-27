@@ -18,6 +18,9 @@
   --color-ambar-oscuro: #854d0e;
 
   --animate-aparecer: aparecer 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pagina: pagina 0.45s ease-out backwards;
+  --animate-telon: telon 0.95s cubic-bezier(0.6, 0, 0.3, 1) both;
+  --animate-voltear: voltear 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-flotar: flotar 7s ease-in-out infinite;
   --animate-cinta: cinta 40s linear infinite;
   --animate-linea: linea 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
