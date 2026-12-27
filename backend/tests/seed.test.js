@@ -32,7 +32,7 @@ describe('Seed idempotente del sistema', () => {
     const rolPart = roles.find((r) => r.nombre === 'PARTICIPANTE');
 
     expect(rolAdmin.permisos).toHaveLength(22);
-    expect(rolOrg.permisos).toHaveLength(5);
+    expect(rolOrg.permisos).toHaveLength(6);
     expect(rolPart.permisos).toHaveLength(5);
 
     expect(admin).not.toBeNull();
