@@ -30,12 +30,8 @@ export default defineConfig({
     strictPort: false,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        router: () => {
-          const port = getActiveBackendPort();
-          return `http://localhost:${port}`;
-        }
+        target: `http://localhost:${getActiveBackendPort()}`,
+        changeOrigin: true
       }
     }
   }
