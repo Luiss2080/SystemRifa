@@ -118,11 +118,30 @@ export function seccionesPara({ esAdmin, tieneAlgunPermiso }) {
 
 const OTRAS = { texto: 'Rifas Solidarias', icono: Gift, color: 'verde', seccion: 'Web' };
 
+/** Páginas de la web que no están en el menú del panel. */
+const TITULOS_WEB = {
+  '/causas': 'Causas solidarias',
+  '/garantias': 'Garantías',
+  '/como-funciona': 'Cómo funciona',
+  '/preguntas-frecuentes': 'Preguntas frecuentes',
+  '/contacto': 'Contacto',
+  '/organizar': 'Organizar una rifa',
+  '/403': 'Acceso restringido',
+};
+
 /** Módulo que corresponde a una ruta, con el nombre y color de su sección. */
 export function moduloDe(ruta) {
   const candidatos = SECCIONES.flatMap(({ titulo, color, modulos }) =>
     modulos.map((m) => ({ ...m, seccion: titulo, color }))
   ).filter(({ to }) => ruta === to || ruta.startsWith(`${to}/`));
-  if (ruta.startsWith('/rifas/')) return { ...moduloDe('/explorar'), texto: 'Detalle de la rifa' };
-  return candidatos.sort((a, b) => b.to.length - a.to.length)[0] || OTRAS;
+  if (ruta.startsWith('/rifas/')) {
+    const texto = ruta.endsWith('/resultado') ? 'Resultado del sorteo' : 'Detalle de la rifa';
+    return { ...moduloDe('/explorar'), texto };
+  }
+  return (
+    candidatos.sort((a, b) => b.to.length - a.to.length)[0] || {
+      ...OTRAS,
+      texto: TITULOS_WEB[ruta] || OTRAS.texto,
+    }
+  );
 }
