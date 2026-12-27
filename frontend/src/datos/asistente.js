@@ -19,7 +19,7 @@ const TEMAS = [
   {
     id: 'reservar',
     boton: 'Cómo reservo mis números',
-    claves: ['reserv', 'numero', 'ticket', 'bolet', 'elegir', 'azar', 'minuto', 'venc'],
+    claves: ['reserv', 'numero', 'ticket', 'bolet', 'elegir', ' azar', 'minuto', 'venc'],
     texto:
       'Entra a una rifa, toca los números que quieras o pide números al azar, y pulsa «Reservar». Quedan bloqueados para ti durante 15 minutos mientras registras el pago.',
     enlace: { texto: 'Elegir una rifa', to: '/explorar' },
