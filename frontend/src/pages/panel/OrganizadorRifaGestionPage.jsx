@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, Clock, ExternalLink, Gift, Trophy, Wallet } from 'lucide-react';
+import { CalendarClock, Clock, ExternalLink, Gift, Lock, Trophy, Wallet } from 'lucide-react';
 import { GanadoresRifa } from '../../components/organizador/GanadoresRifa.jsx';
 import { PremiosRifa } from '../../components/organizador/PremiosRifa.jsx';
 import { SorteoModal } from '../../components/organizador/SorteoModal.jsx';
@@ -10,7 +10,7 @@ import { TableroNumeros } from '../../components/organizador/TableroNumeros.jsx'
 import { PanelHero, PanelKpiGrid } from '../../components/panel/PanelKit.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { ErrorState, FullPageSpinner } from '../../components/ui/Feedback.jsx';
+import { EmptyState, ErrorState, FullPageSpinner } from '../../components/ui/Feedback.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { getReporteRifaApi } from '../../features/panel/panelApi.js';
 import { getDetalleRifa, getTicketsRifa } from '../../features/rifas/publicApi.js';
@@ -28,7 +28,7 @@ export function OrganizadorRifaGestionPage() {
 
   const detalle = useQuery({ queryKey: ['rifa-detalle', id], queryFn: () => getDetalleRifa(id) });
   const tickets = useQuery({ queryKey: ['rifa-tickets', id], queryFn: () => getTicketsRifa(id) });
-  const { data: reporte } = useQuery({
+  const { data: reporte, error: errorReporte } = useQuery({
     queryKey: ['reporte-rifa', id],
     queryFn: () => getReporteRifaApi(id),
     enabled: esAdmin || tienePermiso('reportes', 'leer'),
@@ -37,6 +37,18 @@ export function OrganizadorRifaGestionPage() {
   if (detalle.isPending) return <FullPageSpinner message="Abriendo la rifa…" />;
   if (detalle.isError) {
     return <ErrorState title="No se pudo abrir la rifa" onRetry={detalle.refetch} />;
+  }
+
+  // La API solo entrega el reporte a quien creó la rifa o a administración.
+  if (errorReporte?.response?.status === 403) {
+    return (
+      <EmptyState
+        icon={Lock}
+        title="Esta rifa es de otra persona"
+        description="Solo puedes gestionar las rifas que creaste."
+        action={<Button to="/organizador/rifas">Ir a mis rifas</Button>}
+      />
+    );
   }
 
   const { rifa } = detalle.data;
