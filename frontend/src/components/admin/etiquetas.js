@@ -20,6 +20,7 @@ const RECURSOS = {
   reportes: 'Reportes',
   notificaciones: 'Avisos',
   plantillas: 'Plantillas',
+  apoyos: 'Mensajes de apoyo',
   consultas: 'Consultas',
   ajustes: 'Ajustes',
 };
@@ -31,6 +32,7 @@ export const ENTIDADES = {
   premio: 'Premio',
   ticket: 'Ticket',
   usuario: 'Usuario',
+  mensaje_apoyo: 'Mensaje de apoyo',
   novedad: 'Novedad',
   consulta: 'Consulta',
   ajuste: 'Ajuste',
@@ -46,6 +48,7 @@ export const ACCIONES = {
   REALIZAR_SORTEO: ['Sorteo realizado', 'teal'],
   FINALIZAR_RIFA_SIN_VENTAS: ['Rifa cerrada sin ventas', 'slate'],
   REGISTRAR_ENTREGA_PREMIO: ['Entrega de premio', 'emerald'],
+  MODERAR_APOYO: ['Mensaje revisado', 'teal'],
   ANULAR_TICKET: ['Ticket anulado', 'rose'],
   CREAR_NOVEDAD: ['Novedad creada', 'emerald'],
   EDITAR_NOVEDAD: ['Novedad editada', 'amber'],
