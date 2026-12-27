@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight, Clock, Facebook, Instagram, Mail, MapPin, Music2, ShieldCheck, Ticket } from 'lucide-react';
+import { ChevronRight, Clock, Facebook, Instagram, Mail, MapPin, Music2, Ticket } from 'lucide-react';
 import { LogoWhatsApp } from '../../components/asistente/LogoWhatsApp.jsx';
 import { Chispas, Franja } from '../../components/ui/Adornos.jsx';
 import { BrandLogo } from '../../components/ui/BrandLogo.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { Modal } from '../../components/ui/Modal.jsx';
 import { LEGALES } from '../../datos/legales.js';
 import { MENU_WEB } from '../../datos/menuWeb.js';
 import { useAjustes } from '../../hooks/useAjustes.js';
@@ -20,9 +19,7 @@ const REDES = [
 export function Pie() {
   const { contacto, enlaceWhatsApp } = useAjustes();
   const redes = REDES.filter(([id]) => contacto[id]);
-  const [legal, setLegal] = useState(null);
   const [creditos, setCreditos] = useState(false);
-  const texto = LEGALES[legal];
 
   return (
     <footer className="noche relative isolate overflow-hidden">
@@ -109,14 +106,9 @@ export function Pie() {
           <p>© {new Date().getFullYear()} Rifas Solidarias. Proyecto académico de la UPDS.</p>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             {Object.entries(LEGALES).map(([id, { titulo }]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setLegal(id)}
-                className="transition hover:text-ambar"
-              >
+              <Link key={id} to={`/legales#${id}`} className="transition hover:text-ambar">
                 {titulo}
-              </button>
+              </Link>
             ))}
             <button type="button" onClick={() => setCreditos(true)} className="transition hover:text-ambar">
               Créditos de fotos
@@ -126,29 +118,6 @@ export function Pie() {
       </div>
 
       <CreditosFotos open={creditos} onClose={() => setCreditos(false)} />
-
-      <Modal
-        open={Boolean(texto)}
-        onClose={() => setLegal(null)}
-        title={texto?.titulo}
-        description={texto?.resumen}
-        icon={ShieldCheck}
-        maxWidth="max-w-lg"
-        footer={
-          <Button size="sm" onClick={() => setLegal(null)}>
-            <Check /> Entendido
-          </Button>
-        }
-      >
-        <ul className="escalonado space-y-2.5">
-          {texto?.puntos.map((punto) => (
-            <li key={punto} className="flex gap-3 rounded-2xl bg-petroleo/8 p-3 text-sm">
-              <Check className="mt-0.5 size-4 shrink-0 text-verde-oscuro" aria-hidden="true" />
-              {punto}
-            </li>
-          ))}
-        </ul>
-      </Modal>
     </footer>
   );
 }
