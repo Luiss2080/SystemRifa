@@ -6,6 +6,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Agregado
+
+- Novedades y evidencias por causa, con fotos, y página propia de cada causa.
+- Favoritas, vista rápida, comparador de rifas, logros y Muro de apoyo con moderación.
+- Bandeja de consultas, centro de ayuda y ajustes de cobro, contacto y anuncios.
+- Gestión de todas las rifas, entregas, calendario, participantes, sala de sorteo y afiches con QR.
+- Calendario público, verificador de boletos, vitrina de premios, centro legal y boleto digital.
+- Migración `comunidad_y_atencion` y cuatro permisos nuevos: requieren `npx prisma migrate deploy` y `npm run seed`.
+
 ### Cambiado
 
 - Rediseño completo de la web, el ingreso y los paneles de administración, organización y participante.
