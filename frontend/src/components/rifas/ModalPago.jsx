@@ -2,18 +2,17 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CreditCard, Receipt, Send, Undo2 } from 'lucide-react';
-import { enlaceWhatsApp } from '../../datos/contacto.js';
 import { METODOS_PAGO, metodoPago } from '../../datos/pagos.js';
 import { liberarReservasRifa, registrarPago } from '../../features/rifas/publicApi.js';
 import { extraerErrorApi } from '../../utils/apiError.js';
 import { formatearBs } from '../../utils/format.js';
-import { LogoWhatsApp } from '../asistente/LogoWhatsApp.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Fichas } from '../ui/Fichas.jsx';
 import { Input } from '../ui/Input.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { useToast } from '../ui/Toast.jsx';
 import { TiempoReserva } from './CuentaRegresiva.jsx';
+import { DatosCobro } from './DatosCobro.jsx';
 
 /**
  * Pago de una reserva. `reserva` es
@@ -62,11 +61,6 @@ function Formulario({ reserva, onClose }) {
   });
 
   const ocupado = pagar.isPending || liberar.isPending;
-  const pasos = [
-    'Pide los datos de cobro por WhatsApp.',
-    `Paga exactamente ${total}.`,
-    'Anota abajo la referencia y registra tu pago.',
-  ];
 
   return (
     <Modal
@@ -139,27 +133,11 @@ function Formulario({ reserva, onClose }) {
             onChange={setMetodo}
             className="shadow-none"
           />
-          <ol className="space-y-2 text-sm">
-            {pasos.map((paso, i) => (
-              <li key={i} className="flex items-start gap-2.5">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-verde text-xs font-extrabold">
-                  {i + 1}
-                </span>
-                {paso}
-              </li>
-            ))}
-          </ol>
-          <Button
-            variant="secondary"
-            size="sm"
-            target="_blank"
-            rel="noreferrer"
-            href={enlaceWhatsApp(
-              `Hola, reservé los números ${numeros.join(', ')} de «${nombre}» por ${total}. ¿Me envías los datos para pagar (${nombreMetodo})?`
-            )}
-          >
-            <LogoWhatsApp /> Pedir los datos de cobro
-          </Button>
+          <DatosCobro
+            metodo={metodo}
+            monto={montoTotal}
+            mensaje={`Hola, reservé los números ${numeros.join(', ')} de «${nombre}» por ${total}. ¿Me envías los datos para pagar (${nombreMetodo})?`}
+          />
           <Input
             label="Referencia del comprobante"
             name="referencia"
