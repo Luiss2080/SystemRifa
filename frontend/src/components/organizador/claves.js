@@ -5,6 +5,7 @@ export const clavesRifa = (id) => [
   ['reporte-rifa', String(id)],
   ['rifa-resultado', String(id)],
   ['mis-rifas'],
+  ['gestion'],
 ];
 
 /** Colores de los bolillos, por turnos. */
