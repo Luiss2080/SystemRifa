@@ -17,6 +17,16 @@ import { useSonido } from '../../hooks/useSonido.js';
 
 const MEZCLA_S = 3.6;
 
+/** Avisos de la sala, centrados sobre el mismo fondo. */
+function Aviso({ children }) {
+  return (
+    <main className="noche relative isolate flex min-h-dvh items-center justify-center p-6">
+      <Chispas />
+      <div className="w-full max-w-xl text-tinta">{children}</div>
+    </main>
+  );
+}
+
 /** Sala para proyectar: sortea una sola vez en el servidor y revela premio por premio. */
 export function SalaSorteoPage() {
   const { id } = useParams();
@@ -46,13 +56,15 @@ export function SalaSorteoPage() {
 
   if (detalle.isError || tickets.isError) {
     return (
-      <ErrorState
-        title="No se pudo abrir la sala"
-        onRetry={() => {
-          detalle.refetch();
-          tickets.refetch();
-        }}
-      />
+      <Aviso>
+        <ErrorState
+          title="No se pudo abrir la sala"
+          onRetry={() => {
+            detalle.refetch();
+            tickets.refetch();
+          }}
+        />
+      </Aviso>
     );
   }
   if (detalle.isPending || tickets.isPending || (finalizada && !recien && resultado.isPending)) {
@@ -60,13 +72,14 @@ export function SalaSorteoPage() {
   }
   if (reporte.error?.response?.status === 403) {
     return (
-      <EmptyState
-        icon={Lock}
-        title="Esta rifa es de otra persona"
-        description="Solo puedes sortear las rifas que creaste."
-        action={<Button to="/organizador/rifas">Ir a mis rifas</Button>}
-        className="m-6"
-      />
+      <Aviso>
+        <EmptyState
+          icon={Lock}
+          title="Esta rifa es de otra persona"
+          description="Solo puedes sortear las rifas que creaste."
+          action={<Button to="/organizador/rifas">Ir a mis rifas</Button>}
+        />
+      </Aviso>
     );
   }
 
@@ -74,13 +87,14 @@ export function SalaSorteoPage() {
   const sorteo = recien ? null : resultado.data?.sorteo;
   if (finalizada && !recien && !sorteo) {
     return (
-      <EmptyState
-        icon={CircleSlash}
-        title="Esta rifa cerró sin sorteo"
-        description="No se vendieron números, así que no hay resultado para mostrar."
-        action={<Button to={`/organizador/rifas/${id}`}>Volver a la gestión</Button>}
-        className="m-6"
-      />
+      <Aviso>
+        <EmptyState
+          icon={CircleSlash}
+          title="Esta rifa cerró sin sorteo"
+          description="No se vendieron números, así que no hay resultado para mostrar."
+          action={<Button to={`/organizador/rifas/${id}`}>Volver a la gestión</Button>}
+        />
+      </Aviso>
     );
   }
 
