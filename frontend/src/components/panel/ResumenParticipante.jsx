@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Clock, Gift, HeartHandshake, Ticket, Trophy } from 'lucide-react';
 import { getCatalogoRifas, getMisTickets } from '../../features/rifas/publicApi.js';
 import { formatearBs, multiplicarMontoBs, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
+import { ResumenLogros } from '../logros/ResumenLogros.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { PanelKpiGrid } from './Kpi.jsx';
 import { ListaCorta } from './ListaCorta.jsx';
@@ -28,6 +29,7 @@ export function ResumenParticipante() {
           { label: 'Tu aporte', value: formatearBs(aporte), icon: HeartHandshake, accent: 'verde', trendText: 'A causas solidarias' },
         ]}
       />
+      <ResumenLogros />
       <div className="grid gap-3 lg:grid-cols-2">
         <ListaCorta
           icon={Ticket}
