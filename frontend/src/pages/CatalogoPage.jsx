@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarClock, Megaphone, SearchX, Ticket } from 'lucide-react';
+import { Comparador } from '../components/comunidad/Comparador.jsx';
+import { useComparador } from '../components/comunidad/useComparador.js';
 import { FiltrosCatalogo } from '../components/paginas/FiltrosCatalogo.jsx';
 import { Llamado } from '../components/paginas/Llamado.jsx';
 import { ProximaEnCerrar } from '../components/paginas/ProximaEnCerrar.jsx';
@@ -47,6 +49,7 @@ export function CatalogoPage() {
   const [params, setParams] = useSearchParams();
   const [local, setLocal] = useState({ busqueda: '', orden: 'cierre' });
   const [page, setPage] = useState(1);
+  const comparador = useComparador();
   const filtros = {
     ...local,
     causa: params.get('causa') ?? '',
@@ -127,7 +130,13 @@ export function CatalogoPage() {
                 className="escalonado grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
               >
                 {visibles.slice(desde, desde + POR_PAGINA).map((rifa, i) => (
-                  <TarjetaRifa key={rifa.rifaId} rifa={rifa} turno={i} />
+                  <TarjetaRifa
+                    key={rifa.rifaId}
+                    rifa={rifa}
+                    turno={i}
+                    onComparar={comparador.alternar}
+                    comparada={comparador.estaElegida(rifa.rifaId)}
+                  />
                 ))}
               </div>
               <PaginationCard
@@ -144,6 +153,12 @@ export function CatalogoPage() {
           )}
         </div>
       </section>
+
+      <Comparador
+        rifas={comparador.elegidas}
+        onQuitar={comparador.alternar}
+        onVaciar={comparador.vaciar}
+      />
 
       <Llamado
         titulo="¿Tienes una causa"
