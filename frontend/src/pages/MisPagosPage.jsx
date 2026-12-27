@@ -1,280 +1,221 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Banknote,
   CalendarClock,
   CheckCircle2,
   Clock,
+  Copy,
   CreditCard,
-  DollarSign,
+  Eye,
   FileText,
   Hash,
-  Receipt,
+  Settings2,
   ShieldCheck,
-  SlidersHorizontal,
   Ticket,
+  Wallet,
+  XCircle,
 } from 'lucide-react';
-import { getMisPagos } from '../features/rifas/publicApi.js';
-import { formatearBs, formatearFecha } from '../utils/format.js';
+import { ModalDetallePago } from '../components/cuenta/ModalDetallePago.jsx';
+import {
+  PanelFilterBar,
+  PanelKpiGrid,
+  RowActionButton,
+  RowActions,
+} from '../components/panel/PanelKit.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
-import { PanelFilterBar, PanelKpiGrid, PanelSectionHeader } from '../components/panel/PanelKit.jsx';
+import { ErrorState } from '../components/ui/Feedback.jsx';
+import { useToast } from '../components/ui/Toast.jsx';
+import { METODOS_PAGO, metodoPago } from '../datos/pagos.js';
+import { getMisPagos } from '../features/rifas/publicApi.js';
+import { todasLasPaginas } from '../features/rifas/todasLasPaginas.js';
+import { formatearBs, formatearFecha, sinTildes, sumarMontosBs } from '../utils/format.js';
 
-const ESTADOS_PAGO = [
-  { key: '', label: 'Todos los estados' },
-  { key: 'PENDIENTE', label: 'Pendientes' },
-  { key: 'CONFIRMADO', label: 'Confirmados' },
-  { key: 'RECHAZADO', label: 'Rechazados' },
-];
+const VACIOS = { texto: '', estado: '', metodo: '', orden: 'recientes' };
+const NUMEROS_VISIBLES = 4;
 
-const FALLBACK_MIS_PAGOS = [
-  {
-    pagoId: 88,
-    rifaId: 1,
-    rifa: { nombre: 'Gran Rifa Pro Albergue Animal' },
-    tickets: [{ ticketId: 101, numeroTicket: 42 }],
-    monto: '25.00',
-    metodo: 'TRANSFERENCIA_QR',
-    referencia: 'QR-BMSC-849201',
-    estado: 'CONFIRMADO',
-    creadoEn: '2026-11-14T15:30:00.000Z',
-  },
-  {
-    pagoId: 89,
-    rifaId: 2,
-    rifa: { nombre: 'Rifa Tecnológica Semillas del Saber' },
-    tickets: [{ ticketId: 103, numeroTicket: 15 }],
-    monto: '20.00',
-    metodo: 'TRANSFERENCIA_BANCARIA',
-    referencia: 'TRF-UNION-491028',
-    estado: 'CONFIRMADO',
-    creadoEn: '2026-11-13T18:20:00.000Z',
-  },
-  {
-    pagoId: 90,
-    rifaId: 1,
-    rifa: { nombre: 'Gran Rifa Pro Albergue Animal' },
-    tickets: [{ ticketId: 102, numeroTicket: 87 }],
-    monto: '25.00',
-    metodo: 'TRANSFERENCIA_QR',
-    referencia: 'QR-PENDIENTE-901',
-    estado: 'PENDIENTE',
-    creadoEn: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
-  },
-];
+function resumirNumeros(tickets = []) {
+  const numeros = tickets.map((t) => t.numeroTicket);
+  const resto = numeros.length - NUMEROS_VISIBLES;
+  return numeros.slice(0, NUMEROS_VISIBLES).join(', ') + (resto > 0 ? ` y ${resto} más` : '');
+}
+
+/** Celda con un dato principal y otro de apoyo debajo. */
+function Doble({ arriba, abajo }) {
+  return (
+    <>
+      <span className="block font-bold">{arriba}</span>
+      <span className="text-xs text-tinta/70 tabular-nums">{abajo}</span>
+    </>
+  );
+}
 
 export function MisPagosPage() {
-  const [estado, setEstado] = useState('');
-  const [busqueda, setBusqueda] = useState('');
-  const [orden, setOrden] = useState('recientes');
-  const [page, setPage] = useState(1);
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['mis-pagos', { estado, page }],
-    queryFn: () =>
-      getMisPagos({
-        page,
-        limit: 15,
-        ...(estado ? { estado } : {}),
-      }),
+  const toast = useToast();
+  const [filtros, setFiltros] = useState(VACIOS);
+  const [detalle, setDetalle] = useState(null);
+  const { data = [], isPending, isError, refetch } = useQuery({
+    queryKey: ['mis-pagos'],
+    queryFn: () => todasLasPaginas(getMisPagos),
   });
 
-  const baseItems = useMemo(() => {
-    const raw = data?.items || [];
-    if (raw.length > 0) return raw;
-    return FALLBACK_MIS_PAGOS;
-  }, [data]);
+  if (isError) return <ErrorState onRetry={refetch} />;
 
-  const itemsFiltrados = useMemo(() => {
-    let list = baseItems;
-    if (estado) {
-      list = list.filter((p) => p.estado === estado);
-    }
-    const q = busqueda.trim().toLowerCase();
-    if (q) {
-      list = list.filter(
-        (r) =>
-          (r.rifa?.nombre || '').toLowerCase().includes(q) ||
-          (r.referencia || '').toLowerCase().includes(q) ||
-          (r.metodo || '').toLowerCase().includes(q) ||
-          String(r.pagoId).includes(q)
-      );
-    }
-    if (orden === 'monto_desc') {
-      list = [...list].sort((a, b) => Number(b.monto || 0) - Number(a.monto || 0));
-    } else if (orden === 'monto_asc') {
-      list = [...list].sort((a, b) => Number(a.monto || 0) - Number(b.monto || 0));
-    }
-    return list;
-  }, [baseItems, estado, busqueda, orden]);
+  const cambiar = (campo) => (valor) => setFiltros((f) => ({ ...f, [campo]: valor }));
+  const de = (estado) => data.filter((p) => p.estado === estado);
+  const suma = (pagos) => formatearBs(sumarMontosBs(pagos.map((p) => p.monto)));
 
-  const rawItems = baseItems;
-  const confirmadosCount = rawItems.filter((p) => p.estado === 'CONFIRMADO').length;
-  const pendientesCount = rawItems.filter((p) => p.estado === 'PENDIENTE').length;
+  const texto = sinTildes(filtros.texto);
+  const visibles = data.filter(
+    (p) =>
+      (!filtros.estado || p.estado === filtros.estado) &&
+      (!filtros.metodo || p.metodo === filtros.metodo) &&
+      sinTildes(`${p.rifa?.nombre} ${p.referencia ?? ''} ${p.pagoId}`).includes(texto)
+  );
+  if (filtros.orden === 'mayor') visibles.sort((a, b) => b.monto - a.monto);
+  if (filtros.orden === 'menor') visibles.sort((a, b) => a.monto - b.monto);
 
-  const columns = [
-    {
-      key: 'pagoId',
-      label: 'ID',
-      icon: Hash,
-      render: (r) => <span className="font-mono font-semibold text-slate-700">#{r.pagoId}</span>,
-    },
+  async function copiar(referencia) {
+    try {
+      await navigator.clipboard.writeText(referencia);
+      toast.success('Referencia copiada', referencia);
+    } catch {
+      toast.info('Tu referencia', referencia);
+    }
+  }
+
+  const columnas = [
+    { key: 'pagoId', label: 'Pago', icon: Hash, cellClassName: 'font-extrabold tabular-nums' },
     {
       key: 'rifa',
-      label: 'Rifa',
+      label: 'Rifa y números',
       icon: Ticket,
-      render: (r) => (
-        <Link to={`/rifas/${r.rifaId}`} className="font-bold text-emerald-700 hover:underline">
-          {r.rifa?.nombre || `Rifa #${r.rifaId}`}
-        </Link>
-      ),
-    },
-    {
-      key: 'tickets',
-      label: 'Números',
-      icon: Hash,
-      render: (r) => (
-        <span className="font-mono text-xs font-semibold text-slate-700">
-          {(r.tickets || []).map((t) => `#${t.numeroTicket}`).join(', ') || '—'}
-        </span>
+      render: (p) => (
+        <Doble arriba={p.rifa?.nombre} abajo={resumirNumeros(p.tickets) || 'Sin números'} />
       ),
     },
     {
       key: 'monto',
       label: 'Monto',
-      icon: DollarSign,
-      render: (r) => <span className="font-extrabold text-emerald-700">{formatearBs(r.monto)}</span>,
+      icon: Banknote,
+      cellClassName: 'font-extrabold whitespace-nowrap',
+      render: (p) => formatearBs(p.monto),
     },
     {
       key: 'metodo',
-      label: 'Método',
-      icon: CreditCard,
-      render: (r) => <span className="text-xs font-medium text-slate-700">{r.metodo}</span>,
-    },
-    {
-      key: 'referencia',
-      label: 'Referencia',
+      label: 'Método y referencia',
       icon: FileText,
-      render: (r) => <span className="text-xs text-slate-600">{r.referencia || '—'}</span>,
+      render: (p) => (
+        <Doble arriba={metodoPago(p.metodo).nombre} abajo={p.referencia || 'Sin referencia'} />
+      ),
     },
     {
       key: 'estado',
       label: 'Estado',
-      icon: SlidersHorizontal,
-      render: (r) => <Badge estado={r.estado} />,
+      icon: ShieldCheck,
+      render: (p) => <Badge estado={p.estado} />,
     },
     {
       key: 'fecha',
       label: 'Fecha',
       icon: CalendarClock,
-      render: (r) => <span className="text-xs text-slate-600">{formatearFecha(r.fecha)}</span>,
+      cellClassName: 'whitespace-nowrap',
+      render: (p) => formatearFecha(p.fecha),
+    },
+    {
+      key: 'acciones',
+      label: 'Acciones',
+      icon: Settings2,
+      render: (p) => (
+        <RowActions>
+          <RowActionButton icon={Eye} title="Ver detalle" tone="view" onClick={() => setDetalle(p)} />
+          <RowActionButton
+            icon={Copy}
+            title="Copiar referencia"
+            tone="edit"
+            disabled={!p.referencia}
+            onClick={() => copiar(p.referencia)}
+          />
+        </RowActions>
+      ),
     },
   ];
 
   return (
-    <div className="space-y-5">
+    <>
+      <PanelKpiGrid
+        items={[
+          { label: 'Aporte confirmado', value: suma(de('CONFIRMADO')), icon: Wallet, trendText: 'A causas solidarias' },
+          { label: 'En verificación', value: suma(de('PENDIENTE')), icon: Clock, trendText: `Pagos: ${de('PENDIENTE').length}` },
+          { label: 'Confirmados', value: de('CONFIRMADO').length, icon: CheckCircle2, trendText: `De ${data.length} enviados` },
+          { label: 'Rechazados', value: de('RECHAZADO').length, icon: XCircle, accent: 'rosa', trendText: 'Motivo en tus avisos' },
+        ]}
+      />
       <PanelFilterBar
-        title="Libro Contable de Mis Pagos"
-        subtitle="Historial completo de comprobantes enviados, referencias bancarias y validación administrativa."
-        searchValue={busqueda}
-        onSearchChange={setBusqueda}
-        searchPlaceholder="Buscar por rifa, referencia, método o ID de pago..."
-        hasActiveFilters={Boolean(busqueda || estado || orden !== 'recientes')}
-        onResetFilters={() => {
-          setBusqueda('');
-          setEstado('');
-          setOrden('recientes');
-          setPage(1);
-        }}
+        searchValue={filtros.texto}
+        onSearchChange={cambiar('texto')}
+        searchPlaceholder="Rifa, referencia o número de pago"
+        hasActiveFilters={filtros !== VACIOS}
+        onResetFilters={() => setFiltros(VACIOS)}
         selects={[
           {
-            label: 'Estado del pago',
-            value: estado,
-            onChange: (val) => {
-              setEstado(val);
-              setPage(1);
-            },
-            options: ESTADOS_PAGO.map((opt) => ({ value: opt.key, label: opt.label })),
+            label: 'Estado',
+            value: filtros.estado,
+            onChange: cambiar('estado'),
+            options: [
+              { value: '', label: 'Todos' },
+              { value: 'PENDIENTE', label: 'Pendientes' },
+              { value: 'CONFIRMADO', label: 'Confirmados' },
+              { value: 'RECHAZADO', label: 'Rechazados' },
+            ],
+          },
+          {
+            label: 'Método',
+            value: filtros.metodo,
+            onChange: cambiar('metodo'),
+            options: [
+              { value: '', label: 'Todos' },
+              ...METODOS_PAGO.map(({ id, nombre }) => ({ value: id, label: nombre })),
+            ],
           },
           {
             label: 'Ordenar por',
-            value: orden,
-            onChange: setOrden,
+            value: filtros.orden,
+            onChange: cambiar('orden'),
             options: [
               { value: 'recientes', label: 'Más recientes' },
-              { value: 'monto_desc', label: 'Mayor monto' },
-              { value: 'monto_asc', label: 'Menor monto' },
+              { value: 'mayor', label: 'Mayor monto' },
+              { value: 'menor', label: 'Menor monto' },
             ],
           },
         ]}
-        rightActions={
-          <Link to="/mis-tickets">
-            <Button variant="secondary" size="sm">
-              <Ticket className="h-4 w-4 text-emerald-600" />
-              Ir a mis tickets
-            </Button>
-          </Link>
-        }
-        extraContent={
-          <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200/70 bg-emerald-50/50 px-4 py-2.5 text-xs text-slate-700">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-            <span>
-              Cuando envías un comprobante queda en estado <strong>PENDIENTE</strong>. Apenas un
-              administrador lo valide, tus números pasarán a <strong>VENDIDO</strong> y recibirás
-              una notificación.
-            </span>
-          </div>
-        }
       />
-
-      <PanelSectionHeader
-        icon={Receipt}
-        title="Comprobantes & Validaciones"
-        subtitle="Trazabilidad de aportes a causas solidarias"
-        badgeText={`${data?.pagination?.total ?? itemsFiltrados.length} Pagos`}
-        accent="emerald"
-      />
-
-      <PanelKpiGrid
-        items={[
-          {
-            label: 'Total comprobantes',
-            value: data?.pagination?.total ?? rawItems.length,
-            trendText: 'Historial enviado',
-            icon: CreditCard,
-            accent: 'indigo',
-          },
-          {
-            label: 'Confirmados (página)',
-            value: confirmadosCount,
-            trendText: 'Validados por administración',
-            icon: CheckCircle2,
-            accent: 'emerald',
-          },
-          {
-            label: 'Pendientes (página)',
-            value: pendientesCount,
-            trendText: 'En verificación',
-            icon: Clock,
-            accent: 'amber',
-          },
-        ]}
-      />
-
       <DataTable
-        columns={columns}
-        data={itemsFiltrados}
-        loading={isLoading}
+        key={JSON.stringify(filtros)}
+        title="Comprobantes enviados"
+        subtitle="Administración verifica cada uno"
+        icon={CreditCard}
+        actions={
+          <Button to="/mis-tickets" size="sm" variant="secondary">
+            <Ticket /> Mis tickets
+          </Button>
+        }
+        columns={columnas}
+        data={visibles}
+        loading={isPending}
         rowKey="pagoId"
-        page={data?.pagination?.page || 1}
-        totalPages={data?.pagination?.totalPages || 1}
-        total={data?.pagination?.total || 0}
-        onPageChange={setPage}
+        clientPageSize={10}
         itemLabel="pagos"
-        emptyTitle="Sin pagos registrados"
-        emptyDescription="Cuando reserves tickets y envíes un pago, aparecerá aquí."
+        emptyTitle={data.length ? 'Ningún pago coincide' : 'Todavía no enviaste pagos'}
+        emptyDescription={
+          data.length
+            ? 'Cambia los filtros para ver el resto.'
+            : 'Reserva tus números y registra el comprobante.'
+        }
       />
-    </div>
+      <ModalDetallePago pago={detalle} onClose={() => setDetalle(null)} />
+    </>
   );
 }
