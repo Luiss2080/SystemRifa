@@ -9,7 +9,7 @@ import { Input, Textarea } from '../ui/Input.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { Interruptor } from './Interruptor.jsx';
 import { evento, nombreVariable, VARIABLES, variablesInvalidas } from './plantillas.js';
-import { useAccion } from './useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 import { VistaPlantilla } from './VistaPlantilla.jsx';
 
 /** Editor de un aviso con su vista previa al lado. */
@@ -23,7 +23,7 @@ export function PlantillaModal({ tipo, onClose }) {
   const campos = { plantillaTitulo: useRef(null), plantillaMensaje: useRef(null) };
   const usado = useRef(false);
   const [enfocado, setEnfocado] = useState('plantillaMensaje');
-  const { ejecutar, ocupado } = useAccion('admin-plantillas');
+  const [ocupado, ejecutar] = useAccion([['admin-plantillas']]);
 
   const variables = tipo ? tipo.variables || [] : Object.keys(VARIABLES);
   const invalidas = {
@@ -60,17 +60,14 @@ export function PlantillaModal({ tipo, onClose }) {
     const usadas = variables.filter((v) =>
       `${datos.plantillaTitulo} ${datos.plantillaMensaje}`.includes(`{${v}}`)
     );
-    const listo = await ejecutar(
-      () =>
+    const listo = await ejecutar(() =>
         tipo
           ? actualizarTipoNotificacionApi(tipo.tipoNotificacionId, datos)
           : crearTipoNotificacionApi({
               ...datos,
               codigo: form.codigo.trim().toUpperCase(),
               variables: usadas,
-            }),
-      tipo ? 'Plantilla guardada' : 'Plantilla creada'
-    );
+            }), { exito: [tipo ? 'Plantilla guardada' : 'Plantilla creada'] });
     if (listo) onClose();
   }
 
