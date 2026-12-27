@@ -1,17 +1,25 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight, Clock, Mail, MapPin, ShieldCheck, Ticket } from 'lucide-react';
+import { Check, ChevronRight, Clock, Facebook, Instagram, Mail, MapPin, Music2, ShieldCheck, Ticket } from 'lucide-react';
 import { LogoWhatsApp } from '../../components/asistente/LogoWhatsApp.jsx';
 import { Chispas, Franja } from '../../components/ui/Adornos.jsx';
 import { BrandLogo } from '../../components/ui/BrandLogo.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
-import { CONTACTO, enlaceWhatsApp } from '../../datos/contacto.js';
 import { LEGALES } from '../../datos/legales.js';
 import { MENU_WEB } from '../../datos/menuWeb.js';
+import { useAjustes } from '../../hooks/useAjustes.js';
 import { CreditosFotos } from './CreditosFotos.jsx';
 
+const REDES = [
+  ['facebook', 'Facebook', Facebook],
+  ['instagram', 'Instagram', Instagram],
+  ['tiktok', 'TikTok', Music2],
+];
+
 export function Pie() {
+  const { contacto, enlaceWhatsApp } = useAjustes();
+  const redes = REDES.filter(([id]) => contacto[id]);
   const [legal, setLegal] = useState(null);
   const [creditos, setCreditos] = useState(false);
   const texto = LEGALES[legal];
@@ -63,19 +71,36 @@ export function Pie() {
         <address className="min-w-0 not-italic lg:pl-6">
           <h2 className="text-sm font-extrabold">Contacto</h2>
           <ul className="mt-3 space-y-2.5 text-sm text-white/80">
-            <Dato icono={MapPin}>{CONTACTO.ciudad}</Dato>
+            <Dato icono={MapPin}>{contacto.ciudad}</Dato>
             <Dato icono={Mail}>
-              <a href={`mailto:${CONTACTO.correo}`} className="break-all hover:text-ambar">
-                {CONTACTO.correo}
+              <a href={`mailto:${contacto.correo}`} className="break-all hover:text-ambar">
+                {contacto.correo}
               </a>
             </Dato>
             <Dato icono={LogoWhatsApp}>
               <a href={enlaceWhatsApp()} target="_blank" rel="noreferrer" className="hover:text-ambar">
-                {CONTACTO.telefono}
+                {contacto.telefono}
               </a>
             </Dato>
-            <Dato icono={Clock}>{CONTACTO.horario}</Dato>
+            <Dato icono={Clock}>{contacto.textoHorario}</Dato>
           </ul>
+          {redes.length > 0 && (
+            <ul className="mt-3 flex gap-2">
+              {redes.map(([id, nombre, Icono]) => (
+                <li key={id}>
+                  <a
+                    href={contacto[id]}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={nombre}
+                    className="flex size-9 items-center justify-center rounded-full bg-white/12 transition hover:-translate-y-1 hover:bg-ambar hover:text-tinta"
+                  >
+                    <Icono className="size-4" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </address>
       </div>
 
