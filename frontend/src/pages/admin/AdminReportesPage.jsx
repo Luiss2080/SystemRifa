@@ -1,331 +1,202 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  BarChart3,
-  CheckSquare,
-  ClipboardList,
-  Clock,
-  DollarSign,
-  Hash,
-  HeartHandshake,
-  History,
-  Target,
-  Ticket,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { getReporteCausasApi, getReporteResumenApi } from '../../features/panel/panelApi.js';
-import { formatearBs } from '../../utils/format.js';
+import { BarChart3, Clock, Download, Gift, HeartHandshake, History, Target, Ticket, TrendingUp, Users, Wallet } from 'lucide-react';
+import { Avance } from '../../components/admin/Avance.jsx';
+import { exportarCsv } from '../../components/admin/exportarCsv.js';
+import { BarrasDinero, Dona } from '../../components/panel/Graficos.jsx';
+import { PanelCard, PanelFilterBar, PanelHero, PanelKpiGrid } from '../../components/panel/PanelKit.jsx';
+import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
-import { FullPageSpinner } from '../../components/ui/Feedback.jsx';
-import { PanelFilterBar, PanelKpiGrid, PanelSectionHeader } from '../../components/panel/PanelKit.jsx';
+import { ErrorState } from '../../components/ui/Feedback.jsx';
+import { getReporteCausasApi, getReporteResumenApi } from '../../features/panel/panelApi.js';
+import { formatearBs, sinTildes } from '../../utils/format.js';
 
-const PIE_COLORS = ['#10b981', '#0ea5e9', '#6366f1'];
+const BARRAS = 7;
+const INICIAL = { texto: '', meta: 'todas', orden: 'recaudado' };
+
+const POR_META = {
+  todas: () => true,
+  cumplida: (c) => c.porcentajeAvance >= 100,
+  camino: (c) => c.porcentajeAvance !== null && c.porcentajeAvance < 100,
+  sin: (c) => c.porcentajeAvance === null,
+};
+const ORDENES = {
+  recaudado: (a, b) => Number(b.recaudadoConfirmado) - Number(a.recaudadoConfirmado),
+  avance: (a, b) => (b.porcentajeAvance ?? -1) - (a.porcentajeAvance ?? -1),
+  rifas: (a, b) => b.rifasCount - a.rifasCount,
+  nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
+};
+
+const COLUMNAS = [
+  { key: 'nombre', label: 'Causa', icon: HeartHandshake, cellClassName: 'whitespace-nowrap', render: (c) => <strong>{c.nombre}</strong> },
+  { key: 'rifas', label: 'Rifas', icon: Gift, render: (c) => <strong>{c.rifasCount}</strong> },
+  {
+    key: 'meta',
+    label: 'Meta',
+    icon: Target,
+    cellClassName: 'whitespace-nowrap tabular-nums',
+    render: (c) => (c.meta ? formatearBs(c.meta) : '—'),
+  },
+  {
+    key: 'recaudado',
+    label: 'Recaudado',
+    icon: Wallet,
+    cellClassName: 'whitespace-nowrap tabular-nums',
+    render: (c) => (
+      <strong className="text-verde-oscuro">{formatearBs(c.recaudadoConfirmado)}</strong>
+    ),
+  },
+  {
+    key: 'avance',
+    label: 'Avance',
+    icon: TrendingUp,
+    render: (c) => <Avance porcentaje={c.porcentajeAvance} />,
+  },
+];
+
+const CSV = [
+  ['Causa', (c) => c.nombre],
+  ['Rifas', (c) => c.rifasCount],
+  ['Meta (Bs)', (c) => c.meta],
+  ['Recaudado (Bs)', (c) => c.recaudadoConfirmado],
+  ['Avance (%)', (c) => c.porcentajeAvance],
+];
 
 export function AdminReportesPage() {
-  const [busqueda, setBusqueda] = useState('');
-  const [orden, setOrden] = useState('recaudado_desc');
-  const [filtroMeta, setFiltroMeta] = useState('todas');
+  const [filtros, setFiltros] = useState(INICIAL);
+  const resumen = useQuery({ queryKey: ['reporte-resumen'], queryFn: getReporteResumenApi });
+  const causas = useQuery({ queryKey: ['reporte-causas'], queryFn: getReporteCausasApi });
+  const filtrar = (campo) => (valor) => setFiltros((f) => ({ ...f, [campo]: valor }));
 
-  const { data: resumen, isLoading: loadingResumen } = useQuery({
-    queryKey: ['reportes-resumen'],
-    queryFn: getReporteResumenApi,
-  });
+  const visibles = useMemo(
+    () =>
+      (causas.data?.items ?? [])
+        .filter((c) => sinTildes(c.nombre).includes(sinTildes(filtros.texto)))
+        .filter(POR_META[filtros.meta])
+        .sort(ORDENES[filtros.orden]),
+    [causas.data, filtros]
+  );
 
-  const { data: causasData, isLoading: loadingCausas } = useQuery({
-    queryKey: ['reportes-causas'],
-    queryFn: getReporteCausasApi,
-  });
-
-  const causasFiltradas = useMemo(() => {
-    const raw = causasData?.items || [];
-    const q = busqueda.trim().toLowerCase();
-    let filtered = q
-      ? raw.filter((c) => (c.nombre || '').toLowerCase().includes(q))
-      : [...raw];
-
-    if (filtroMeta === 'cumplida') {
-      filtered = filtered.filter((c) => Number(c.porcentajeAvance || 0) >= 100);
-    } else if (filtroMeta === 'en_camino') {
-      filtered = filtered.filter((c) => Number(c.porcentajeAvance || 0) < 100);
-    }
-
-    filtered.sort((a, b) => {
-      if (orden === 'avance_desc') {
-        return Number(b.porcentajeAvance || 0) - Number(a.porcentajeAvance || 0);
-      }
-      if (orden === 'nombre_asc') {
-        return (a.nombre || '').localeCompare(b.nombre || '');
-      }
-      if (orden === 'rifas_desc') {
-        return Number(b.rifasCount || 0) - Number(a.rifasCount || 0);
-      }
-      return Number(b.recaudadoConfirmado || 0) - Number(a.recaudadoConfirmado || 0);
-    });
-    return filtered;
-  }, [causasData, busqueda, orden, filtroMeta]);
-
-  if (loadingResumen || loadingCausas) {
-    return <FullPageSpinner message="Generando reportes globales..." />;
+  if (resumen.isError || causas.isError) {
+    return (
+      <ErrorState
+        onRetry={() => {
+          resumen.refetch();
+          causas.refetch();
+        }}
+      />
+    );
   }
 
-  const chartCausas = causasFiltradas.map((c) => ({
-    nombre: c.nombre.length > 18 ? `${c.nombre.slice(0, 18)}…` : c.nombre,
-    recaudado: Number(c.recaudadoConfirmado || 0),
-    meta: Number(c.meta || 0),
-  }));
-
-  const chartRifas = resumen?.rifasPorEstado
-    ? [
-        { name: 'Activas', value: resumen.rifasPorEstado.ACTIVA || 0 },
-        { name: 'Extendidas', value: resumen.rifasPorEstado.EXTENDIDA || 0 },
-        { name: 'Finalizadas', value: resumen.rifasPorEstado.FINALIZADA || 0 },
-      ]
-    : [];
-
-  const columns = [
-    {
-      key: 'nombre',
-      label: 'Causa solidaria',
-      icon: HeartHandshake,
-      render: (r) => (
-        <div>
-          <p className="font-bold text-slate-900">{r.nombre}</p>
-          <p className="text-[11px] text-slate-500">ID #{r.causaId}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'rifasCount',
-      label: 'Rifas',
-      icon: Hash,
-      render: (r) => (
-        <span className="inline-flex rounded-lg bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
-          {r.rifasCount} rifa(s)
-        </span>
-      ),
-    },
-    {
-      key: 'meta',
-      label: 'Meta',
-      icon: Target,
-      render: (r) => <span className="font-semibold text-slate-700">{formatearBs(r.meta)}</span>,
-    },
-    {
-      key: 'recaudadoConfirmado',
-      label: 'Recaudado confirmado',
-      icon: DollarSign,
-      render: (r) => <span className="font-extrabold text-emerald-700">{formatearBs(r.recaudadoConfirmado)}</span>,
-    },
-    {
-      key: 'porcentajeAvance',
-      label: 'Avance meta',
-      icon: TrendingUp,
-      render: (r) =>
-        r.porcentajeAvance !== null ? (
-          <div className="flex min-w-32 items-center gap-2">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-emerald-500"
-                style={{ width: `${Math.min(100, Number(r.porcentajeAvance) || 0)}%` }}
-              />
-            </div>
-            <span className="text-xs font-bold text-slate-700">{r.porcentajeAvance}%</span>
-          </div>
-        ) : (
-          '—'
-        ),
-    },
-  ];
-
-  const hasActiveFilters = Boolean(busqueda.trim() || orden !== 'recaudado_desc' || filtroMeta !== 'todas');
+  const cifras = resumen.data;
+  const rifas = cifras?.rifasPorEstado ?? {};
+  const { activos = 0, totales = 0 } = cifras?.usuarios ?? {};
+  const barras = visibles
+    .map((c) => ({ nombre: c.nombre, valor: Number(c.recaudadoConfirmado) }))
+    .filter(({ valor }) => valor > 0)
+    .slice(0, BARRAS);
 
   return (
-    <div className="space-y-5">
+    <>
+      <PanelHero
+        icon={BarChart3}
+        sobre="Operaciones"
+        title="Reportes"
+        resalte="de recaudación"
+        subtitle="Cuánto se reunió, para quién y cuánto falta para cada meta."
+        actions={
+          <>
+            <Button to="/admin/auditoria" variant="vidrio">
+              <History /> Auditoría
+            </Button>
+            <Button
+              variant="amber"
+              disabled={visibles.length === 0}
+              onClick={() => exportarCsv('recaudacion-por-causa', CSV, visibles)}
+            >
+              <Download /> Exportar CSV
+            </Button>
+          </>
+        }
+      />
+      <PanelKpiGrid
+        items={[
+          { label: 'Recaudado', value: formatearBs(cifras?.recaudacionTotalConfirmada), icon: Wallet, trendText: 'Pagos confirmados' },
+          { label: 'Por verificar', value: formatearBs(cifras?.recaudacionTotalPendiente), icon: Clock, trendText: 'Pagos en espera' },
+          { label: 'Números vendidos', value: cifras?.ticketsVendidos ?? 0, icon: Ticket, trendText: 'En todas las rifas' },
+          { label: 'Cuentas activas', value: activos, icon: Users, trendText: `de ${totales} registradas` },
+        ]}
+      />
       <PanelFilterBar
-        title="Analítica Financiera & Metas Solidarias"
-        subtitle="Consolidado en tiempo real sobre pagos confirmados, desempeño de campañas y metas."
-        searchValue={busqueda}
-        onSearchChange={setBusqueda}
-        searchPlaceholder="Buscar causa solidaria en el reporte..."
-        hasActiveFilters={hasActiveFilters}
-        onResetFilters={() => {
-          setBusqueda('');
-          setOrden('recaudado_desc');
-          setFiltroMeta('todas');
-        }}
+        searchValue={filtros.texto}
+        onSearchChange={filtrar('texto')}
+        searchPlaceholder="Buscar causa…"
+        hasActiveFilters={filtros !== INICIAL}
+        onResetFilters={() => setFiltros(INICIAL)}
         selects={[
           {
-            label: 'Filtrar por meta',
-            value: filtroMeta,
-            onChange: setFiltroMeta,
+            label: 'Meta',
+            value: filtros.meta,
+            onChange: filtrar('meta'),
             options: [
-              { value: 'todas', label: 'Todas las metas' },
-              { value: 'cumplida', label: 'Meta alcanzada (≥100%)' },
-              { value: 'en_camino', label: 'En progreso (<100%)' },
+              { value: 'todas', label: 'Todas' },
+              { value: 'cumplida', label: 'Cumplida' },
+              { value: 'camino', label: 'En camino' },
+              { value: 'sin', label: 'Sin meta' },
             ],
           },
           {
-            label: 'Ordenar causas por',
-            value: orden,
-            onChange: setOrden,
+            label: 'Orden',
+            value: filtros.orden,
+            onChange: filtrar('orden'),
             options: [
-              { value: 'recaudado_desc', label: 'Mayor recaudación' },
-              { value: 'avance_desc', label: 'Mayor % avance' },
-              { value: 'rifas_desc', label: 'Más rifas' },
-              { value: 'nombre_asc', label: 'Nombre A-Z' },
+              { value: 'recaudado', label: 'Más recaudado' },
+              { value: 'avance', label: 'Mayor avance' },
+              { value: 'rifas', label: 'Más rifas' },
+              { value: 'nombre', label: 'Nombre' },
             ],
           },
         ]}
-        rightActions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to="/admin/solicitudes"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
-            >
-              <ClipboardList className="h-3.5 w-3.5 text-emerald-600" />
-              Solicitudes
-            </Link>
-            <Link
-              to="/admin/pagos"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800"
-            >
-              <CheckSquare className="h-3.5 w-3.5 text-amber-600" />
-              Verificar pagos
-            </Link>
-            <Link
-              to="/admin/auditoria"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700"
-            >
-              <History className="h-3.5 w-3.5" />
-              Auditoría
-            </Link>
-          </div>
-        }
       />
-
-      <PanelSectionHeader
-        icon={BarChart3}
-        title="Indicadores Globales del Sistema"
-        subtitle="Pagos confirmados · estados de campaña · participación registrada"
-        badgeText={`${causasFiltradas.length} Causas evaluadas`}
-        accent="emerald"
-      />
-
-      {resumen && (
-        <PanelKpiGrid
-          items={[
-            {
-              label: 'Recaudación confirmada',
-              value: formatearBs(resumen.recaudacionTotalConfirmada),
-              trendText: 'Exclusivo pagos confirmados',
-              icon: DollarSign,
-              accent: 'emerald',
-            },
-            {
-              label: 'Pendiente de verificar',
-              value: formatearBs(resumen.recaudacionTotalPendiente),
-              trendText: 'Comprobantes en cola',
-              icon: Clock,
-              accent: 'amber',
-            },
-            {
-              label: 'Tickets vendidos',
-              value: resumen.ticketsVendidos ?? 0,
-              trendText: 'Participación acreditada',
-              icon: Ticket,
-              accent: 'indigo',
-            },
-            {
-              label: 'Usuarios activos / totales',
-              value: `${resumen.usuarios?.activos ?? 0} / ${resumen.usuarios?.totales ?? 0}`,
-              trendText: 'Comunidad registrada',
-              icon: Users,
-              accent: 'sky',
-            },
-          ]}
-        />
-      )}
-
-      <section className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-3xl border border-slate-200/85 bg-white p-5 shadow-xs lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900">
-                Recaudación confirmada por causa (Bs)
-              </h2>
-              <p className="text-xs text-slate-500">Comparativa de ingresos validados por causa</p>
-            </div>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-              {chartCausas.length} causas
-            </span>
-          </div>
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartCausas}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="nombre" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(val) => formatearBs(val)} />
-                <Bar dataKey="recaudado" name="Recaudado" fill="#10b981" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="rounded-3xl border border-slate-200/85 bg-white p-5 shadow-xs">
-          <div className="mb-3">
-            <h2 className="text-base font-extrabold text-slate-900">Rifas por estado</h2>
-            <p className="text-xs text-slate-500">Distribución operativa actual</p>
-          </div>
-          <div className="h-60 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={chartRifas} dataKey="value" nameKey="name" outerRadius={85} label>
-                  {chartRifas.map((entry, idx) => (
-                    <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-2 flex flex-wrap justify-center gap-3 text-xs text-slate-600">
-            {chartRifas.map((entry, idx) => (
-              <span key={entry.name} className="inline-flex items-center gap-1.5">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
-                />
-                {entry.name}: <strong>{entry.value}</strong>
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      <div className="grid gap-3 xl:grid-cols-[1.5fr_1fr]">
+        <PanelCard
+          icon={HeartHandshake}
+          title="Recaudado por causa"
+          subtitle="Según los filtros elegidos"
+          accent="verde"
+        >
+          {barras.length > 0 ? (
+            <BarrasDinero datos={barras} />
+          ) : (
+            <p className="m-auto py-8 text-sm text-tinta/70">
+              {causas.isPending ? 'Cargando…' : 'Estas causas todavía no tienen pagos confirmados.'}
+            </p>
+          )}
+        </PanelCard>
+        <PanelCard icon={Gift} title="Rifas por estado" subtitle="Todas las campañas" accent="petroleo">
+          <Dona
+            unidad="rifas"
+            datos={[
+              { nombre: 'Activas', valor: rifas.ACTIVA ?? 0, color: 'verde' },
+              { nombre: 'Extendidas', valor: rifas.EXTENDIDA ?? 0, color: 'ambar' },
+              { nombre: 'Finalizadas', valor: rifas.FINALIZADA ?? 0, color: 'petroleo' },
+            ]}
+          />
+        </PanelCard>
+      </div>
       <DataTable
-        columns={columns}
-        data={causasFiltradas}
+        title="Detalle por causa"
+        subtitle="Lo mismo que se exporta en el CSV"
+        icon={Target}
+        columns={COLUMNAS}
+        data={visibles}
+        loading={causas.isPending}
         rowKey="causaId"
         clientPageSize={8}
         itemLabel="causas"
-        emptyTitle="No hay causas registradas"
-        emptyDescription="Ajusta la búsqueda o crea nuevas causas solidarias."
+        emptyTitle="No hay causas"
+        emptyDescription="Prueba con otra búsqueda u otros filtros."
       />
-    </div>
+    </>
   );
 }
