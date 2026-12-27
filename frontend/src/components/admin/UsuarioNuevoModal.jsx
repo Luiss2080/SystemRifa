@@ -4,7 +4,7 @@ import { registroRequest } from '../../features/auth/authApi.js';
 import { Button } from '../ui/Button.jsx';
 import { Input } from '../ui/Input.jsx';
 import { Modal } from '../ui/Modal.jsx';
-import { useAccion } from './useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 
 const CAMPOS = [
   { name: 'nombres', label: 'Nombres', icon: UserRound, required: true, minLength: 2, maxLength: 80 },
@@ -18,7 +18,7 @@ const CAMPOS = [
 /** Registro de una cuenta. Se crea con el rol de participante. */
 export function UsuarioNuevoModal({ onClose }) {
   const [form, setForm] = useState(Object.fromEntries(CAMPOS.map(({ name }) => [name, ''])));
-  const { ejecutar, ocupado } = useAccion('admin-usuarios');
+  const [ocupado, ejecutar] = useAccion([['admin-usuarios']]);
 
   function cambiar({ target: { name, value } }) {
     setForm((f) => ({
@@ -30,16 +30,12 @@ export function UsuarioNuevoModal({ onClose }) {
   async function crear(e) {
     e.preventDefault();
     const { password, telefono, ...datos } = form;
-    const listo = await ejecutar(
-      () =>
+    const listo = await ejecutar(() =>
         registroRequest({
           ...Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, v.trim()])),
           telefono: telefono.trim() || undefined,
           password,
-        }),
-      'Cuenta creada',
-      `@${form.alias} ya puede ingresar.`
-    );
+        }), { exito: ['Cuenta creada', `@${form.alias} ya puede ingresar.`] });
     if (listo) onClose();
   }
 
