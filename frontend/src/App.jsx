@@ -16,6 +16,10 @@ const Acceso = pagina(() => import('./pages/acceso/AccesoPage.jsx'), 'AccesoPage
 const Forbidden = pagina(() => import('./pages/ForbiddenPage.jsx'), 'ForbiddenPage');
 const NotFound = pagina(() => import('./pages/NotFoundPage.jsx'), 'NotFoundPage');
 const Catalogo = pagina(() => import('./pages/CatalogoPage.jsx'), 'CatalogoPage');
+const CalendarioWeb = pagina(() => import('./pages/CalendarioPage.jsx'), 'CalendarioPage');
+const Premios = pagina(() => import('./pages/PremiosPage.jsx'), 'PremiosPage');
+const Verificar = pagina(() => import('./pages/VerificarPage.jsx'), 'VerificarPage');
+const Legales = pagina(() => import('./pages/LegalesPage.jsx'), 'LegalesPage');
 const Causas = pagina(() => import('./pages/CausasPublicPage.jsx'), 'CausasPublicPage');
 const CausaDetalle = pagina(() => import('./pages/CausaDetallePage.jsx'), 'CausaDetallePage');
 const Novedades = pagina(() => import('./pages/NovedadesPage.jsx'), 'NovedadesPage');
@@ -32,6 +36,9 @@ const Resumen = pagina(() => import('./pages/panel/ResumenPage.jsx'), 'ResumenPa
 const Perfil = pagina(() => import('./pages/PerfilPage.jsx'), 'PerfilPage');
 const MisTickets = pagina(() => import('./pages/MisTicketsPage.jsx'), 'MisTicketsPage');
 const MisPagos = pagina(() => import('./pages/MisPagosPage.jsx'), 'MisPagosPage');
+const MisFavoritas = pagina(() => import('./pages/MisFavoritasPage.jsx'), 'MisFavoritasPage');
+const MisLogros = pagina(() => import('./pages/MisLogrosPage.jsx'), 'MisLogrosPage');
+const AdminApoyos = pagina(() => import('./pages/admin/AdminApoyosPage.jsx'), 'AdminApoyosPage');
 const Notificaciones = pagina(() => import('./pages/NotificacionesPage.jsx'), 'NotificacionesPage');
 const NuevaSolicitud = pagina(() => import('./pages/panel/NuevaSolicitudPage.jsx'), 'NuevaSolicitudPage');
 const MisSolicitudes = pagina(() => import('./pages/panel/MisSolicitudesPage.jsx'), 'MisSolicitudesPage');
@@ -50,6 +57,9 @@ const AdminEntregas = pagina(() => import('./pages/admin/AdminEntregasPage.jsx')
 const Calendario = pagina(() => import('./pages/panel/CalendarioPage.jsx'), 'CalendarioPage');
 const Participantes = pagina(() => import('./pages/panel/ParticipantesPage.jsx'), 'ParticipantesPage');
 const SalaSorteo = pagina(() => import('./pages/panel/SalaSorteoPage.jsx'), 'SalaSorteoPage');
+const AdminConsultas = pagina(() => import('./pages/admin/AdminConsultasPage.jsx'), 'AdminConsultasPage');
+const AdminAjustes = pagina(() => import('./pages/admin/AdminAjustesPage.jsx'), 'AdminAjustesPage');
+const Ayuda = pagina(() => import('./pages/panel/AyudaPage.jsx'), 'AyudaPage');
 
 const GESTION_RIFAS = [
   ['rifas', 'administrar'],
@@ -90,6 +100,10 @@ function Rutas() {
       {/* Se ven con el marco de la web o, con sesión, dentro del panel. */}
       <Route element={<AdaptiveLayout />}>
         <Route path="/explorar" element={<Catalogo />} />
+        <Route path="/calendario" element={<CalendarioWeb />} />
+        <Route path="/premios" element={<Premios />} />
+        <Route path="/verificar" element={<Verificar />} />
+        <Route path="/legales" element={<Legales />} />
         <Route path="/causas" element={<Causas />} />
         <Route path="/causas/:id" element={<CausaDetalle />} />
         <Route path="/novedades" element={<Novedades />} />
@@ -115,7 +129,13 @@ function Rutas() {
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/mis-tickets" element={<MisTickets />} />
           <Route path="/mis-pagos" element={<MisPagos />} />
+          <Route path="/mis-favoritas" element={<MisFavoritas />} />
+          <Route path="/mis-logros" element={<MisLogros />} />
+          <Route element={<RequirePermiso recurso="apoyos" accion="moderar" />}>
+            <Route path="/admin/apoyos" element={<AdminApoyos />} />
+          </Route>
           <Route path="/notificaciones" element={<Notificaciones />} />
+          <Route path="/ayuda" element={<Ayuda />} />
           <Route element={<RequirePermiso recurso="solicitudes" accion="crear" />}>
             <Route path="/solicitudes/nueva" element={<NuevaSolicitud />} />
             <Route path="/solicitudes/mias" element={<MisSolicitudes />} />
@@ -151,6 +171,12 @@ function Rutas() {
             element={<RequirePermiso anyOf={[['roles', 'administrar'], ['permisos', 'administrar']]} />}
           >
             <Route path="/admin/roles" element={<AdminRoles />} />
+          </Route>
+          <Route element={<RequirePermiso recurso="consultas" accion="atender" />}>
+            <Route path="/admin/consultas" element={<AdminConsultas />} />
+          </Route>
+          <Route element={<RequirePermiso recurso="ajustes" accion="administrar" />}>
+            <Route path="/admin/ajustes" element={<AdminAjustes />} />
           </Route>
           <Route element={<RequirePermiso recurso="plantillas" accion="administrar" />}>
             <Route path="/admin/plantillas" element={<AdminPlantillas />} />
