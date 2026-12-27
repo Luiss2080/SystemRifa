@@ -1,11 +1,12 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { FullPageSpinner } from '../components/ui/Feedback.jsx';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 
 export function RequirePermiso({ recurso, accion, anyOf, children }) {
   const { autenticado, cargando, tienePermiso, tieneAlgunPermiso } = useAuth();
 
   if (cargando) {
-    return null;
+    return <FullPageSpinner />;
   }
 
   if (!autenticado) {
