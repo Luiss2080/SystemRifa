@@ -5,6 +5,7 @@ import { Avance } from '../../components/admin/Avance.jsx';
 import { exportarCsv } from '../../components/admin/exportarCsv.js';
 import { BarrasDinero, Dona } from '../../components/panel/Graficos.jsx';
 import { PanelCard, PanelFilterBar, PanelHero, PanelKpiGrid } from '../../components/panel/PanelKit.jsx';
+import { VentasPorDia } from '../../components/panel/VentasPorDia.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { ErrorState } from '../../components/ui/Feedback.jsx';
@@ -127,6 +128,7 @@ export function AdminReportesPage() {
           { label: 'Cuentas activas', value: activos, icon: Users, trendText: `de ${totales} registradas` },
         ]}
       />
+      <VentasPorDia />
       <PanelFilterBar
         searchValue={filtros.texto}
         onSearchChange={filtrar('texto')}
