@@ -1,4 +1,5 @@
 import { CircleHelp, Gauge, Ticket } from 'lucide-react';
+import { Comparativa } from '../components/inicio/Comparativa.jsx';
 import { EstadosNumero } from '../components/paginas/EstadosNumero.jsx';
 import { Llamado } from '../components/paginas/Llamado.jsx';
 import { Practica } from '../components/paginas/Practica.jsx';
@@ -25,6 +26,7 @@ export function ComoFuncionaPage() {
       <Recorrido />
       <Practica />
       <EstadosNumero />
+      <Comparativa />
       <Llamado
         titulo="¿Te quedó"
         resalte="alguna duda?"
