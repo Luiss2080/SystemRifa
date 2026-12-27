@@ -7,7 +7,7 @@ import { formatearBs } from '../../utils/format.js';
 import { Button } from '../ui/Button.jsx';
 import { Input, Textarea } from '../ui/Input.jsx';
 import { Modal } from '../ui/Modal.jsx';
-import { useAccion } from './useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 
 /** Alta o edición de una causa, con la tarjeta que se verá en la web. */
 export function CausaModal({ causa, onClose }) {
@@ -16,7 +16,7 @@ export function CausaModal({ causa, onClose }) {
     descripcion: causa?.descripcion ?? '',
     meta: causa?.meta ?? '',
   });
-  const { ejecutar, ocupado } = useAccion('causas-publicas', 'reporte-causas');
+  const [ocupado, ejecutar] = useAccion([['causas-publicas'], ['reporte-causas']]);
   const cambiar = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
   const tema = temaCausa(form);
 
@@ -27,10 +27,7 @@ export function CausaModal({ causa, onClose }) {
       descripcion: form.descripcion.trim(),
       meta: form.meta ? Number(form.meta) : null,
     };
-    const listo = await ejecutar(
-      () => (causa ? actualizarCausaApi(causa.causaId, datos) : crearCausaApi(datos)),
-      causa ? 'Causa actualizada' : 'Causa creada'
-    );
+    const listo = await ejecutar(() => (causa ? actualizarCausaApi(causa.causaId, datos) : crearCausaApi(datos)), { exito: [causa ? 'Causa actualizada' : 'Causa creada'] });
     if (listo) onClose();
   }
 
