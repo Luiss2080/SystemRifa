@@ -1,40 +1,37 @@
 import { Check } from 'lucide-react';
 
-/**
- * Indicador visual interactivo de progreso paso a paso.
- * @param {{ steps: Array<{ label: string, hint?: string }>, currentStep: number }} props
- */
+/** Progreso paso a paso. `steps` es una lista de `{ label, hint }`. */
 export function StepIndicator({ steps = [], currentStep = 0 }) {
   return (
-    <ol className="grid gap-2 sm:grid-cols-3" aria-label="Progreso del proceso">
-      {steps.map((step, idx) => {
-        const completado = idx < currentStep;
-        const activo = idx === currentStep;
+    <ol
+      className="grid gap-2 sm:grid-flow-col sm:auto-cols-fr"
+      aria-label="Progreso del proceso"
+    >
+      {steps.map(({ label, hint }, i) => {
+        const hecho = i < currentStep;
+        const activo = i === currentStep;
         return (
           <li
-            key={step.label}
-            className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 transition ${
-              completado
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                : activo
-                  ? 'border-emerald-500 bg-white shadow-xs ring-2 ring-emerald-100 text-slate-900'
-                  : 'border-slate-200 bg-slate-50/70 text-slate-400'
+            key={label}
+            aria-current={activo ? 'step' : undefined}
+            className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition duration-300 ${
+              activo
+                ? 'border-(--acento) bg-(--acento) text-(--sobre-acento) shadow-lg shadow-tinta/15'
+                : hecho
+                  ? 'border-(--acento)/40 bg-(--acento)/10'
+                  : 'border-tinta/10 bg-white text-tinta/60'
             }`}
           >
             <span
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                completado
-                  ? 'bg-emerald-600 text-white'
-                  : activo
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-200 text-slate-600'
+              className={`flex size-8 shrink-0 items-center justify-center rounded-full font-titulo text-sm font-extrabold ${
+                hecho ? 'bg-(--acento) text-(--sobre-acento)' : 'bg-white text-tinta shadow-sm'
               }`}
             >
-              {completado ? <Check className="h-4 w-4" /> : idx + 1}
+              {hecho ? <Check className="size-4" /> : i + 1}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold">{step.label}</p>
-              {step.hint && <p className="truncate text-[11px] opacity-80">{step.hint}</p>}
+              <p className="truncate text-xs font-extrabold">{label}</p>
+              {hint && <p className="truncate text-[11px] opacity-85">{hint}</p>}
             </div>
           </li>
         );
@@ -42,4 +39,3 @@ export function StepIndicator({ steps = [], currentStep = 0 }) {
     </ol>
   );
 }
-
