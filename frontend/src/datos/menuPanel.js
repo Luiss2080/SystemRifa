@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Bell,
+  CalendarDays,
   CheckSquare,
   ClipboardList,
   CreditCard,
@@ -13,9 +14,11 @@ import {
   LayoutDashboard,
   Mail,
   Megaphone,
+  PackageCheck,
   ShieldCheck,
   Store,
   Ticket,
+  Tickets,
   Trophy,
   UserRound,
   Users,
@@ -51,6 +54,7 @@ const SECCIONES = [
     modulos: [
       { texto: 'Solicitudes', to: '/admin/solicitudes', icono: ClipboardList, detalle: 'Revisar y aprobar campañas', permiso: [['solicitudes', 'revisar']], contador: 'solicitudes', urgente: true },
       { texto: 'Pagos', to: '/admin/pagos', icono: CheckSquare, detalle: 'Verificar comprobantes', permiso: [['pagos', 'verificar']], contador: 'pagos', urgente: true },
+      { texto: 'Todas las rifas', to: '/admin/rifas', icono: Tickets, detalle: 'Campañas de cada organizador', soloAdmin: true },
       { texto: 'Causas', to: '/admin/causas', icono: HeartHandshake, detalle: 'Beneficiarios y metas', permiso: [['causas', 'crud']] },
       { texto: 'Reportes', to: '/admin/reportes', icono: BarChart3, detalle: 'Recaudación y avance', soloAdmin: true },
     ],
@@ -63,6 +67,9 @@ const SECCIONES = [
     color: 'verde',
     modulos: [
       { texto: 'Mis rifas', to: '/organizador/rifas', icono: Gift, detalle: 'Premios, números y sorteo', permiso: GESTION_RIFAS },
+      { texto: 'Participantes', to: '/organizador/participantes', icono: Users, detalle: 'Quiénes compraron y reservaron', permiso: [['rifas', 'administrar']] },
+      { texto: 'Calendario', to: '/panel/calendario', icono: CalendarDays, detalle: 'Inicios, cierres y sorteos', permiso: [['rifas', 'administrar']] },
+      { texto: 'Entregas', to: '/admin/entregas', icono: PackageCheck, detalle: 'Premios por entregar', permiso: [['ganadores', 'publicar']], contador: 'entregas', urgente: true },
       { texto: 'Nueva solicitud', to: '/solicitudes/nueva', icono: FilePlus2, detalle: 'Proponer una rifa', permiso: [['solicitudes', 'crear']] },
       { texto: 'Mis solicitudes', to: '/solicitudes/mias', icono: FolderKanban, detalle: 'Estado de tus propuestas', permiso: [['solicitudes', 'crear']] },
     ],
