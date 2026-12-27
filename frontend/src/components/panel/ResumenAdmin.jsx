@@ -39,7 +39,7 @@ export function ResumenAdmin() {
       <PanelKpiGrid
         items={[
           { label: 'Recaudado', value: formatearBs(resumen?.recaudacionTotalConfirmada), icon: Wallet, trendText: 'Pagos confirmados' },
-          { label: 'Por verificar', value: formatearBs(resumen?.recaudacionTotalPendiente), icon: CreditCard, trendText: `${pagos?.pagination.total ?? 0} pagos en espera` },
+          { label: 'Por verificar', value: formatearBs(resumen?.recaudacionTotalPendiente), icon: CreditCard, trendText: `Pagos en espera: ${pagos?.pagination.total ?? 0}` },
           { label: 'Números vendidos', value: resumen?.ticketsVendidos ?? 0, icon: Ticket, trendText: 'En todas las rifas' },
           { label: 'Cuentas activas', value: resumen?.usuarios.activos ?? 0, icon: Users, accent: 'verde', trendText: `${resumen?.usuarios.totales ?? 0} registradas` },
         ]}
