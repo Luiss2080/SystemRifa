@@ -1,9 +1,9 @@
 import QRCode from 'qrcode';
 
-const TINTA = '#06302b';
-const VERDE = '#10b981';
-const AMBAR = '#f59e0b';
-const PETROLEO = '#0f766e';
+export const TINTA = '#06302b';
+export const VERDE = '#10b981';
+export const AMBAR = '#f59e0b';
+export const PETROLEO = '#0f766e';
 const FUENTE = '"Plus Jakarta Sans", Inter, sans-serif';
 
 /** Medidas en puntos de dibujo; `escala` da los píxeles finales. A4 sale a 300 ppp. */
@@ -19,18 +19,18 @@ export const ESTILOS = {
   brote: { texto: 'Brote', fondo: VERDE, letra: TINTA, fuerte: TINTA, disco: '#ffffff', dibujo: PETROLEO, formas: ['#34d399', AMBAR, PETROLEO], muestra: 'bg-verde' },
 };
 
-const letra = (ctx, tamano, peso = 800) => {
+export const letra = (ctx, tamano, peso = 800) => {
   ctx.font = `${peso} ${tamano}px ${FUENTE}`;
 };
 
-function bloque(ctx, color, x, y, ancho, alto, radio) {
+export function bloque(ctx, color, x, y, ancho, alto, radio) {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.roundRect(x, y, ancho, alto, radio);
   ctx.fill();
 }
 
-function disco(ctx, color, x, y, radio) {
+export function disco(ctx, color, x, y, radio) {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(x, y, radio, 0, Math.PI * 2);
@@ -49,7 +49,7 @@ function partir(ctx, texto, ancho) {
 }
 
 /** Tamaño más grande con el que el texto cabe en `ancho` y en `maximo` líneas. */
-function ajustar(ctx, texto, { ancho, desde, hasta, maximo }) {
+export function ajustar(ctx, texto, { ancho, desde, hasta, maximo }) {
   for (let tamano = desde; ; tamano -= 4) {
     letra(ctx, tamano);
     const lineas = partir(ctx, texto, ancho);
@@ -81,7 +81,7 @@ function fondo(ctx, { ancho, alto }, estilo) {
   });
 }
 
-function marca(ctx, x, y, estilo, causa, ancho) {
+export function marca(ctx, x, y, estilo, causa, ancho) {
   bloque(ctx, '#ffffff', x, y, 84, 84, 24);
   ctx.save();
   ctx.translate(x + 10, y + 10);
@@ -164,7 +164,7 @@ function cargarImagen(origen) {
   });
 }
 
-function iconoComoImagen(svg, color) {
+export function iconoComoImagen(svg, color) {
   const copia = svg.cloneNode(true);
   copia.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   copia.setAttribute('width', '600');
