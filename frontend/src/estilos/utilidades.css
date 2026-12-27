@@ -70,12 +70,37 @@
   }
 }
 
-/* Trazo de pincel que se dibuja bajo el titular. */
+/* Otras formas de entrar para `revelar`, para que no todas las secciones suban igual. */
+@utility entra-izquierda {
+  --entrada: translateX(-5rem) rotate(-2deg);
+}
+@utility entra-derecha {
+  --entrada: translateX(5rem) rotate(2deg);
+}
+@utility entra-zoom {
+  --entrada: scale(0.7);
+}
+@utility entra-giro {
+  --entrada: perspective(60rem) rotateY(35deg) translateX(3rem);
+}
+
+/* Foto de fondo que se mueve más lento que la página. */
+@utility paralaje {
+  @supports (animation-timeline: view()) {
+    animation-name: paralaje;
+    animation-duration: 1ms;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+  }
+}
+
+/* Bloque de color que se pinta de izquierda a derecha en el titular. */
 @utility trazo {
   animation: subrayar 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
   [data-espera] & {
     animation: none;
-    clip-path: inset(0 100% 0 0);
+    clip-path: inset(-40% 105% -40% -5%);
   }
 }
 
@@ -194,9 +219,6 @@
     animation-timeline: scroll(root);
     transform: none;
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
 }
 
 @media (prefers-reduced-motion: reduce) {
