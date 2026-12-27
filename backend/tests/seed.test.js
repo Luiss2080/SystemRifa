@@ -12,7 +12,7 @@ describe('Seed idempotente del sistema', () => {
     await prisma.$disconnect();
   });
 
-  it('carga exactamente 3 roles, 18 permisos, 13 tipos de notificación y el administrador', async () => {
+  it('carga exactamente 3 roles, 22 permisos, 13 tipos de notificación y el administrador', async () => {
     const [roles, permisos, tipos, admin] = await Promise.all([
       prisma.rol.findMany({ include: { permisos: true } }),
       prisma.permiso.findMany(),
@@ -24,14 +24,14 @@ describe('Seed idempotente del sistema', () => {
     ]);
 
     expect(roles).toHaveLength(3);
-    expect(permisos).toHaveLength(18);
+    expect(permisos).toHaveLength(22);
     expect(tipos).toHaveLength(13);
 
     const rolAdmin = roles.find((r) => r.nombre === 'ADMINISTRADOR');
     const rolOrg = roles.find((r) => r.nombre === 'ORGANIZADOR');
     const rolPart = roles.find((r) => r.nombre === 'PARTICIPANTE');
 
-    expect(rolAdmin.permisos).toHaveLength(18);
+    expect(rolAdmin.permisos).toHaveLength(22);
     expect(rolOrg.permisos).toHaveLength(5);
     expect(rolPart.permisos).toHaveLength(5);
 
@@ -52,10 +52,10 @@ describe('Seed idempotente del sistema', () => {
       ]);
 
     expect(rolesCount).toBe(3);
-    expect(permisosCount).toBe(18);
+    expect(permisosCount).toBe(22);
     expect(tiposCount).toBe(13);
     expect(usuariosCount).toBe(1);
-    expect(permisoRolCount).toBe(18 + 5 + 5);
+    expect(permisoRolCount).toBe(22 + 6 + 5);
   });
 });
 
