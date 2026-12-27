@@ -706,6 +706,27 @@ async function main() {
     });
   }
 
+  // Mensajes de apoyo de ejemplo: publicados y uno por revisar
+  if ((await prisma.mensajeApoyo.count()) === 0) {
+    const mensaje = (usuario, causa, texto, estado = 'PUBLICADO') => ({
+      usuarioId: usuario.usuarioId,
+      causaId: causa.causaId,
+      texto,
+      estado
+    });
+    await prisma.mensajeApoyo.createMany({
+      data: [
+        mensaje(part1, causa1, '¡Fuerza al albergue! Que nunca falte un plato para los peluditos.'),
+        mensaje(part2, causa1, 'Compré mis números pensando en ellos. Gracias por cuidarlos.'),
+        mensaje(part3, causa3, 'Salud para todos los barrios. ¡Gran trabajo de las brigadas!'),
+        mensaje(part1, causa4, 'Ojalá muchos jóvenes puedan armar su primer robot.'),
+        mensaje(part2, causa5, 'Un abrazo enorme para los abuelitos del hogar.'),
+        mensaje(part3, causa6, 'Cada árbol cuenta. ¡Vamos, Chiquitanía!'),
+        mensaje(part2, causa2, 'Un almuerzo caliente cambia el día de un niño.', 'PENDIENTE')
+      ]
+    });
+  }
+
   console.log('✅ Seed demo ampliado ejecutado correctamente.');
 }
 
