@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, Plus, Ticket } from 'lucide-react';
 import { colorPanel } from '../../components/panel/colores.js';
-import { Avatar } from '../../components/ui/Avatar.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { Avisos } from './Avisos.jsx';
 import { Buscador } from './Buscador.jsx';
+import { MenuCuenta } from './MenuCuenta.jsx';
 
 const FORMATO = { timeZone: 'America/La_Paz' };
 
@@ -21,7 +21,7 @@ function useReloj() {
   };
 }
 
-export function BarraSuperior({ modulo, secciones, contadores, persona, onAbrirMenu }) {
+export function BarraSuperior({ modulo, secciones, contadores, persona, onAbrirMenu, onSalir }) {
   const { tienePermiso } = useAuth();
   const { dia, hora } = useReloj();
   const color = colorPanel(modulo.color);
@@ -56,9 +56,12 @@ export function BarraSuperior({ modulo, secciones, contadores, persona, onAbrirM
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Buscador secciones={secciones} />
+          <span data-guia="buscador">
+            <Buscador secciones={secciones} />
+          </span>
           <Link
             to={accion.to}
+            data-guia="accion"
             className="flex h-9 items-center gap-1.5 rounded-full bg-ambar px-3 text-xs font-extrabold text-tinta shadow-sm shadow-tinta/15 transition hover:-translate-y-0.5 hover:brightness-110 sm:px-4"
           >
             <accion.icono className="size-4" aria-hidden="true" />
@@ -71,10 +74,10 @@ export function BarraSuperior({ modulo, secciones, contadores, persona, onAbrirM
             />
             {dia} <strong className="tabular-nums">{hora}</strong>
           </span>
-          <Avisos cantidad={contadores.avisos} avisos={contadores.ultimosAvisos} />
-          <Link to="/perfil" title="Mi perfil" className="transition hover:scale-105">
-            <Avatar nombre={persona.nombre} />
-          </Link>
+          <span data-guia="avisos">
+            <Avisos cantidad={contadores.avisos} avisos={contadores.ultimosAvisos} />
+          </span>
+          <MenuCuenta persona={persona} onSalir={onSalir} />
         </div>
       </div>
     </header>
