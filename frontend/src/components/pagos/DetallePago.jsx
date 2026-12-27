@@ -9,12 +9,12 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { formatearBs, formatearFecha } from '../../utils/format.js';
+import { formatearBs, formatearFecha, nombrePersona } from '../../utils/format.js';
+import { metodoPago } from '../../datos/pagos.js';
 import { Datos, Numeros } from '../panel/Datos.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Modal } from '../ui/Modal.jsx';
-import { nombreMetodo, nombrePersona } from './pagos.js';
 
 /** Ficha de un pago, con las acciones si todavía está pendiente. */
 export function DetallePago({ pago, onClose, onConfirmar, onRechazar }) {
@@ -68,7 +68,7 @@ export function DetallePago({ pago, onClose, onConfirmar, onRechazar }) {
             [User, 'Participante', nombrePersona(pago.usuario)],
             [AtSign, 'Alias', pago.usuario?.alias ?? '—'],
             [Gift, 'Rifa', pago.rifa?.nombre ?? '—'],
-            [CreditCard, 'Método', nombreMetodo(pago.metodo)],
+            [CreditCard, 'Método', metodoPago(pago.metodo).nombre],
             [Hash, 'Referencia', pago.referencia || 'Sin referencia'],
             [CalendarDays, 'Registrado', formatearFecha(pago.fecha)],
             ...(pago.verificador
