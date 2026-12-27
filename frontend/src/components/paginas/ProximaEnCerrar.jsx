@@ -5,7 +5,7 @@ import { dibujoPremio } from '../../datos/premios.js';
 import { formatearBs } from '../../utils/format.js';
 import { Button } from '../ui/Button.jsx';
 import { Etiqueta } from '../ui/Etiqueta.jsx';
-import { CuentaRegresiva } from './CuentaRegresiva.jsx';
+import { CuentaRegresiva } from '../rifas/CuentaRegresiva.jsx';
 
 /** Franja destacada con la rifa que cierra antes y su cuenta regresiva. */
 export function ProximaEnCerrar({ rifa }) {
@@ -43,7 +43,7 @@ export function ProximaEnCerrar({ rifa }) {
         </div>
       </div>
       <div className="space-y-3">
-        <CuentaRegresiva fecha={rifa.fechaFin} />
+        <CuentaRegresiva hasta={rifa.fechaFin} />
         <Button to={`/rifas/${rifa.rifaId}`} size="lg" className="w-full max-sm:px-4 max-sm:text-sm">
           Elegir por {formatearBs(rifa.precioTicket)} <ArrowRight />
         </Button>
