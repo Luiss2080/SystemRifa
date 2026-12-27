@@ -78,10 +78,10 @@ export function AyudaPage() {
       {visibles.length > 0 ? (
         <ul
           key={grupo}
-          className="escalonado grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-3"
+          className="escalonado flex flex-wrap gap-3"
         >
           {visibles.map((g) => (
-            <li key={g.titulo}>
+            <li key={g.titulo} className="min-w-0 flex-[1_1_17rem]">
               <TarjetaGuia guia={g} onAbrir={() => setGuia(g)} />
             </li>
           ))}
