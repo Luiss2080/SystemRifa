@@ -110,9 +110,9 @@ export async function crear(usuario, data) {
     );
     await registrar(tx, {
       usuarioId: usuario.usuarioId,
-      entidad: 'Novedad',
+      entidad: 'novedad',
       entidadId: creada.novedadId,
-      accion: 'NOVEDAD_CREADA',
+      accion: 'CREAR_NOVEDAD',
       detalle: { titulo: data.titulo, publicada: data.publicada }
     });
     return creada.novedadId;
@@ -121,8 +121,8 @@ export async function crear(usuario, data) {
 }
 
 function accionDe(data) {
-  if (Object.keys(data).length > 1 || data.publicada === undefined) return 'NOVEDAD_EDITADA';
-  return data.publicada ? 'NOVEDAD_PUBLICADA' : 'NOVEDAD_OCULTA';
+  if (Object.keys(data).length > 1 || data.publicada === undefined) return 'EDITAR_NOVEDAD';
+  return data.publicada ? 'PUBLICAR_NOVEDAD' : 'OCULTAR_NOVEDAD';
 }
 
 export async function actualizar(usuario, novedadId, data) {
@@ -133,7 +133,7 @@ export async function actualizar(usuario, novedadId, data) {
     await novedadRepo.updateNovedad(novedadId, { ...data, ...vinculo }, tx);
     await registrar(tx, {
       usuarioId: usuario.usuarioId,
-      entidad: 'Novedad',
+      entidad: 'novedad',
       entidadId: novedadId,
       accion: accionDe(data),
       detalle: { titulo: data.titulo ?? actual.titulo, campos: Object.keys(data) }
@@ -148,9 +148,9 @@ export async function eliminar(usuario, novedadId) {
     await novedadRepo.deleteNovedad(novedadId, tx);
     await registrar(tx, {
       usuarioId: usuario.usuarioId,
-      entidad: 'Novedad',
+      entidad: 'novedad',
       entidadId: novedadId,
-      accion: 'NOVEDAD_ELIMINADA',
+      accion: 'ELIMINAR_NOVEDAD',
       detalle: { titulo }
     });
   });
