@@ -23,7 +23,7 @@ export function Titulo({
       <Nivel className="font-titulo text-3xl leading-[1.12] font-extrabold tracking-tight text-balance uppercase sm:text-4xl lg:text-[2.75rem]">
         {titulo}{' '}
         {resalte && (
-          <span className="inline-block -rotate-1 rounded-xl bg-(--acento) px-3 py-1 text-(--sobre-acento) shadow-lg shadow-tinta/10">
+          <span className="trazo inline-block -rotate-1 rounded-xl bg-(--acento) px-3 py-1 text-(--sobre-acento) shadow-lg shadow-tinta/10">
             {resalte}
           </span>
         )}
