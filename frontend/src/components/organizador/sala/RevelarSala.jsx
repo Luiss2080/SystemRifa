@@ -23,7 +23,7 @@ export function MezclaSala({ premio, orden, total, numeros }) {
       <div className="scale-125 sm:scale-[1.7]">
         <EsferaSorteo numeros={numeros} />
       </div>
-      <p className="animate-latido text-lg font-bold">Mezclando los números…</p>
+      <p className="animate-flotar text-lg font-bold">Mezclando los números…</p>
     </div>
   );
 }
