@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 import { Asistente } from '../components/asistente/Asistente.jsx';
+import { BarraAnuncio } from './web/BarraAnuncio.jsx';
 import { Encabezado } from './web/Encabezado.jsx';
 import { Pie } from './web/Pie.jsx';
 import { RoleShell } from './RoleShell.jsx';
@@ -43,6 +44,7 @@ export function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <Telon />
+      <BarraAnuncio />
       <Encabezado />
       <main key={pathname} className="flex animate-pagina flex-1 flex-col">
         <Outlet />
