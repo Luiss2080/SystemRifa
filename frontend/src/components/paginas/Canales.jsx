@@ -1,43 +1,26 @@
-import { useState } from 'react';
-import { Check, Copy, Headset, Mail, MessageCircle, Phone } from 'lucide-react';
-import { CONTACTO, enlaceWhatsApp } from '../../datos/contacto.js';
+import { Headset, Mail, MessageCircle, Phone } from 'lucide-react';
+import { useAjustes } from '../../hooks/useAjustes.js';
 import { LogoWhatsApp } from '../asistente/LogoWhatsApp.jsx';
 import { Button } from '../ui/Button.jsx';
+import { Copiar } from '../ui/Copiar.jsx';
 import { Titulo } from '../ui/Titulo.jsx';
 
-const telefono = CONTACTO.telefono.replace(/\s/g, '');
-
-const CANALES = [
-  { acento: 'acento-verde', icono: LogoWhatsApp, nombre: 'WhatsApp', valor: CONTACTO.telefono, texto: 'Para pagos, premios y consultas rápidas.', accion: 'Abrir el chat', href: enlaceWhatsApp(), target: '_blank', rel: 'noreferrer' },
-  { acento: 'acento-ambar', icono: Mail, nombre: 'Correo', valor: CONTACTO.correo, texto: 'Para enviar comprobantes o documentos.', accion: 'Escribir un correo', href: `mailto:${CONTACTO.correo}` },
-  { acento: 'acento-petroleo', icono: Phone, nombre: 'Teléfono', valor: CONTACTO.telefono, texto: 'Si prefieres conversar con una persona.', accion: 'Llamar ahora', href: `tel:${telefono}` },
-];
-
-function Copiar({ valor }) {
-  const [copiado, setCopiado] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        await navigator.clipboard.writeText(valor);
-        setCopiado(true);
-        setTimeout(() => setCopiado(false), 1800);
-      }}
-      aria-label={copiado ? 'Copiado' : `Copiar ${valor}`}
-      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--acento)/20 text-(--acento-texto) transition hover:scale-110"
-    >
-      {copiado ? <Check className="size-4 animate-brotar" /> : <Copy className="size-4" />}
-    </button>
-  );
+function canales({ telefono, correo, whatsapp }, enlaceWhatsApp) {
+  return [
+    { acento: 'acento-verde', icono: LogoWhatsApp, nombre: 'WhatsApp', valor: telefono, texto: 'Para pagos, premios y consultas rápidas.', accion: 'Abrir el chat', href: enlaceWhatsApp(), target: '_blank', rel: 'noreferrer' },
+    { acento: 'acento-ambar', icono: Mail, nombre: 'Correo', valor: correo, texto: 'Para enviar comprobantes o documentos.', accion: 'Escribir un correo', href: `mailto:${correo}` },
+    { acento: 'acento-petroleo', icono: Phone, nombre: 'Teléfono', valor: telefono, texto: 'Si prefieres conversar con una persona.', accion: 'Llamar ahora', href: `tel:+${whatsapp}` },
+  ];
 }
 
 /** Formas de contacto en tarjetas, con copia al portapapeles. */
 export function Canales() {
+  const { contacto, enlaceWhatsApp } = useAjustes();
   return (
     <section className="tono-verde seccion">
       <Titulo etiqueta="Contacto" icon={Headset} titulo="Elige cómo" resalte="hablamos" />
       <ul className="mt-7 grid gap-4 lg:grid-cols-3">
-        {CANALES.map(({ acento, icono: Icono, nombre, valor, texto, accion, ...enlace }, i) => (
+        {canales(contacto, enlaceWhatsApp).map(({ acento, icono: Icono, nombre, valor, texto, accion, ...enlace }, i) => (
           <li
             key={nombre}
             style={{ '--i': i }}
