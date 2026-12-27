@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlarmClock, CalendarCheck, Gift, Heart, SearchX, Store } from 'lucide-react';
 import { Comparador } from '../components/comunidad/Comparador.jsx';
 import { useComparador } from '../components/comunidad/useComparador.js';
@@ -151,6 +152,21 @@ export function MisFavoritasPage() {
               comparada={comparador.estaElegida(rifa.rifaId)}
             />
           ))}
+          {actual === paginas && enPagina.length % 3 !== 0 && (
+            <Link
+              to="/explorar"
+              className="group flex min-h-52 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-(--acento)/50 bg-white/60 p-6 text-center transition hover:border-(--acento) hover:bg-white"
+            >
+              <Heart
+                className="size-11 animate-flotar text-rose-500 transition group-hover:fill-rose-500"
+                aria-hidden="true"
+              />
+              <strong className="font-titulo text-lg font-extrabold">Suma otra favorita</strong>
+              <span className="max-w-56 text-sm text-tinta/70">
+                Explora el catálogo y toca el corazón de la rifa que te guste.
+              </span>
+            </Link>
+          )}
         </div>
       )}
       {paginas > 1 && (
