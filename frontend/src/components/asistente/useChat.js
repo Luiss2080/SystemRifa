@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { responder, SALUDO, temaPorId } from '../../datos/asistente.js';
 import { getCatalogoRifas } from '../../features/rifas/publicApi.js';
+import { useAjustes } from '../../hooks/useAjustes.js';
 
 const PAUSA_MS = 650;
 let siguienteId = 1;
@@ -12,6 +13,7 @@ export function useChat() {
   const [mensajes, setMensajes] = useState(inicio);
   const [escribiendo, setEscribiendo] = useState(false);
   const turno = useRef(0);
+  const { contacto } = useAjustes();
 
   useEffect(() => () => void (turno.current += 1), []);
 
@@ -25,10 +27,11 @@ export function useChat() {
       new Promise((listo) => setTimeout(listo, PAUSA_MS)),
     ]);
     if (mio !== turno.current) return;
+    const datos = tema.id === 'contacto' ? ` WhatsApp: ${contacto.telefono}. ${contacto.textoHorario}` : '';
     const texto =
       rifas?.length === 0
         ? 'En este momento no hay rifas abiertas. Mira las causas mientras se publica la próxima.'
-        : tema.texto;
+        : tema.texto + datos;
     const enlace = rifas?.length === 0 ? { texto: 'Conocer las causas', to: '/causas' } : tema.enlace;
     setEscribiendo(false);
     setMensajes((lista) => [...lista, crear({ texto, enlace, rifas, tema: tema.id })]);
