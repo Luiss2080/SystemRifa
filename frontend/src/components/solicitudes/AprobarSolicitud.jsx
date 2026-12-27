@@ -99,10 +99,6 @@ export function AprobarSolicitud({ solicitud, onClose }) {
             value={form.causaId}
             onValueChange={(id) => cambiar('causaId', id)}
           />
-        </div>
-        <div className="space-y-4">
-          <CamposNumeros {...grupo} />
-          <CamposFechas {...grupo} />
           <Textarea
             id="aprobar-observacion"
             label="Nota (opcional)"
@@ -111,6 +107,10 @@ export function AprobarSolicitud({ solicitud, onClose }) {
             value={observacion}
             onChange={(e) => setObservacion(e.target.value)}
           />
+        </div>
+        <div className="space-y-4">
+          <CamposNumeros {...grupo} />
+          <CamposFechas {...grupo} />
         </div>
       </form>
     </Modal>
