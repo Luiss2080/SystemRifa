@@ -9,9 +9,11 @@ import { Modal } from '../../components/ui/Modal.jsx';
 import { CONTACTO, enlaceWhatsApp } from '../../datos/contacto.js';
 import { LEGALES } from '../../datos/legales.js';
 import { MENU_WEB } from '../../datos/menuWeb.js';
+import { CreditosFotos } from './CreditosFotos.jsx';
 
 export function Pie() {
   const [legal, setLegal] = useState(null);
+  const [creditos, setCreditos] = useState(false);
   const texto = LEGALES[legal];
 
   return (
@@ -80,7 +82,7 @@ export function Pie() {
       <div className="border-t border-white/15">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-white/75 max-sm:justify-center lg:px-8">
           <p>© {new Date().getFullYear()} Rifas Solidarias. Proyecto académico de la UPDS.</p>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             {Object.entries(LEGALES).map(([id, { titulo }]) => (
               <button
                 key={id}
@@ -91,9 +93,14 @@ export function Pie() {
                 {titulo}
               </button>
             ))}
+            <button type="button" onClick={() => setCreditos(true)} className="transition hover:text-ambar">
+              Créditos de fotos
+            </button>
           </div>
         </div>
       </div>
+
+      <CreditosFotos open={creditos} onClose={() => setCreditos(false)} />
 
       <Modal
         open={Boolean(texto)}
