@@ -10,9 +10,9 @@ import { Fichas } from '../components/ui/Fichas.jsx';
 import { Input } from '../components/ui/Input.jsx';
 import { Portada } from '../components/ui/Portada.jsx';
 import { Titulo } from '../components/ui/Titulo.jsx';
-import { enlaceWhatsApp } from '../datos/contacto.js';
 import { fotoCausa } from '../datos/fotos.js';
 import { PREGUNTAS } from '../datos/preguntas.js';
+import { useAjustes } from '../hooks/useAjustes.js';
 import { sinTildes } from '../utils/format.js';
 
 const TEMAS = [
@@ -26,6 +26,7 @@ const TEMAS = [
 const abrirAsistente = () => window.dispatchEvent(new CustomEvent('open-help-widget'));
 
 export function PreguntasFrecuentesPage() {
+  const { enlaceWhatsApp } = useAjustes();
   const [tema, setTema] = useState('todas');
   const [busqueda, setBusqueda] = useState('');
   const texto = sinTildes(busqueda);
