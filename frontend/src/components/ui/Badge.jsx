@@ -25,6 +25,8 @@ const ESTADOS = {
   RESERVADO: ['amber', 'Reservado'],
   VENDIDO: ['teal', 'Vendido'],
   ANULADO: ['slate', 'Anulado'],
+  PUBLICADO: ['emerald', 'Publicado'],
+  OCULTO: ['slate', 'Oculto'],
   NUEVA: ['amber', 'Nueva'],
   EN_PROCESO: ['teal', 'En proceso'],
   RESUELTA: ['emerald', 'Resuelta'],
