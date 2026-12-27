@@ -6,6 +6,7 @@ import {
   HeartHandshake,
   Megaphone,
   MessageCircle,
+  Newspaper,
   ShieldCheck,
   Ticket,
   Timer,
@@ -36,6 +37,7 @@ export const MENU_WEB = [
     accion: { texto: 'Ver las causas', to: '/causas' },
     enlaces: [
       { texto: 'Causas solidarias', detalle: 'Proyectos que reciben la recaudación', to: '/causas', icono: HeartHandshake },
+      { texto: 'Novedades', detalle: 'Avances y entregas de cada causa', to: '/novedades', icono: Newspaper },
       { texto: 'Sorteos y ganadores', detalle: 'Resultados públicos de cada rifa', to: '/sorteos', icono: Trophy },
       { texto: 'Garantías', detalle: 'Cómo cuidamos tu dinero y tus datos', to: '/garantias', icono: ShieldCheck },
     ],
