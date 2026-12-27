@@ -62,7 +62,7 @@ export function ResumenPage() {
   const { rolPrincipal } = resolverAccesoRol(auth);
   const { sobre, texto, acciones, Contenido } =
     rolPrincipal === 'ADMINISTRADOR' && !esAdmin ? VISTAS.PARTICIPANTE : VISTAS[rolPrincipal];
-  const pendientes = contadores.solicitudes + contadores.pagos;
+  const pendientes = contadores.solicitudes + contadores.pagos + contadores.consultas;
 
   return (
     <>
