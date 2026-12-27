@@ -212,3 +212,28 @@ export async function getAuditoriaApi(params) {
   return data;
 }
 
+// Gestión avanzada: administración ve todas las rifas y quien organiza, las suyas
+export async function getRifasGestionApi() {
+  const { data } = await apiClient.get('/gestion/rifas');
+  return data;
+}
+
+export async function getEntregasApi() {
+  const { data } = await apiClient.get('/gestion/entregas');
+  return data;
+}
+
+export async function getCalendarioApi(params) {
+  const { data } = await apiClient.get('/gestion/calendario', { params });
+  return data;
+}
+
+export async function getParticipantesApi(params) {
+  const { data } = await apiClient.get('/gestion/participantes', { params });
+  return data;
+}
+
+export async function getVentasPorDiaApi(params) {
+  const { data } = await apiClient.get('/gestion/ventas', { params });
+  return data;
+}
