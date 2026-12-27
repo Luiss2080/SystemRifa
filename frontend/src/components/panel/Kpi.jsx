@@ -17,7 +17,7 @@ export function PanelKpiCard({ label, value, trendText, icon: Icono, accent = 'p
       <div className="relative flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-bold text-tinta/70">{label}</p>
-          <p className="mt-1 font-titulo text-2xl leading-none font-extrabold tracking-tight">
+          <p className="mt-1 font-titulo text-2xl leading-none whitespace-nowrap max-sm:text-lg font-extrabold tracking-tight">
             <Contador valor={value} />
           </p>
         </div>
