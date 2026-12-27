@@ -52,7 +52,14 @@ async function ensureRifaActiva({
   reservaPendiente = null
 }) {
   const existente = await prisma.rifa.findFirst({ where: { nombre } });
-  if (existente) return existente;
+  if (existente) {
+    // Las rifas de demostración vencen: al volver a sembrar se renuevan sus fechas.
+    if (existente.estado === 'FINALIZADA' || existente.fechaFin > new Date()) return existente;
+    return prisma.rifa.update({
+      where: { rifaId: existente.rifaId },
+      data: { fechaInicio, fechaFin }
+    });
+  }
 
   const rifa = await prisma.rifa.create({
     data: {
