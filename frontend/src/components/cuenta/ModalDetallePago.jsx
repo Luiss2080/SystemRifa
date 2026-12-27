@@ -1,6 +1,6 @@
 import { Receipt, Ticket } from 'lucide-react';
-import { enlaceWhatsApp } from '../../datos/contacto.js';
 import { metodoPago } from '../../datos/pagos.js';
+import { useAjustes } from '../../hooks/useAjustes.js';
 import { formatearBs, formatearFecha } from '../../utils/format.js';
 import { LogoWhatsApp } from '../asistente/LogoWhatsApp.jsx';
 import { Badge } from '../ui/Badge.jsx';
@@ -15,6 +15,7 @@ const EXPLICACION = {
 
 /** Detalle de un pago enviado. */
 export function ModalDetallePago({ pago, onClose }) {
+  const { enlaceWhatsApp } = useAjustes();
   if (!pago) return null;
   const { pagoId, rifaId, rifa, monto, metodo, referencia, estado, fecha, tickets = [] } = pago;
   const datos = [
