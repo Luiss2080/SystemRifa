@@ -11,7 +11,7 @@ export function MarcoAjuste({ formulario, icon, title, subtitle, accent, vistaPr
   const [confirmando, setConfirmando] = useState(false);
 
   return (
-    <div className="grid items-start gap-3 lg:grid-cols-[1.25fr_1fr]">
+    <div className="grid gap-3 lg:grid-cols-[1.25fr_1fr]">
       <PanelCard
         icon={icon}
         title={title}
@@ -53,7 +53,6 @@ export function MarcoAjuste({ formulario, icon, title, subtitle, accent, vistaPr
         title="Vista previa"
         subtitle="Cambia mientras escribes"
         accent="petroleo"
-        className="lg:sticky lg:top-20"
       >
         {vistaPrevia}
       </PanelCard>
