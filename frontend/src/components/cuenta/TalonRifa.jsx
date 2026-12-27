@@ -1,11 +1,11 @@
-import { CalendarClock, CreditCard, Eye, HandCoins, Trophy, Undo2 } from 'lucide-react';
+import { CalendarClock, CreditCard, Eye, HandCoins, TicketCheck, Trophy, Undo2 } from 'lucide-react';
 import { formatearBs, formatearFechaCorta, multiplicarMontoBs, tiempoRestante } from '../../utils/format.js';
 import { TiempoReserva } from '../rifas/CuentaRegresiva.jsx';
 import { Button } from '../ui/Button.jsx';
 import { SITUACIONES } from './situaciones.js';
 
 /** Números de una rifa que están en la misma situación, en forma de talón. */
-export function TalonRifa({ grupo, onPagar, onLiberar }) {
+export function TalonRifa({ grupo, onPagar, onLiberar, onBoleto }) {
   const { rifa, numeros, situacion, reservadoHasta } = grupo;
   const { texto, acento, icono: Icono } = SITUACIONES[situacion];
   const sorteada = rifa.estado === 'FINALIZADA';
@@ -49,7 +49,12 @@ export function TalonRifa({ grupo, onPagar, onLiberar }) {
               ? `Cerró el ${formatearFechaCorta(rifa.fechaFin)}`
               : `Cierra: ${tiempoRestante(rifa.fechaFin)}`}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {situacion !== 'anulado' && (
+              <Button size="sm" variant="amber" onClick={() => onBoleto(grupo)}>
+                <TicketCheck /> Boleto
+              </Button>
+            )}
             {situacion === 'reservado' && (
               <>
                 <Button size="sm" variant="secondary" onClick={() => onLiberar(grupo)}>
