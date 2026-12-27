@@ -17,6 +17,9 @@ const Forbidden = pagina(() => import('./pages/ForbiddenPage.jsx'), 'ForbiddenPa
 const NotFound = pagina(() => import('./pages/NotFoundPage.jsx'), 'NotFoundPage');
 const Catalogo = pagina(() => import('./pages/CatalogoPage.jsx'), 'CatalogoPage');
 const Causas = pagina(() => import('./pages/CausasPublicPage.jsx'), 'CausasPublicPage');
+const CausaDetalle = pagina(() => import('./pages/CausaDetallePage.jsx'), 'CausaDetallePage');
+const Novedades = pagina(() => import('./pages/NovedadesPage.jsx'), 'NovedadesPage');
+const NovedadesPanel = pagina(() => import('./pages/panel/NovedadesPanelPage.jsx'), 'NovedadesPanelPage');
 const Sorteos = pagina(() => import('./pages/SorteosPublicPage.jsx'), 'SorteosPublicPage');
 const ComoFunciona = pagina(() => import('./pages/ComoFuncionaPage.jsx'), 'ComoFuncionaPage');
 const Garantias = pagina(() => import('./pages/GarantiasPublicPage.jsx'), 'GarantiasPublicPage');
@@ -88,6 +91,8 @@ function Rutas() {
       <Route element={<AdaptiveLayout />}>
         <Route path="/explorar" element={<Catalogo />} />
         <Route path="/causas" element={<Causas />} />
+        <Route path="/causas/:id" element={<CausaDetalle />} />
+        <Route path="/novedades" element={<Novedades />} />
         <Route path="/sorteos" element={<Sorteos />} />
         <Route path="/como-funciona" element={<ComoFunciona />} />
         <Route path="/garantias" element={<Garantias />} />
@@ -132,6 +137,9 @@ function Rutas() {
           </Route>
           <Route element={<RequirePermiso recurso="pagos" accion="verificar" />}>
             <Route path="/admin/pagos" element={<AdminPagos />} />
+          </Route>
+          <Route element={<RequirePermiso recurso="novedades" accion="publicar" />}>
+            <Route path="/panel/novedades" element={<NovedadesPanel />} />
           </Route>
           <Route element={<RequirePermiso recurso="causas" accion="crud" />}>
             <Route path="/admin/causas" element={<AdminCausas />} />
