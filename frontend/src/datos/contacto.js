@@ -1,12 +1,23 @@
-/** Datos de contacto de la plataforma, en un solo lugar. */
+/** Contacto que se usa mientras administración no guarde otro en Ajustes. */
 export const CONTACTO = {
   ciudad: 'Santa Cruz de la Sierra, Bolivia',
   correo: 'soporte@rifassolidarias.bo',
-  telefono: '+591 700 20004',
   whatsapp: '59170020004',
-  horario: 'Lunes a viernes, 08:00 a 19:00. Sábados, 08:00 a 14:00.',
+  /** Horas de apertura y cierre; `null` es un día sin atención. */
+  horario: { semana: [8, 19], sabado: [8, 14], domingo: null },
+  facebook: '',
+  instagram: '',
+  tiktok: '',
 };
 
-export function enlaceWhatsApp(mensaje = 'Hola, tengo una consulta sobre Rifas Solidarias.') {
-  return `https://wa.me/${CONTACTO.whatsapp}?text=${encodeURIComponent(mensaje)}`;
+export function crearEnlaceWhatsApp(
+  numero,
+  mensaje = 'Hola, tengo una consulta sobre Rifas Solidarias.'
+) {
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+}
+
+/** «59170020004» pasa a «+591 700 20004». */
+export function telefonoLegible(numero) {
+  return `+${numero.replace(/^(591)(\d{3})(\d+)$/, '$1 $2 $3')}`;
 }
