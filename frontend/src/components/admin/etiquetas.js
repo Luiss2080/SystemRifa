@@ -20,6 +20,8 @@ const RECURSOS = {
   reportes: 'Reportes',
   notificaciones: 'Avisos',
   plantillas: 'Plantillas',
+  consultas: 'Consultas',
+  ajustes: 'Ajustes',
 };
 
 export const ENTIDADES = {
@@ -29,6 +31,8 @@ export const ENTIDADES = {
   premio: 'Premio',
   ticket: 'Ticket',
   usuario: 'Usuario',
+  consulta: 'Consulta',
+  ajuste: 'Ajuste',
 };
 
 /** Acción registrada: nombre y color de su insignia. */
@@ -43,6 +47,9 @@ export const ACCIONES = {
   REGISTRAR_ENTREGA_PREMIO: ['Entrega de premio', 'emerald'],
   ANULAR_TICKET: ['Ticket anulado', 'rose'],
   ACTIVAR_USUARIO: ['Cuenta activada', 'emerald'],
+  ATENDER_CONSULTA: ['Consulta atendida', 'teal'],
+  ACTUALIZAR_AJUSTE: ['Ajuste guardado', 'amber'],
+  RESTABLECER_AJUSTE: ['Ajuste restablecido', 'slate'],
   DESACTIVAR_USUARIO: ['Cuenta desactivada', 'rose'],
 };
 
