@@ -1,0 +1,31 @@
+/* Fondo de sección en uno de los tres colores, con dos boletos del logo a los lados. */
+@utility tono-verde {
+  @apply acento-verde;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 60 60'%3E%3Cpath transform='rotate(16 32 32)' fill='%2310b981' fill-opacity='.2' fill-rule='evenodd' d='M16 17H48A5 5 0 0 1 53 22V27.5A4.5 4.5 0 0 0 53 36.5V42A5 5 0 0 1 48 47H16A5 5 0 0 1 11 42V36.5A4.5 4.5 0 0 0 11 27.5V22A5 5 0 0 1 16 17ZM26 38.8S18.5 34.2 18.5 29.2C18.5 26.8 20.3 25 22.6 25 24.1 25 25.3 25.8 26 27 26.7 25.8 27.9 25 29.4 25 31.7 25 33.5 26.8 33.5 29.2 33.5 34.2 26 38.8 26 38.8Z'/%3E%3C/svg%3E") right -2.5rem top 0.5rem / 14rem no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 60 60'%3E%3Cpath transform='rotate(-20 32 32)' fill='%2310b981' fill-opacity='.2' fill-rule='evenodd' d='M16 17H48A5 5 0 0 1 53 22V27.5A4.5 4.5 0 0 0 53 36.5V42A5 5 0 0 1 48 47H16A5 5 0 0 1 11 42V36.5A4.5 4.5 0 0 0 11 27.5V22A5 5 0 0 1 16 17ZM26 38.8S18.5 34.2 18.5 29.2C18.5 26.8 20.3 25 22.6 25 24.1 25 25.3 25.8 26 27 26.7 25.8 27.9 25 29.4 25 31.7 25 33.5 26.8 33.5 29.2 33.5 34.2 26 38.8 26 38.8Z'/%3E%3C/svg%3E") left -3.5rem bottom -1rem / 16rem no-repeat,
+    color-mix(in oklab, var(--color-verde) 18%, #fff);
+  @media (width < 64rem) {
+    background-size: 7rem, 8rem, auto;
+  }
+}
+@utility tono-petroleo {
+  @apply acento-petroleo;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 60 60'%3E%3Cpath transform='rotate(16 32 32)' fill='%230f766e' fill-opacity='.2' fill-rule='evenodd' d='M16 17H48A5 5 0 0 1 53 22V27.5A4.5 4.5 0 0 0 53 36.5V42A5 5 0 0 1 48 47H16A5 5 0 0 1 11 42V36.5A4.5 4.5 0 0 0 11 27.5V22A5 5 0 0 1 16 17ZM26 38.8S18.5 34.2 18.5 29.2C18.5 26.8 20.3 25 22.6 25 24.1 25 25.3 25.8 26 27 26.7 25.8 27.9 25 29.4 25 31.7 25 33.5 26.8 33.5 29.2 33.5 34.2 26 38.8 26 38.8Z'/%3E%3C/svg%3E") right -2.5rem top 0.5rem / 14rem no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 60 60'%3E%3Cpath transform='rotate(-20 32 32)' fill='%230f766e' fill-opacity='.2' fill-rule='evenodd' d='M16 17H48A5 5 0 0 1 53 22V27.5A4.5 4.5 0 0 0 53 36.5V42A5 5 0 0 1 48 47H16A5 5 0 0 1 11 42V36.5A4.5 4.5 0 0 0 11 27.5V22A5 5 0 0 1 16 17ZM26 38.8S18.5 34.2 18.5 29.2C18.5 26.8 20.3 25 22.6 25 24.1 25 25.3 25.8 26 27 26.7 25.8 27.9 25 29.4 25 31.7 25 33.5 26.8 33.5 29.2 33.5 34.2 26 38.8 26 38.8Z'/%3E%3C/svg%3E") left -3.5rem bottom -1rem / 16rem no-repeat,
+    color-mix(in oklab, #14b8a6 24%, #fff);
+  @media (width < 64rem) {
+    background-size: 7rem, 8rem, auto;
+  }
+}
+@utility tono-ambar {
+  @apply acento-ambar;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 60 60'%3E%3Cpath transform='rotate(16 32 32)' fill='%23f59e0b' fill-opacity='.2' fill-rule='evenodd' d='M16 17H48A5 5 0 0 1 53 22V27.5A4.5 4.5 0 0 0 53 36.5V42A5 5 0 0 1 48 47H16A5 5 0 0 1 11 42V36.5A4.5 4.5 0 0 0 11 27.5V22A5 5 0 0 1 16 17ZM26 38.8S18.5 34.2 18.5 29.2C18.5 26.8 20.3 25 22.6 25 24.1 25 25.3 25.8 26 27 26.7 25.8 27.9 25 29.4 25 31.7 25 33.5 26.8 33.5 29.2 33.5 34.2 26 38.8 26 38.8Z'/%3E%3C/svg%3E") right -2.5rem top 0.5rem / 14rem no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 60 60'%3E%3Cpath transform='rotate(-20 32 32)' fill='%23f59e0b' fill-opacity='.2' fill-rule='evenodd' d='M16 17H48A5 5 0 0 1 53 22V27.5A4.5 4.5 0 0 0 53 36.5V42A5 5 0 0 1 48 47H16A5 5 0 0 1 11 42V36.5A4.5 4.5 0 0 0 11 27.5V22A5 5 0 0 1 16 17ZM26 38.8S18.5 34.2 18.5 29.2C18.5 26.8 20.3 25 22.6 25 24.1 25 25.3 25.8 26 27 26.7 25.8 27.9 25 29.4 25 31.7 25 33.5 26.8 33.5 29.2 33.5 34.2 26 38.8 26 38.8Z'/%3E%3C/svg%3E") left -3.5rem bottom -1rem / 16rem no-repeat,
+    color-mix(in oklab, var(--color-ambar) 24%, #fff);
+  @media (width < 64rem) {
+    background-size: 7rem, 8rem, auto;
+  }
+}
