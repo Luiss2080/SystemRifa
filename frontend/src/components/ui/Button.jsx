@@ -1,3 +1,24 @@
+import { Link } from 'react-router-dom';
+
+const VARIANTES = {
+  primary: 'bg-(--acento) text-(--sobre-acento) shadow-lg shadow-tinta/15 hover:brightness-110',
+  secondary:
+    'border border-tinta/15 bg-white text-tinta hover:border-(--acento) hover:text-(--acento-texto)',
+  /** Sobre bloques de color o fondos oscuros. */
+  claro: 'bg-white text-tinta shadow-lg shadow-tinta/15 hover:bg-tinta hover:text-white',
+  vidrio: 'border border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20',
+  amber: 'bg-ambar text-tinta shadow-lg shadow-tinta/15 hover:brightness-110',
+  danger: 'bg-rose-600 text-white shadow-lg shadow-rose-900/15 hover:bg-rose-700',
+  ghost: 'text-tinta/70 hover:bg-tinta/5 hover:text-tinta',
+};
+
+const TAMANOS = {
+  sm: 'h-9 px-4 text-xs',
+  md: 'h-10 px-5 text-sm',
+  lg: 'h-12 px-7 text-base',
+};
+
+/** Botón único del sistema. Con `to` navega dentro de la web y con `href` sale de ella. */
 export function Button({
   children,
   variant = 'primary',
@@ -6,40 +27,42 @@ export function Button({
   disabled = false,
   type = 'button',
   className = '',
+  to,
+  href,
   ...props
 }) {
-  const base =
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-tight transition-all duration-150 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer';
+  const clases = `group/boton relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full font-bold whitespace-nowrap transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:scale-110 ${VARIANTES[variant] || VARIANTES.primary} ${TAMANOS[size] || TAMANOS.md} ${className}`;
 
-  const variants = {
-    primary:
-      'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-600/25 hover:from-emerald-700 hover:to-teal-700 hover:shadow-md hover:shadow-emerald-600/30 focus:ring-emerald-500',
-    secondary:
-      'bg-white text-slate-800 border border-slate-300 shadow-xs hover:border-emerald-300 hover:bg-emerald-50/40 hover:text-emerald-800 focus:ring-emerald-400',
-    danger:
-      'bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm shadow-rose-600/25 hover:from-rose-700 hover:to-red-700 hover:shadow-md focus:ring-rose-500',
-    ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:ring-slate-400',
-    amber:
-      'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/25 hover:from-amber-600 hover:to-orange-600 hover:shadow-md focus:ring-amber-500',
-  };
-
-  const sizes = {
-    sm: 'px-3.5 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-base',
-  };
-
-  return (
-    <button
-      type={type}
-      disabled={disabled || loading}
-      className={`${base} ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}
-      {...props}
-    >
+  const contenido = (
+    <>
       {loading && (
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
       )}
       {children}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover/boton:translate-x-full"
+      />
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link to={to} className={clases} {...props}>
+        {contenido}
+      </Link>
+    );
+  }
+  if (href) {
+    return (
+      <a href={href} className={clases} {...props}>
+        {contenido}
+      </a>
+    );
+  }
+  return (
+    <button type={type} disabled={disabled || loading} className={clases} {...props}>
+      {contenido}
     </button>
   );
 }
