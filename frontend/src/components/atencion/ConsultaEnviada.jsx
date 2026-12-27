@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Check, Inbox, Mail, PenLine } from 'lucide-react';
 import { motivoPorId } from '../../datos/consultas.js';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
@@ -8,14 +9,19 @@ import { Confeti } from '../ui/Confeti.jsx';
 
 /** Confirmación de una consulta guardada, con los otros canales por si es urgente. */
 export function ConsultaEnviada({ consulta, onOtra }) {
+  const caja = useRef(null);
   const { autenticado } = useAuth();
   const { contacto, enlaceWhatsApp } = useAjustes();
   const { nombre, contacto: respuesta, mensaje, motivo, numero } = consulta;
   const asunto = `${motivoPorId(motivo).texto}${numero ? ` (consulta ${numero})` : ''}`;
   const cuerpo = `Hola, soy ${nombre.trim()}. ${asunto}: ${mensaje.trim()}`;
 
+  // El formulario era más alto: sin esto, en el celular la confirmación queda fuera de la vista.
+  useEffect(() => caja.current.scrollIntoView({ block: 'center', behavior: 'smooth' }), []);
+
   return (
     <div
+      ref={caja}
       role="status"
       className="relative flex min-h-96 flex-col items-center justify-center overflow-hidden rounded-2xl bg-(--acento)/12 px-5 py-7 text-center"
     >
