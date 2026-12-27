@@ -14,10 +14,21 @@ function leer(clave) {
   }
 }
 
+const claveDe = (rifaId) => `rifa_sel_${rifaId}`;
+
+/** Deja números marcados para que el tablero de esa rifa abra con ellos elegidos. */
+export function preseleccionar(rifaId, numeros) {
+  try {
+    sessionStorage.setItem(claveDe(rifaId), JSON.stringify(numeros));
+  } catch {
+    // Sin almacenamiento, la persona los elige a mano en el tablero.
+  }
+}
+
 /** Números elegidos en el tablero. Se conservan al iniciar sesión y se sueltan si alguien los toma. */
 export function useSeleccion(rifaId, tickets) {
   const toast = useToast();
-  const clave = `rifa_sel_${rifaId}`;
+  const clave = claveDe(rifaId);
   const [guardados, setGuardados] = useState(() => leer(clave));
   const libres = tickets.filter((t) => t.estado === 'DISPONIBLE').map((t) => t.numeroTicket);
   const conjunto = new Set(libres);
