@@ -9,8 +9,7 @@ import {
   Receipt,
   User,
 } from 'lucide-react';
-import { formatearBs, formatearFecha } from '../../utils/format.js';
-import { nombrePersona } from '../pagos/pagos.js';
+import { formatearBs, formatearFecha, nombrePersona } from '../../utils/format.js';
 import { Datos } from '../panel/Datos.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { Modal } from '../ui/Modal.jsx';
