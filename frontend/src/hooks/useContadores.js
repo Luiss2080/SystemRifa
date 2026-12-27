@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../features/auth/AuthContext.jsx';
-import { getPagosAdminApi, getSolicitudesAdminApi } from '../features/panel/panelApi.js';
+import { getEntregasApi, getPagosAdminApi, getSolicitudesAdminApi } from '../features/panel/panelApi.js';
 import { getMisNotificaciones } from '../features/rifas/publicApi.js';
 
 const CADA_MINUTO = 60_000;
@@ -21,6 +21,12 @@ export function useContadores() {
     enabled: autenticado && tienePermiso('pagos', 'verificar'),
     refetchInterval: CADA_MINUTO,
   });
+  const entregas = useQuery({
+    queryKey: ['gestion', 'entregas'],
+    queryFn: getEntregasApi,
+    enabled: autenticado && tienePermiso('ganadores', 'publicar'),
+    refetchInterval: CADA_MINUTO,
+  });
   const avisos = useQuery({
     queryKey: ['notificaciones-badge'],
     queryFn: () => getMisNotificaciones({ page: 1, limit: 5 }),
@@ -31,6 +37,7 @@ export function useContadores() {
   return {
     solicitudes: solicitudes.data?.pagination?.total ?? 0,
     pagos: pagos.data?.pagination?.total ?? 0,
+    entregas: entregas.data?.pendientes ?? 0,
     avisos: avisos.data?.noLeidasCount ?? 0,
     ultimosAvisos: avisos.data?.items ?? [],
   };
