@@ -41,7 +41,7 @@ export function BarrasDinero({ datos, color = 'verde' }) {
               fontSize: 11.5,
               fontWeight: 700,
               fill: TINTA,
-              formatter: (v) => formatearBs(v).replace('.00', ''),
+              formatter: (v) => formatearBs(v).replace('.00', '').replace(' ', '\u00a0'),
             }}
           />
         </BarChart>
