@@ -69,7 +69,7 @@ export function Recorrido({ nombre }) {
 
   return (
     <div
-      className={`fixed inset-0 z-90 ${acento}`}
+      className={`fixed inset-0 z-110 ${acento}`}
       onKeyDown={(e) => {
         if (e.key === 'Escape') terminar();
         if (e.key === 'ArrowRight' && !ultimo) setActual(actual + 1);
