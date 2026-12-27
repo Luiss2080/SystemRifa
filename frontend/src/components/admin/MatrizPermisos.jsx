@@ -3,7 +3,7 @@ import { Check, Lock, Minus } from 'lucide-react';
 import { asignarPermisoRolApi, quitarPermisoRolApi } from '../../features/panel/panelApi.js';
 import { EmptyState } from '../ui/Feedback.jsx';
 import { agruparPorRecurso, esPermisoEsencial, nombrePermiso, nombreRecurso, nombreRol } from './etiquetas.js';
-import { useAccion } from './useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 
 function Casilla({ rol, permiso, tiene, bloqueada, disabled, onClick }) {
   const Icono = bloqueada ? Lock : tiene ? Check : Minus;
@@ -25,7 +25,7 @@ function Casilla({ rol, permiso, tiene, bloqueada, disabled, onClick }) {
 
 /** Permisos en filas y roles en columnas. Al pulsar un cruce se da o se quita el permiso. */
 export function MatrizPermisos({ roles, permisos, editable }) {
-  const { ejecutar, ocupado } = useAccion('admin-roles', 'admin-historial-permisos');
+  const [ocupado, ejecutar] = useAccion([['admin-roles'], ['admin-historial-permisos']]);
 
   if (permisos.length === 0 || roles.length === 0) {
     return (
@@ -34,11 +34,7 @@ export function MatrizPermisos({ roles, permisos, editable }) {
   }
 
   const alternar = (rol, permiso, tiene) =>
-    ejecutar(
-      () => (tiene ? quitarPermisoRolApi : asignarPermisoRolApi)(rol.rolId, permiso.permisoId),
-      `${nombreRol(rol.nombre)}: permiso ${tiene ? 'quitado' : 'asignado'}`,
-      nombrePermiso(permiso)
-    );
+    ejecutar(() => (tiene ? quitarPermisoRolApi : asignarPermisoRolApi)(rol.rolId, permiso.permisoId), { exito: [`${nombreRol(rol.nombre)}: permiso ${tiene ? 'quitado' : 'asignado'}`, nombrePermiso(permiso)] });
 
   return (
     <section className="animate-aparecer overflow-hidden rounded-2xl border border-b-[3px] border-tinta/10 border-b-(--acento) bg-white shadow-sm">
