@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Clock, HeartHandshake, SearchCheck, Ticket } from 'lucide-react';
 import { agruparTickets, SITUACIONES } from '../components/cuenta/situaciones.js';
 import { TalonRifa } from '../components/cuenta/TalonRifa.jsx';
-import { PanelFilterBar, PanelKpiGrid } from '../components/panel/PanelKit.jsx';
+import { PanelFilterBar, PanelHero, PanelKpiGrid } from '../components/panel/PanelKit.jsx';
 import { ModalPago } from '../components/rifas/ModalPago.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { EmptyState, ErrorState } from '../components/ui/Feedback.jsx';
@@ -76,6 +76,13 @@ export function MisTicketsPage() {
 
   return (
     <>
+      <PanelHero
+        icon={Ticket}
+        sobre="Participar"
+        title="Tus números"
+        resalte="en juego"
+        subtitle="Paga antes de que venza la reserva y espera el sorteo."
+      />
       <PanelKpiGrid
         items={[
           { label: 'Confirmados', value: cuantos('confirmado'), icon: CheckCircle2, trendText: 'Entran al sorteo' },
