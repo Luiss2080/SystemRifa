@@ -6,7 +6,7 @@ import { HistorialPermisos } from '../../components/admin/HistorialPermisos.jsx'
 import { Interruptor } from '../../components/admin/Interruptor.jsx';
 import { MatrizPermisos } from '../../components/admin/MatrizPermisos.jsx';
 import { RolModal } from '../../components/admin/RolModal.jsx';
-import { useAccion } from '../../components/admin/useAccion.js';
+import { useAccion } from '../../hooks/useAccion.js';
 import {
   PanelFilterBar,
   PanelHero,
@@ -42,7 +42,7 @@ export function AdminRolesPage() {
   const [modulo, setModulo] = useState('');
   const [creando, setCreando] = useState(false);
   const [aEliminar, setAEliminar] = useState(null);
-  const { ejecutar, ocupado } = useAccion('admin-roles', 'admin-permisos');
+  const [ocupado, ejecutar] = useAccion([['admin-roles'], ['admin-permisos']]);
 
   const consultaRoles = useQuery({
     queryKey: ['admin-roles'],
@@ -76,16 +76,12 @@ export function AdminRolesPage() {
   const cargando = consultaRoles.isLoading || consultaPermisos.isLoading;
 
   async function eliminar() {
-    const listo = await ejecutar(() => eliminarRolApi(aEliminar.rolId), 'Rol eliminado');
+    const listo = await ejecutar(() => eliminarRolApi(aEliminar.rolId), { exito: ['Rol eliminado'] });
     if (listo) setAEliminar(null);
   }
 
   const alternarPermiso = (permiso) =>
-    ejecutar(
-      () => actualizarPermisoApi(permiso.permisoId, { estaActivo: !permiso.estaActivo }),
-      permiso.estaActivo ? 'Permiso desactivado' : 'Permiso activado',
-      nombrePermiso(permiso)
-    );
+    ejecutar(() => actualizarPermisoApi(permiso.permisoId, { estaActivo: !permiso.estaActivo }), { exito: [permiso.estaActivo ? 'Permiso desactivado' : 'Permiso activado', nombrePermiso(permiso)] });
 
   const columnasRoles = [
     { key: 'nombre', label: 'Rol', icon: ShieldCheck, render: (r) => <strong>{nombreRol(r.nombre)}</strong> },
