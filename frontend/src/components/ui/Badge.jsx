@@ -25,6 +25,9 @@ const ESTADOS = {
   RESERVADO: ['amber', 'Reservado'],
   VENDIDO: ['teal', 'Vendido'],
   ANULADO: ['slate', 'Anulado'],
+  NUEVA: ['amber', 'Nueva'],
+  EN_PROCESO: ['teal', 'En proceso'],
+  RESUELTA: ['emerald', 'Resuelta'],
 };
 
 /** Insignia de estado. Sin contenido propio escribe el nombre legible del estado. */
