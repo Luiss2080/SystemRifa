@@ -15,6 +15,9 @@ import ticketRoutes from './ticket.routes.js';
 import pagoRoutes from './pago.routes.js';
 import reporteRoutes from './reporte.routes.js';
 import auditoriaRoutes from './auditoria.routes.js';
+import favoritoRoutes from './favorito.routes.js';
+import apoyoRoutes from './apoyo.routes.js';
+import logroRoutes from './logro.routes.js';
 
 const router = Router();
 
@@ -34,5 +37,8 @@ router.use('/tickets', ticketRoutes);
 router.use('/pagos', pagoRoutes);
 router.use('/reportes', reporteRoutes);
 router.use('/auditoria', auditoriaRoutes);
+router.use('/favoritos', favoritoRoutes);
+router.use('/apoyos', apoyoRoutes);
+router.use('/logros', logroRoutes);
 
 export default router;
