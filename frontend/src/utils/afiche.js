@@ -70,7 +70,10 @@ function fondo(ctx, { ancho, alto }, estilo) {
     [0.62, 0.05, 0.014, contraste],
     [0.95, 0.63, 0.012, contraste],
     [0.05, 0.52, 0.012, vivo],
-  ].forEach(([x, y, r, color]) => disco(ctx, color, ancho * x, alto * y, ancho * r));
+  ]
+    // En el cuadrado, los puntos de los lados quedarían sobre el texto y el premio.
+    .filter(([x, y]) => alto > ancho || (x > 0.5 && y !== 0.44))
+    .forEach(([x, y, r, color]) => disco(ctx, color, ancho * x, alto * y, ancho * r));
   const tercio = ancho / 3;
   [VERDE, AMBAR, PETROLEO].forEach((color, i) => {
     ctx.fillStyle = color;
