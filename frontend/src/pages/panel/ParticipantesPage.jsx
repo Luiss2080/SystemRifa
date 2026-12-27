@@ -37,7 +37,12 @@ const ORDENES = [
   { value: 'alias', label: 'Alias', comparar: (a, b) => a.alias.localeCompare(b.alias, 'es') },
 ];
 const campos = (p) => [p.alias, p.contacto?.nombre, ...p.rifas.map((r) => r.nombre)];
-const numerosDe = (p, tipo) => p.rifas.flatMap((r) => r[tipo]).join(', ');
+/** Un mismo número puede repetirse en varias rifas: cada grupo lleva el nombre de la suya. */
+const numerosDe = (p, tipo) =>
+  p.rifas
+    .filter((r) => r[tipo].length)
+    .map((r) => `${r.nombre}: ${r[tipo].join(', ')}`)
+    .join(' | ');
 
 const COLUMNAS = [
   {
