@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, HeartHandshake, Megaphone, Newspaper, SearchX, Ticket } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { MetaCausa } from '../components/causas/MetaCausa.jsx';
+import { MuroApoyo } from '../components/causas/MuroApoyo.jsx';
 import { TarjetaCausa } from '../components/causas/TarjetaCausa.jsx';
 import { UsoDinero } from '../components/causas/UsoDinero.jsx';
 import { LineaTiempo } from '../components/novedades/LineaTiempo.jsx';
@@ -113,6 +114,8 @@ export function CausaDetallePage() {
           )}
         </section>
       )}
+
+      <MuroApoyo causaId={causa.causaId} />
 
       {otras.length > 0 && (
         <section className="tono-petroleo seccion">
