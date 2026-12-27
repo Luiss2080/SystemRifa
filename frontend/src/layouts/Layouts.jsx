@@ -1,86 +1,54 @@
+import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext.jsx';
-import { resolverAccesoRol } from '../features/auth/roleAccess.js';
-import { AppHeader } from './AppHeader.jsx';
-import { AppFooter } from './AppFooter.jsx';
+import { Asistente } from '../components/asistente/Asistente.jsx';
+import { Encabezado } from './web/Encabezado.jsx';
+import { Pie } from './web/Pie.jsx';
 import { RoleShell } from './RoleShell.jsx';
 
+function useVolverArriba() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, hash]);
+}
+
+/** Marco de la web. Cada página pone sus secciones a todo el ancho. */
 export function PublicLayout() {
+  useVolverArriba();
   return (
-    <div className="relative z-10 flex min-h-screen flex-col overflow-x-clip bg-transparent">
-      <AppHeader variant="public" />
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-2 sm:py-3 lg:py-4 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
+      <Encabezado />
+      <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
-      <AppFooter />
+      <Pie />
+      <Asistente />
     </div>
   );
 }
 
-export function AuthLayout() {
-  return (
-    <div className="relative z-10 flex min-h-screen flex-col overflow-x-clip bg-transparent">
-      <AppHeader variant="public" />
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-4 py-4 sm:px-6 lg:px-8">
-        <Outlet />
-      </main>
-    </div>
-  );
-}
-
-export function UserLayout() {
-  return (
-    <RoleShell>
-      <main className="flex flex-1 flex-col px-4 py-2 sm:py-3 pb-20 sm:px-6 lg:px-8 lg:pb-10">
-        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
-          <Outlet />
-        </div>
-      </main>
-    </RoleShell>
-  );
-}
-
+/** Marco del panel, con el margen de los módulos. */
 export function PanelLayout() {
   return (
     <RoleShell>
-      <main className="flex flex-1 flex-col px-4 py-6 pb-20 sm:px-6 lg:px-8 lg:pb-10">
-        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
-          <Outlet />
-        </div>
+      <main className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-3 px-3 pt-3 pb-6 lg:px-4">
+        <Outlet />
       </main>
     </RoleShell>
   );
 }
 
-/**
- * Layout adaptativo según rol:
- * - Visitante sin sesión -> PublicLayout
- * - Participante -> UserLayout
- * - Organizador / Administrador -> PanelLayout
- */
+/** Páginas que se ven igual dentro y fuera del panel. */
 export function AdaptiveLayout() {
-  const { autenticado, cargando, esAdmin, esOrganizador, tienePermiso, tieneAlgunPermiso } =
-    useAuth();
-
-  if (cargando) {
-    return null;
-  }
-
-  if (!autenticado) {
-    return <PublicLayout />;
-  }
-
-  const { tieneAdminPanel, tieneOrganizadorPanel } = resolverAccesoRol({
-    autenticado,
-    esAdmin,
-    esOrganizador,
-    tienePermiso,
-    tieneAlgunPermiso,
-  });
-
-  if (tieneAdminPanel || tieneOrganizadorPanel) {
-    return <PanelLayout />;
-  }
-
-  return <UserLayout />;
+  const { autenticado, cargando } = useAuth();
+  if (cargando) return null;
+  if (!autenticado) return <PublicLayout />;
+  return (
+    <RoleShell>
+      <main className="m-3 flex flex-1 flex-col overflow-clip rounded-3xl border border-tinta/10 bg-white shadow-sm lg:mx-4">
+        <Outlet />
+      </main>
+    </RoleShell>
+  );
 }
