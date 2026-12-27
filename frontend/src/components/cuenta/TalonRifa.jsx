@@ -1,5 +1,5 @@
 import { CalendarClock, CreditCard, Eye, HandCoins, TicketCheck, Trophy, Undo2 } from 'lucide-react';
-import { formatearBs, formatearFechaCorta, multiplicarMontoBs, tiempoRestante } from '../../utils/format.js';
+import { formatearBs, multiplicarMontoBs, tiempoRestante } from '../../utils/format.js';
 import { TiempoReserva } from '../rifas/CuentaRegresiva.jsx';
 import { Button } from '../ui/Button.jsx';
 import { SITUACIONES } from './situaciones.js';
@@ -46,7 +46,7 @@ export function TalonRifa({ grupo, onPagar, onLiberar, onBoleto }) {
           <p className="flex items-center gap-1.5 text-xs font-semibold text-tinta/70">
             <CalendarClock className="size-4 text-(--acento-texto)" aria-hidden="true" />
             {sorteada
-              ? `Cerró el ${formatearFechaCorta(rifa.fechaFin)}`
+              ? 'Rifa sorteada o cerrada'
               : `Cierra: ${tiempoRestante(rifa.fechaFin)}`}
           </p>
           <div className="flex flex-wrap gap-2">
