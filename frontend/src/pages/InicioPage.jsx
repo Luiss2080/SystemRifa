@@ -9,6 +9,7 @@ import { Dudas } from '../components/inicio/Dudas.jsx';
 import { GranCuenta } from '../components/inicio/GranCuenta.jsx';
 import { Impacto } from '../components/inicio/Impacto.jsx';
 import { Juegos } from '../components/inicio/Juegos.jsx';
+import { Novedades } from '../components/inicio/Novedades.jsx';
 import { Pasos } from '../components/inicio/Pasos.jsx';
 import { PortadaInicio } from '../components/inicio/Portada.jsx';
 import { Simulador } from '../components/inicio/Simulador.jsx';
@@ -90,6 +91,7 @@ export function InicioPage() {
       {listaCausas.length > 0 && <CausasInicio causas={listaCausas} />}
       {rifas.length > 1 && <Agenda rifas={rifas.slice(0, EN_AGENDA)} />}
       <Simulador rifas={rifas} />
+      <Novedades />
 
       {sorteos.length > 0 && (
         <section className="tono-verde seccion">
