@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { Check, KeyRound, Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { cambiarMiPasswordRequest } from '../../features/auth/authApi.js';
 import { extraerErrorApi } from '../../utils/apiError.js';
 import { PanelCard } from '../panel/Hero.jsx';
@@ -23,6 +24,7 @@ export function CambiarClave() {
   const { hash } = useLocation();
   const ref = useRef(null);
   const toast = useToast();
+  const { logout } = useAuth();
   const [claves, setClaves] = useState(VACIA);
   const lista = claves.actual !== '' && REGLAS.every(([, cumple]) => cumple(claves));
 
@@ -34,8 +36,9 @@ export function CambiarClave() {
     mutationFn: () =>
       cambiarMiPasswordRequest({ passwordActual: claves.actual, passwordNueva: claves.nueva }),
     onSuccess: () => {
-      setClaves(VACIA);
-      toast.success('Contraseña actualizada', 'Úsala la próxima vez que ingreses.');
+      toast.success('Contraseña actualizada', 'Ingresa otra vez con la nueva.');
+      // El servidor ya cerró todas las sesiones, también esta.
+      return logout();
     },
     onError: (err) => toast.error('No se pudo cambiar', extraerErrorApi(err).message),
   });
