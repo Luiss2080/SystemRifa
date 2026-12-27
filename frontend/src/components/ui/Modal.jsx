@@ -34,9 +34,10 @@ function Ventana({
   useEffect(() => {
     const nodo = dialogo.current;
     if (!nodo.open) nodo.showModal();
+    const anterior = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     return () => {
-      document.documentElement.style.overflow = '';
+      document.documentElement.style.overflow = anterior;
       nodo.close();
     };
   }, []);
@@ -47,7 +48,8 @@ function Ventana({
       aria-labelledby={tituloId}
       onCancel={(e) => {
         e.preventDefault();
-        if (closeOnBackdrop) onClose?.();
+        // React también avisa a la ventana de atrás cuando se cierra una abierta encima.
+        if (closeOnBackdrop && e.target === dialogo.current) onClose?.();
       }}
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === dialogo.current) onClose?.();
