@@ -3,6 +3,7 @@ import { CalendarClock, ChevronRight, HeartHandshake, Ticket, Trophy } from 'luc
 import { temaCausa } from '../../datos/causas.js';
 import { fotoCausa } from '../../datos/fotos.js';
 import { formatearBs, formatearFecha } from '../../utils/format.js';
+import { BotonFavorita } from '../comunidad/BotonFavorita.jsx';
 import { Chispas, Franja } from '../ui/Adornos.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
@@ -51,6 +52,7 @@ export function CabeceraRifa({ rifa, abierta }) {
             </p>
           )}
           <div className="mt-5 flex flex-wrap gap-2">
+            <BotonFavorita rifa={rifa} forma="vidrio" />
             <Compartir titulo={nombre} texto={`Mira esta rifa solidaria: ${nombre}.`} />
           </div>
         </div>
