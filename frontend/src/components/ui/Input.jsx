@@ -1,5 +1,5 @@
 import { forwardRef, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, TriangleAlert } from 'lucide-react';
 import { Campo, estiloCampo } from './Campo.jsx';
 
 export const Input = forwardRef(function Input(
@@ -9,6 +9,7 @@ export const Input = forwardRef(function Input(
   const campoId = id || props.name;
   const esClave = type === 'password';
   const [visible, setVisible] = useState(false);
+  const [mayusculas, setMayusculas] = useState(false);
 
   return (
     <Campo
@@ -32,6 +33,7 @@ export const Input = forwardRef(function Input(
           type={esClave && visible ? 'text' : type}
           aria-invalid={error ? true : undefined}
           className={`h-11 ${Icono ? 'pl-10' : 'pl-3.5'} ${esClave ? 'pr-11' : 'pr-3.5'} ${estiloCampo(error)} ${className}`}
+          onKeyUp={esClave ? (e) => setMayusculas(e.getModifierState('CapsLock')) : undefined}
           {...props}
         />
         {esClave && (
@@ -45,6 +47,11 @@ export const Input = forwardRef(function Input(
           </button>
         )}
       </div>
+      {mayusculas && (
+        <p role="status" className="flex items-center gap-1.5 text-xs font-bold text-ambar-oscuro">
+          <TriangleAlert className="size-3.5" aria-hidden="true" /> Tienes las mayúsculas activadas.
+        </p>
+      )}
     </Campo>
   );
 });
