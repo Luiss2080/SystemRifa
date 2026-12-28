@@ -17,6 +17,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- Ingreso y registro con fotos animadas, la próxima rifa en cerrar, contacto, correo recordado y ayuda para entrar.
 - Rediseño completo de la web, el ingreso y los paneles de administración, organización y participante.
 - Resumen por rol en `/panel`, con accesos directos, cifras y gráficos.
 - Las páginas se cargan solo al visitarlas.

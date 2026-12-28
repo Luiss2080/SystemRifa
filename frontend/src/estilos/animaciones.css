@@ -68,6 +68,26 @@
       transform: translate(8%, -6%) scale(1.15);
     }
   }
+  /* Fotos de fondo del acceso. */
+  @keyframes respirar {
+    0%,
+    100% {
+      transform: scale(1.04);
+    }
+    50% {
+      transform: scale(1.12) translate(-1.5%, 1%);
+    }
+  }
+  /* Formulario que dice que no con la cabeza. */
+  @keyframes negar {
+    25%,
+    75% {
+      transform: translateX(-6px);
+    }
+    50% {
+      transform: translateX(6px);
+    }
+  }
   @keyframes latido {
     from {
       box-shadow: 0 0 0 0 color-mix(in srgb, var(--latido, var(--acento)) 55%, transparent);

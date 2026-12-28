@@ -3,10 +3,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { extraerErrorApi } from '../../utils/apiError.js';
+import { guardarCorreo, leerCorreo } from '../../utils/correoRecordado.js';
 import { Button } from '../ui/Button.jsx';
 import { Input } from '../ui/Input.jsx';
 import { useToast } from '../ui/Toast.jsx';
 import { AvisoError } from './AvisoError.jsx';
+import { RecuperarAcceso } from './RecuperarAcceso.jsx';
 
 const {
   DEV,
@@ -17,6 +19,14 @@ const {
   VITE_DEMO_PART1_EMAIL,
   VITE_DEMO_PART1_PASSWORD,
 } = import.meta.env;
+
+/** Luz que cruza el botón cada pocos segundos. */
+const Brillo = () => (
+  <span
+    className="absolute inset-y-0 left-0 w-1/4 animate-luz bg-linear-to-r from-transparent via-white/40 to-transparent"
+    aria-hidden="true"
+  />
+);
 
 /** Cuentas de prueba, solo en desarrollo y si están en `.env.development.local`. */
 const CUENTAS = [
@@ -30,7 +40,9 @@ export function FormularioIngreso() {
   const { state } = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(leerCorreo);
+  const [recordar, setRecordar] = useState(() => Boolean(leerCorreo()));
+  const [recuperando, setRecuperando] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -41,6 +53,7 @@ export function FormularioIngreso() {
     setEnviando(true);
     try {
       const { usuario } = await login({ email: email.trim(), password });
+      guardarCorreo(recordar ? email.trim() : '');
       toast.success(`¡Hola, ${usuario.nombres.split(' ')[0]}!`, 'Qué bueno tenerte de vuelta.');
       navigate(state?.from || '/panel', { replace: true });
     } catch (err) {
@@ -48,6 +61,9 @@ export function FormularioIngreso() {
       setEnviando(false);
     }
   }
+
+  if (recuperando)
+    return <RecuperarAcceso correo={email.trim()} onVolver={() => setRecuperando(false)} />;
 
   return (
     <form onSubmit={ingresar} className="escalonado space-y-4">
@@ -74,11 +90,29 @@ export function FormularioIngreso() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <label className="flex cursor-pointer items-center gap-2 font-semibold text-tinta/80">
+          <input
+            type="checkbox"
+            checked={recordar}
+            onChange={(e) => setRecordar(e.target.checked)}
+            className="size-4 cursor-pointer accent-petroleo"
+          />
+          Recordar mi correo
+        </label>
+        <button
+          type="button"
+          onClick={() => setRecuperando(true)}
+          className="font-bold text-petroleo-oscuro underline-offset-4 hover:underline"
+        >
+          No puedo entrar
+        </button>
+      </div>
       <Button type="submit" size="lg" loading={enviando} className="w-full">
-        Ingresar <ArrowRight />
+        <Brillo /> Ingresar <ArrowRight />
       </Button>
       {CUENTAS.length > 0 && (
-        <div className="rounded-2xl border border-dashed border-ambar bg-ambar/10 p-3">
+        <div className="rounded-2xl border border-dashed border-ambar bg-ambar/10 p-2.5">
           <p className="mb-2 text-center text-xs font-bold text-ambar-oscuro">
             Cuentas de prueba (solo en desarrollo)
           </p>
