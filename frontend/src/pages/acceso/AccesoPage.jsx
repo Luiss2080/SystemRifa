@@ -25,8 +25,8 @@ export function AccesoPage() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-12">
       <PortadaAcceso ruta={pathname} />
-      <main className="tono-ambar flex flex-col items-center justify-center gap-4 px-4 py-5 lg:col-span-5">
-        <div className="relative w-full max-w-md animate-abrir overflow-hidden rounded-[1.75rem] bg-white p-5 shadow-2xl shadow-tinta/25 sm:p-6">
+      <main className="flex flex-col items-center justify-center gap-4 bg-linear-to-br from-petroleo via-petroleo-oscuro to-tinta px-4 py-5 lg:col-span-5">
+        <div className="relative w-full max-w-md animate-abrir overflow-hidden rounded-[1.75rem] bg-white p-5 shadow-2xl shadow-black/40 sm:p-6 [&_input:not([type=checkbox])]:px-11 [&_input:not([type=checkbox])]:text-center [&_label:not(:has(input))]:w-full [&_label:not(:has(input))]:justify-center [&_label:not(:has(input))]:text-center">
           <Franja className="absolute inset-x-0 top-0" />
           <header className="mb-3 flex flex-col items-center text-center">
             <Link to="/" aria-label="Rifas Solidarias, inicio" className="relative">
@@ -52,7 +52,7 @@ export function AccesoPage() {
         <RedesAcceso className="lg:hidden" />
         <Link
           to="/"
-          className="flex items-center gap-1.5 text-sm font-bold text-tinta transition hover:-translate-x-1"
+          className="flex items-center gap-1.5 text-sm font-bold text-white transition hover:-translate-x-1"
         >
           <ArrowLeft className="size-4" aria-hidden="true" /> Volver a la web
         </Link>
