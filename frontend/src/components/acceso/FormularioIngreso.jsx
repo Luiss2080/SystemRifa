@@ -7,18 +7,9 @@ import { guardarCorreo, leerCorreo } from '../../utils/correoRecordado.js';
 import { Button } from '../ui/Button.jsx';
 import { Input } from '../ui/Input.jsx';
 import { useToast } from '../ui/Toast.jsx';
+import { AccesoRapido } from './AccesoRapido.jsx';
 import { AvisoError } from './AvisoError.jsx';
 import { RecuperarAcceso } from './RecuperarAcceso.jsx';
-
-const {
-  DEV,
-  VITE_DEMO_ADMIN_EMAIL,
-  VITE_DEMO_ADMIN_PASSWORD,
-  VITE_DEMO_ORG_EMAIL,
-  VITE_DEMO_ORG_PASSWORD,
-  VITE_DEMO_PART1_EMAIL,
-  VITE_DEMO_PART1_PASSWORD,
-} = import.meta.env;
 
 /** Luz que cruza el botón cada pocos segundos. */
 const Brillo = () => (
@@ -27,13 +18,6 @@ const Brillo = () => (
     aria-hidden="true"
   />
 );
-
-/** Cuentas de prueba, solo en desarrollo y si están en `.env.development.local`. */
-const CUENTAS = [
-  ['Administración', VITE_DEMO_ADMIN_EMAIL, VITE_DEMO_ADMIN_PASSWORD],
-  ['Organización', VITE_DEMO_ORG_EMAIL, VITE_DEMO_ORG_PASSWORD],
-  ['Participante', VITE_DEMO_PART1_EMAIL, VITE_DEMO_PART1_PASSWORD],
-].filter(([, correo, clave]) => DEV && correo && clave);
 
 export function FormularioIngreso() {
   const { login } = useAuth();
@@ -68,6 +52,13 @@ export function FormularioIngreso() {
   return (
     <form onSubmit={ingresar} className="escalonado space-y-4">
       <AvisoError>{error}</AvisoError>
+      <AccesoRapido
+        correo={email}
+        onElegir={(correo, clave) => {
+          setEmail(correo);
+          setPassword(clave);
+        }}
+      />
       <Input
         label="Correo electrónico"
         type="email"
@@ -111,28 +102,6 @@ export function FormularioIngreso() {
       <Button type="submit" size="lg" loading={enviando} className="w-full">
         <Brillo /> Ingresar <ArrowRight />
       </Button>
-      {CUENTAS.length > 0 && (
-        <div className="rounded-2xl border border-dashed border-ambar bg-ambar/10 p-2.5">
-          <p className="mb-2 text-center text-xs font-bold text-ambar-oscuro">
-            Cuentas de prueba (solo en desarrollo)
-          </p>
-          <div className="flex flex-wrap justify-center gap-1.5">
-            {CUENTAS.map(([nombre, correo, clave]) => (
-              <button
-                key={nombre}
-                type="button"
-                onClick={() => {
-                  setEmail(correo);
-                  setPassword(clave);
-                }}
-                className="rounded-full bg-white px-3 py-1.5 text-xs font-bold shadow-sm ring-1 ring-ambar/50 transition hover:-translate-y-0.5 hover:bg-ambar"
-              >
-                {nombre}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </form>
   );
 }
