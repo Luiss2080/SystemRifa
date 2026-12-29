@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { AppError } from '../utils/AppError.js';
 import { extractEffectivePermissions } from '../utils/access.js';
+import { crearPasswordTemporal } from '../utils/passwordTemporal.js';
 import { invalidateUserPermissions } from '../utils/permissionCache.js';
 import { withTransaction } from '../repositories/transaction.js';
 import * as usuarioRepo from '../repositories/usuario.repository.js';
@@ -62,6 +63,50 @@ export async function cambiarMiPassword(usuarioId, { passwordActual, passwordNue
   return {
     message: 'Contraseña actualizada correctamente. Por seguridad se cerraron todas las sesiones activas.'
   };
+}
+
+/**
+ * Asigna una contraseña temporal a otra cuenta y cierra sus sesiones. La clave se devuelve una sola
+ * vez: no se guarda en claro ni se escribe en la auditoría.
+ */
+export async function restablecerPassword(adminId, usuarioId) {
+  if (adminId === usuarioId) {
+    throw new AppError(409, 'SELF_RESET', 'Cambia tu propia contraseña desde tu perfil.');
+  }
+
+  const [admin, objetivo] = await Promise.all([
+    usuarioRepo.findProfileWithPermissionsById(adminId),
+    usuarioRepo.findProfileWithPermissionsById(usuarioId)
+  ]);
+  if (!objetivo) {
+    throw new AppError(404, 'USER_NOT_FOUND', 'Usuario no encontrado.');
+  }
+
+  // Quien recibe la clave podría entrar a la cuenta: no debe ganar permisos que no tiene.
+  const propios = new Set(extractEffectivePermissions(admin));
+  if (extractEffectivePermissions(objetivo).some((permiso) => !propios.has(permiso))) {
+    throw new AppError(
+      403,
+      'FORBIDDEN',
+      'No puedes restablecer la contraseña de una cuenta con más permisos que la tuya.'
+    );
+  }
+
+  const passwordTemporal = crearPasswordTemporal();
+  const passwordHash = await bcrypt.hash(passwordTemporal, BCRYPT_COST);
+
+  await withTransaction(async (tx) => {
+    await usuarioRepo.updatePasswordHash(usuarioId, passwordHash, tx);
+    await refreshTokenRepo.revokeAllForUser(usuarioId, tx);
+    await auditoriaService.registrar(tx, {
+      usuarioId: adminId,
+      entidad: 'usuario',
+      entidadId: usuarioId,
+      accion: 'RESTABLECER_PASSWORD'
+    });
+  });
+
+  return { passwordTemporal };
 }
 
 export async function listarUsuarios({ page, limit, search, rol, activo }) {
