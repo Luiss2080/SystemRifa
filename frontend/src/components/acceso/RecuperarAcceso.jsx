@@ -16,7 +16,7 @@ export function RecuperarAcceso({ correo, onVolver }) {
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-petroleo" aria-hidden="true" />
         <span>
           Escríbenos desde el correo o el celular que registraste: así confirmamos que la cuenta es
-          tuya. Nunca te pediremos tu contraseña.
+          tuya y te damos una contraseña temporal. Nunca te pediremos la tuya.
         </span>
       </p>
       <Button

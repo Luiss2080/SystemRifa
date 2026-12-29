@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Restablecer la contraseña de otra cuenta desde Usuarios, con una clave temporal que se muestra una sola vez.
 - Novedades y evidencias por causa, con fotos, y página propia de cada causa.
 - Favoritas, vista rápida, comparador de rifas, logros y Muro de apoyo con moderación.
 - Bandeja de consultas, centro de ayuda y ajustes de cobro, contacto y anuncios.

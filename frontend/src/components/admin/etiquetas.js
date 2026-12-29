@@ -56,6 +56,7 @@ export const ACCIONES = {
   OCULTAR_NOVEDAD: ['Novedad oculta', 'slate'],
   ELIMINAR_NOVEDAD: ['Novedad eliminada', 'rose'],
   ACTIVAR_USUARIO: ['Cuenta activada', 'emerald'],
+  RESTABLECER_PASSWORD: ['Contraseña restablecida', 'amber'],
   ATENDER_CONSULTA: ['Consulta atendida', 'teal'],
   ACTUALIZAR_AJUSTE: ['Ajuste guardado', 'amber'],
   RESTABLECER_AJUSTE: ['Ajuste restablecido', 'slate'],

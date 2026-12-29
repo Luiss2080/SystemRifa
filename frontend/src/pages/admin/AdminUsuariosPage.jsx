@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { KeyRound, Mail, Megaphone, Power, Settings2, ShieldCheck, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
+import { KeyRound, LockKeyhole, Mail, Megaphone, Power, Settings2, ShieldCheck, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
 import { nombreRol } from '../../components/admin/etiquetas.js';
 import { useAccion } from '../../hooks/useAccion.js';
+import { RestablecerPasswordModal } from '../../components/admin/RestablecerPasswordModal.jsx';
 import { UsuarioAccesosModal } from '../../components/admin/UsuarioAccesosModal.jsx';
 import { UsuarioNuevoModal } from '../../components/admin/UsuarioNuevoModal.jsx';
 import {
@@ -44,6 +45,7 @@ export function AdminUsuariosPage() {
   const [page, setPage] = useState(1);
   const [creando, setCreando] = useState(false);
   const [accesos, setAccesos] = useState(null);
+  const [aRestablecer, setARestablecer] = useState(null);
   const [aCambiar, setACambiar] = useState(null);
   const [ocupado, ejecutar] = useAccion([['admin-usuarios']]);
 
@@ -143,6 +145,15 @@ export function AdminUsuariosPage() {
               tone="view"
               onClick={() => setAccesos(u)}
             />
+            {tienePermiso('usuarios', 'administrar') && (
+              <RowActionButton
+                icon={LockKeyhole}
+                title={esMia ? 'Cambia tu contraseña desde tu perfil' : 'Restablecer contraseña'}
+                tone="edit"
+                disabled={esMia}
+                onClick={() => setARestablecer(u)}
+              />
+            )}
             {tienePermiso('usuarios', 'administrar') && (
               <RowActionButton
                 icon={u.activo ? UserX : UserCheck}
@@ -245,6 +256,9 @@ export function AdminUsuariosPage() {
 
       {creando && <UsuarioNuevoModal onClose={() => setCreando(false)} />}
       {accesos && <UsuarioAccesosModal usuario={accesos} onClose={() => setAccesos(null)} />}
+      {aRestablecer && (
+        <RestablecerPasswordModal usuario={aRestablecer} onClose={() => setARestablecer(null)} />
+      )}
       <ConfirmModal
         open={Boolean(aCambiar)}
         onClose={() => setACambiar(null)}

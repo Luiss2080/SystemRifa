@@ -115,6 +115,11 @@ export async function getUsuarioDetalleApi(id) {
   return data;
 }
 
+export async function restablecerPasswordUsuarioApi(id) {
+  const { data } = await apiClient.post(`/usuarios/${id}/password-temporal`);
+  return data;
+}
+
 export async function cambiarActivoUsuarioApi(id, activo) {
   const { data } = await apiClient.patch(`/usuarios/${id}/activo`, { activo });
   return data;
