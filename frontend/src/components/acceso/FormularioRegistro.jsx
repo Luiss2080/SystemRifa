@@ -19,7 +19,7 @@ const REGLAS = [
 const CAMPOS = [
   { name: 'nombres', label: 'Nombres', icon: UserRound, autoComplete: 'given-name', minLength: 2, maxLength: 80 },
   { name: 'apellidos', label: 'Apellidos', icon: UserRound, autoComplete: 'family-name', minLength: 2, maxLength: 80 },
-  { name: 'alias', label: 'Alias público', icon: AtSign, autoComplete: 'nickname', minLength: 3, maxLength: 40, placeholder: 'Se muestra si ganas' },
+  { name: 'alias', label: 'Alias público', icon: AtSign, autoComplete: 'nickname', minLength: 3, maxLength: 40, placeholder: 'Tu apodo' },
   { name: 'telefono', label: 'Celular (opcional)', type: 'tel', icon: Phone, autoComplete: 'tel', minLength: 6, maxLength: 20, required: false },
 ];
 
