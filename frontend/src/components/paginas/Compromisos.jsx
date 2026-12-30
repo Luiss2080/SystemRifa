@@ -26,7 +26,7 @@ export function Compromisos() {
             <button
               type="button"
               onClick={() => setAbierto(item)}
-              className="brillo group flex w-full items-center gap-4 rounded-3xl border border-b-4 border-tinta/10 border-b-(--acento) bg-white p-5 text-left shadow-lg shadow-tinta/10 transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+              className="brillo group flex w-full flex-col items-center gap-3 rounded-3xl border border-b-4 border-tinta/10 border-b-(--acento) bg-white p-5 text-center shadow-lg shadow-tinta/10 transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
             >
               <span className="flex size-15 shrink-0 items-center justify-center rounded-2xl bg-(--acento) text-(--sobre-acento) shadow-lg transition duration-300 group-hover:scale-110 group-hover:-rotate-6">
                 <item.icono className="size-7" aria-hidden="true" />
@@ -34,7 +34,7 @@ export function Compromisos() {
               <span>
                 <span className="block font-titulo text-lg leading-tight font-extrabold">{item.titulo}</span>
                 <span className="block text-sm text-tinta/75">{item.resumen}</span>
-                <span className="mt-1.5 flex items-center gap-1 text-xs font-extrabold text-(--acento-texto)">
+                <span className="mt-2 flex items-center justify-center gap-1 text-xs font-extrabold text-(--acento-texto)">
                   Ver el detalle
                   <ArrowRight className="size-3.5 transition group-hover:translate-x-1" aria-hidden="true" />
                 </span>

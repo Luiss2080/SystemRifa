@@ -37,7 +37,7 @@ export function PublicoPrivado() {
             return (
               <li
                 key={dato}
-                className={`flex items-center gap-4 rounded-2xl p-4 shadow-md transition duration-500 ${visible ? 'bg-white' : 'bg-tinta text-white'}`}
+                className={`flex flex-col items-center gap-2.5 rounded-3xl p-5 shadow-md transition duration-500 hover:-translate-y-1 hover:shadow-xl ${visible ? 'bg-white' : 'bg-tinta text-white'}`}
               >
                 <span
                   className={`flex size-12 shrink-0 items-center justify-center rounded-xl transition duration-500 ${visible ? 'bg-ambar text-tinta' : 'rotate-[360deg] bg-white/15'}`}
