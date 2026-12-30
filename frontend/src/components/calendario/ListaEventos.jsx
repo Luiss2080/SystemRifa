@@ -23,10 +23,10 @@ export function ListaEventos({ eventos }) {
               <span className="text-[11px] font-extrabold uppercase">{textoFecha(dia, { month: 'short' })}</span>
             </span>
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-xs font-extrabold text-(--acento-texto)">
+              <p className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-(--acento-texto)">
                 <Icono className="size-3.5" aria-hidden="true" /> {texto} · {formatearFecha(fecha).slice(-5)}
               </p>
-              <p className="truncate text-sm font-extrabold">{titulo}</p>
+              <p className="text-sm leading-tight font-extrabold">{titulo}</p>
               <p className="truncate text-xs text-tinta/70">{detalle}</p>
             </div>
             {tipo === 'cierra' && (

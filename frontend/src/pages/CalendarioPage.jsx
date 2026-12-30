@@ -83,7 +83,7 @@ export function CalendarioPage() {
               />
             </div>
             <div className="revelar entra-derecha">
-              <div className="mb-3 flex min-h-9 items-center justify-between gap-2">
+              <div className="mb-3 flex min-h-9 items-center justify-center gap-3">
                 <h2 className="font-titulo text-xl font-extrabold first-letter:uppercase">
                   {dia
                     ? textoFecha(dia, { weekday: 'long', day: 'numeric', month: 'long' })
