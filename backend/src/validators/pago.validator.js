@@ -22,7 +22,7 @@ export const listarPagosQuerySchema = z.object({
 
 export const verificarPagoSchema = z
   .object({
-    aprobado: z.boolean({ required_error: 'El campo aprobado es obligatorio.' }),
+    aprobado: z.boolean({ error: 'El campo aprobado es obligatorio.' }),
     motivo: z.string().trim().max(500).nullable().optional()
   })
   .superRefine((data, ctx) => {

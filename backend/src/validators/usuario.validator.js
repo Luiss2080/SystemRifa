@@ -55,6 +55,6 @@ export const listarUsuariosQuerySchema = z.object({
 });
 
 export const cambiarActivoSchema = z.object({
-  activo: z.boolean({ required_error: 'El campo activo es obligatorio.' })
+  activo: z.boolean({ error: 'El campo activo es obligatorio.' })
 });
 

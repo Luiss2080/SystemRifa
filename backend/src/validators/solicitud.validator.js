@@ -22,8 +22,8 @@ export const crearSolicitudSchema = z
       .int()
       .min(1, 'Debe haber al menos 1 ticket.')
       .max(10000, 'La cantidad máxima permitida es 10000 tickets.'),
-    fechaInicio: z.coerce.date({ invalid_type_error: 'fechaInicio inválida.' }),
-    fechaFin: z.coerce.date({ invalid_type_error: 'fechaFin inválida.' }),
+    fechaInicio: z.coerce.date({ error: 'fechaInicio inválida.' }),
+    fechaFin: z.coerce.date({ error: 'fechaFin inválida.' }),
     causaId: z.coerce.number().int().positive().nullable().optional()
   })
   .superRefine((data, ctx) => {
@@ -69,5 +69,5 @@ export const aprobarSolicitudSchema = z
     observacion: z.string().trim().max(2000).nullable().optional()
   })
   .optional()
-  .default({});
+  .prefault({});
 

@@ -5,8 +5,8 @@ const DIA_MS = 86_400_000;
 
 export const calendarioQuerySchema = z
   .object({
-    desde: z.coerce.date({ invalid_type_error: 'La fecha inicial no es válida.' }),
-    hasta: z.coerce.date({ invalid_type_error: 'La fecha final no es válida.' })
+    desde: z.coerce.date({ error: 'La fecha inicial no es válida.' }),
+    hasta: z.coerce.date({ error: 'La fecha final no es válida.' })
   })
   .refine(({ desde, hasta }) => hasta > desde, {
     message: 'La fecha final debe ser posterior a la inicial.',

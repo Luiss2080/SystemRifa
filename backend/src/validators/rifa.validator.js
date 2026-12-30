@@ -14,7 +14,7 @@ export const listarMisRifasQuerySchema = z.object({
 });
 
 export const extenderRifaSchema = z.object({
-  fechaFin: z.coerce.date({ invalid_type_error: 'La nueva fechaFin no es válida.' })
+  fechaFin: z.coerce.date({ error: 'La nueva fechaFin no es válida.' })
 });
 
 const valorPremioSchema = z
@@ -68,7 +68,7 @@ export const liberarReservasSchema = z
     numeros: z.array(z.coerce.number().int().positive()).min(1).optional()
   })
   .optional()
-  .default({});
+  .prefault({});
 
 export const anularTicketSchema = z.object({
   motivo: z.string().trim().min(3, 'El motivo de anulación es obligatorio.').max(500)

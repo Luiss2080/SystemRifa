@@ -6,14 +6,14 @@ export const realizarSorteoSchema = z
     observacion: z.string().trim().max(2000).nullable().optional()
   })
   .optional()
-  .default({});
+  .prefault({});
 
 export const finalizarRifaSchema = z.object({
   motivo: z.string().trim().min(3, 'El motivo es obligatorio para finalizar la rifa.').max(500)
 });
 
 export const entregarPremioSchema = z.object({
-  reclamado: z.boolean({ required_error: 'El campo reclamado es obligatorio.' }),
+  reclamado: z.boolean({ error: 'El campo reclamado es obligatorio.' }),
   datosEntrega: z.string().trim().max(2000).nullable().optional()
 });
 

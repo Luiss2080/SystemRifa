@@ -27,7 +27,7 @@ const montoSchema = z
   .transform(Number)
   .pipe(
     z
-      .number({ invalid_type_error: 'El monto no es válido.' })
+      .number({ error: 'El monto no es válido.' })
       .positive('El monto debe ser mayor a 0.')
       .max(9_999_999_999, 'El monto es demasiado alto.')
   )

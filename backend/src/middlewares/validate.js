@@ -1,6 +1,11 @@
+import { z } from 'zod';
+
+// Los mensajes genéricos también salen en español.
+z.config(z.locales.es());
+
 /**
  * Middleware de validación con Zod para body, query o params.
- * @param {import('zod').ZodSchema} schema
+ * @param {import('zod').ZodType} schema
  * @param {'body' | 'query' | 'params'} [target='body']
  */
 export function validate(schema, target = 'body') {

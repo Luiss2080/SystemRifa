@@ -19,7 +19,7 @@ export function errorHandler(err, _req, res, _next) {
       error: {
         code: 'VALIDATION_ERROR',
         message: 'Los datos enviados no son válidos.',
-        details: err.errors.map((issue) => ({
+        details: err.issues.map((issue) => ({
           path: issue.path.join('.'),
           message: issue.message
         }))
