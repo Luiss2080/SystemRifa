@@ -11,7 +11,7 @@ export function RedesAcceso({ className = '' }) {
   ];
 
   return (
-    <Redes className={className}>
+    <Redes nota className={className}>
       {directos.map(([nombre, enlace, Icono]) => (
         <li key={nombre}>
           <a
