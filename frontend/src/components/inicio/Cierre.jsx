@@ -33,7 +33,7 @@ export function Cierre() {
         {CAMINOS.map(({ acento, tema, icono: Icono, titulo, texto, accion, to }) => (
           <article
             key={to}
-            className={`revelar group relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl p-6 text-white shadow-xl shadow-tinta/20 ${acento}`}
+            className={`revelar group relative isolate flex min-h-64 flex-col items-center justify-end overflow-hidden rounded-3xl p-6 text-white shadow-xl shadow-tinta/20 ${acento}`}
           >
             <img
               src={fotoCausa(tema)}
@@ -45,14 +45,14 @@ export function Cierre() {
               className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/70 to-tinta/10"
               aria-hidden="true"
             />
-            <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-(--acento) text-(--sobre-acento)">
+            <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-(--acento) text-(--sobre-acento) transition duration-300 group-hover:scale-110 group-hover:-rotate-6">
               <Icono className="size-6" aria-hidden="true" />
             </span>
             <h2 className="font-titulo text-2xl font-extrabold uppercase sm:text-3xl">{titulo}</h2>
             <p className="mt-1 max-w-md text-white/85">{texto}</p>
             <Button
               to={autenticado && to === '/registro' ? '/explorar' : to}
-              className="mt-4 self-start"
+              className="mt-4"
             >
               {autenticado && to === '/registro' ? 'Elegir mis números' : accion}
             </Button>

@@ -37,10 +37,10 @@ export function Comparativa() {
           {PUNTOS.map(([tema, enWeb, enPapel]) => (
             <li
               key={tema}
-              className={`flex gap-3 rounded-2xl border p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg ${web ? 'border-verde/50 bg-white' : 'border-tinta/15 bg-white/60'}`}
+              className={`group flex flex-col items-center gap-3 rounded-3xl border p-5 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl ${web ? 'border-verde/50 bg-white' : 'border-tinta/15 bg-white/60'}`}
             >
               <span
-                className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${web ? 'bg-verde text-tinta' : 'bg-rose-100 text-rose-700'}`}
+                className={`flex size-12 shrink-0 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-110 group-hover:-rotate-6 ${web ? 'bg-verde text-tinta' : 'bg-rose-100 text-rose-700'}`}
               >
                 {web ? <Check className="size-5" strokeWidth={3} /> : <X className="size-5" strokeWidth={3} />}
               </span>
