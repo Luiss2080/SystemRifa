@@ -41,7 +41,12 @@ export function Recorrido({ nombre }) {
       setActual(0);
     };
     window.addEventListener(INICIAR_RECORRIDO, iniciar);
-    const id = yaVisto(CLAVE) ? undefined : setTimeout(iniciar, DEMORA_MS);
+    // Se da por visto al aparecer: si la persona cambia de módulo sin cerrarlo, no vuelve a salir.
+    const primeraVez = () => {
+      marcarVisto(CLAVE);
+      iniciar();
+    };
+    const id = yaVisto(CLAVE) ? undefined : setTimeout(primeraVez, DEMORA_MS);
     return () => {
       window.removeEventListener(INICIAR_RECORRIDO, iniciar);
       clearTimeout(id);
@@ -58,7 +63,6 @@ export function Recorrido({ nombre }) {
   }, [paso]);
 
   function terminar() {
-    marcarVisto(CLAVE);
     setPasos([]);
     setCaja(null);
   }
