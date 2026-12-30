@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Boli } from '../../components/asistente/Boli.jsx';
 import { LogoWhatsApp } from '../../components/asistente/LogoWhatsApp.jsx';
 import { useAjustes } from '../../hooks/useAjustes.js';
 
@@ -33,7 +32,9 @@ export function Necesito() {
   return (
     <div className="mx-auto grid max-w-7xl items-center gap-x-10 gap-y-5 px-4 pt-9 pb-7 text-center lg:grid-cols-[5fr_7fr] lg:px-8">
       <div className="flex items-center justify-center gap-4 max-sm:flex-col">
-        <Boli className="size-20 shrink-0 animate-flotar drop-shadow-xl" saluda={Boolean(limpio)} />
+        <span className="relative flex size-16 shrink-0 animate-flotar items-center justify-center rounded-3xl bg-[#25d366] text-white shadow-xl shadow-black/25">
+          <LogoWhatsApp className="size-9" />
+        </span>
         <div>
           <h2 className="text-2xl leading-tight font-extrabold text-balance sm:text-3xl">
             Cuéntanos qué necesitas. <span className="text-ambar">Te respondemos.</span>
