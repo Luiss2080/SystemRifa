@@ -27,24 +27,6 @@ export function SorteosPublicPage() {
     (a, b) => new Date(a.fechaFin) - new Date(b.fechaFin)
   );
 
-  let mensajeVacio = {
-    titulo: 'No se encontraron sorteos',
-    detalle: 'Prueba cambiando los términos de búsqueda o limpiando los filtros.',
-  };
-  if (isPending) {
-    mensajeVacio = { titulo: 'Cargando sorteos...', detalle: 'Estamos consultando los resultados oficiales.' };
-  } else if (isError) {
-    mensajeVacio = {
-      titulo: 'No se pudieron cargar los sorteos',
-      detalle: 'Inténtalo de nuevo en unos minutos.',
-    };
-  } else if (sorteosBase.length === 0) {
-    mensajeVacio = {
-      titulo: 'Todavía no hay sorteos realizados',
-      detalle: 'Cuando se realice el primer sorteo, su resultado y acta aparecerán aquí.',
-    };
-  }
-
   return (
     <>
       <Portada
