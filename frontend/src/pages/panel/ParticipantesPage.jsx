@@ -12,7 +12,7 @@ import { ErrorState } from '../../components/ui/Feedback.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { getParticipantesApi } from '../../features/panel/panelApi.js';
 import { useFiltros } from '../../hooks/useFiltros.js';
-import { formatearBs, formatearFechaCorta, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
+import { formatearBs, formatearMonto, formatearFechaCorta, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
 
 const FILTROS = [
   {
@@ -124,7 +124,7 @@ const CSV = [
   ['Rifas', (p) => p.rifas.map((r) => r.nombre).join(', ')],
   ['Números pagados', (p) => numerosDe(p, 'vendidos')],
   ['Números reservados', (p) => numerosDe(p, 'reservados')],
-  ['Aporte confirmado (Bs)', (p) => p.aporte],
+  ['Aporte confirmado (Bs)', (p) => formatearMonto(p.aporte)],
   ['Premios', (p) => p.premios.map((x) => x.nombre).join(', ')],
 ];
 

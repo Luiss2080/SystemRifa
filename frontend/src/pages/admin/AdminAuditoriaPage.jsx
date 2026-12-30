@@ -16,7 +16,7 @@ import { DataTable } from '../../components/ui/DataTable.jsx';
 import { ErrorState } from '../../components/ui/Feedback.jsx';
 import { Input } from '../../components/ui/Input.jsx';
 import { getAuditoriaApi } from '../../features/panel/panelApi.js';
-import { formatearFecha } from '../../utils/format.js';
+import { formatearBs, formatearFecha } from '../../utils/format.js';
 
 const POR_PAGINA = 12;
 const INICIAL = { entidad: '', accion: '', desde: '', hasta: '' };
@@ -48,7 +48,7 @@ function resumir({ detalle }) {
   if (!detalle) return '—';
   const { motivo, observacion, numeros, monto, a, numeroTicket, ganadores } = detalle;
   if (motivo || observacion) return motivo || observacion;
-  if (monto) return `Bs ${monto}${numeros ? `, números ${[numeros].flat().join(', ')}` : ''}`;
+  if (monto) return `${formatearBs(monto)}${numeros ? `, números ${[numeros].flat().join(', ')}` : ''}`;
   if (a) return `Pasó a «${legible(a)}»`;
   if (numeroTicket) return `Número ${numeroTicket}`;
   if (ganadores) return `Ganó el ${ganadores.map((g) => g.numeroTicket).join(', ')}`;

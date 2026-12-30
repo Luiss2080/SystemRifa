@@ -27,7 +27,7 @@ import { DataTable } from '../../components/ui/DataTable.jsx';
 import { EmptyState, ErrorState } from '../../components/ui/Feedback.jsx';
 import { getMisRifasApi } from '../../features/panel/panelApi.js';
 import { useListado } from '../../hooks/useListado.js';
-import { formatearBs, formatearFechaCorta, tiempoRestante } from '../../utils/format.js';
+import { formatearBs, formatearEntero, formatearFechaCorta, tiempoRestante } from '../../utils/format.js';
 
 const ESTADOS = [
   { value: '', label: 'Todos los estados' },
@@ -185,7 +185,7 @@ export function OrganizadorRifasPage() {
             label: 'Números vendidos',
             value: vendidos,
             parte: emitidos ? vendidos / emitidos : 0,
-            trendText: `de ${emitidos.toLocaleString('en-US')}`,
+            trendText: `de ${formatearEntero(emitidos)}`,
           },
           {
             label: 'Finalizadas',

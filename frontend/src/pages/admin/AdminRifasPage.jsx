@@ -15,7 +15,7 @@ import { EmptyState, ErrorState } from '../../components/ui/Feedback.jsx';
 import { CardGridSkeleton } from '../../components/ui/Skeleton.jsx';
 import { getRifasGestionApi } from '../../features/panel/panelApi.js';
 import { useFiltros } from '../../hooks/useFiltros.js';
-import { formatearBs, formatearFechaCorta, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
+import { formatearBs, formatearEntero, formatearFechaCorta, formatearMonto, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
 
 const VISTAS = [
   { id: 'tabla', texto: 'Tabla', icon: Table2 },
@@ -109,10 +109,10 @@ const CSV = [
   ['Causa', (r) => r.causa?.nombre],
   ['Organiza', (r) => r.organizador.nombre],
   ['Estado', (r) => r.estado],
-  ['Precio (Bs)', (r) => r.precioTicket],
+  ['Precio (Bs)', (r) => formatearMonto(r.precioTicket)],
   ['Vendidos', (r) => r.conteos.VENDIDO],
   ['Emitidos', (r) => r.cantidadTickets],
-  ['Recaudado (Bs)', (r) => r.recaudado],
+  ['Recaudado (Bs)', (r) => formatearMonto(r.recaudado)],
   ['Cierre', (r) => formatearFechaCorta(r.fechaFin)],
 ];
 
@@ -216,7 +216,7 @@ export function AdminRifasPage() {
             label: 'Números vendidos',
             value: vendidos,
             parte: emitidos ? vendidos / emitidos : 0,
-            trendText: `de ${emitidos.toLocaleString('en-US')}`,
+            trendText: `de ${formatearEntero(emitidos)}`,
           },
           {
             label: 'Recaudado',

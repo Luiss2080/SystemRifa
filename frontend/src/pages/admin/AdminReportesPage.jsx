@@ -10,7 +10,7 @@ import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { ErrorState } from '../../components/ui/Feedback.jsx';
 import { getReporteCausasApi, getReporteResumenApi } from '../../features/panel/panelApi.js';
-import { formatearBs, sinTildes } from '../../utils/format.js';
+import { formatearBs, formatearMonto, sinTildes } from '../../utils/format.js';
 
 const BARRAS = 7;
 const INICIAL = { texto: '', meta: 'todas', orden: 'recaudado' };
@@ -58,8 +58,8 @@ const COLUMNAS = [
 const CSV = [
   ['Causa', (c) => c.nombre],
   ['Rifas', (c) => c.rifasCount],
-  ['Meta (Bs)', (c) => c.meta],
-  ['Recaudado (Bs)', (c) => c.recaudadoConfirmado],
+  ['Meta (Bs)', (c) => (c.meta ? formatearMonto(c.meta) : 'Sin meta')],
+  ['Recaudado (Bs)', (c) => formatearMonto(c.recaudadoConfirmado)],
   ['Avance (%)', (c) => c.porcentajeAvance],
 ];
 
