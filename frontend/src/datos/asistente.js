@@ -65,6 +65,14 @@ const TEMAS = [
     enlace: { texto: 'Crear mi cuenta', to: '/registro' },
   },
   {
+    id: 'privacidad',
+    boton: 'Mis datos y privacidad',
+    claves: ['privacidad', 'datos', 'seguro', 'segur', 'confian', 'estafa', 'anonim', 'publico'],
+    texto:
+      'Tus datos personales no se publican: si ganas, solo se muestra tu alias y el número. Los pagos los verifica el equipo antes de confirmar tus números.',
+    enlace: { texto: 'Ver las garantías', to: '/garantias' },
+  },
+  {
     id: 'contacto',
     boton: 'Hablar con una persona',
     claves: ['contact', 'telefono', 'whatsapp', 'persona', 'humano', 'soporte', 'horario', 'reclam', 'problema'],

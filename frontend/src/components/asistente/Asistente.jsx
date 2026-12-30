@@ -37,6 +37,13 @@ export function Asistente() {
     return () => window.removeEventListener('open-help-widget', abrir);
   }, []);
 
+  useEffect(() => {
+    if (!ventana) return undefined;
+    const alTeclear = (e) => e.key === 'Escape' && setVentana(null);
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [ventana]);
+
   function descartar() {
     sessionStorage.setItem(CLAVE, '1');
     setInvita(false);

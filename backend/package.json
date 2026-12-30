@@ -13,7 +13,8 @@
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
     "migrate": "prisma migrate dev",
     "seed": "prisma db seed",
-    "seed:demo": "node prisma/seed.demo.js"
+    "seed:demo": "node prisma/seed.demo.js",
+    "seed:santacruz": "node prisma/seed.santacruz.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
