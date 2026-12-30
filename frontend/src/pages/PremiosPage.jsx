@@ -19,9 +19,9 @@ import { aCentavos, sinTildes } from '../utils/format.js';
 /** Tramos de valor en bolivianos: `desde` incluido y `hasta` sin incluir. */
 const TRAMOS = [
   { id: 'todos', texto: 'Todos', icon: Gift, desde: 0, hasta: Infinity },
-  { id: 'detalle', texto: 'Hasta Bs 1,000', icon: Coins, desde: 0, hasta: 1000 },
-  { id: 'medio', texto: 'Bs 1,000 a 3,000', icon: Gem, desde: 1000, hasta: 3000 },
-  { id: 'mayor', texto: 'Más de Bs 3,000', icon: Crown, desde: 3000, hasta: Infinity },
+  { id: 'detalle', texto: 'Hasta Bs 1.000', icon: Coins, desde: 0, hasta: 1000 },
+  { id: 'medio', texto: 'Bs 1.000 a 3.000', icon: Gem, desde: 1000, hasta: 3000 },
+  { id: 'mayor', texto: 'Más de Bs 3.000', icon: Crown, desde: 3000, hasta: Infinity },
 ];
 
 const COMPARAR = {

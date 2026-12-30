@@ -71,7 +71,7 @@ export function revisar(form) {
   const cantidad = Number(form.cantidadTickets);
   if (form.nombre.trim().length < 3) errores.nombre = 'Escribe un nombre de al menos 3 letras.';
   if (!(Number(form.precioTicket) >= PRECIO_MINIMO))
-    errores.precioTicket = 'El precio mínimo es Bs 0.50.';
+    errores.precioTicket = 'El precio mínimo es Bs 0,50.';
   if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > TOPE_NUMEROS)
     errores.cantidadTickets = 'Elige entre 1 y 10,000 números.';
   if (!form.fechaInicio) errores.fechaInicio = 'Elige cuándo empieza.';
