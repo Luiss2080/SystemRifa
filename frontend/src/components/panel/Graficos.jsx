@@ -1,5 +1,5 @@
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatearBs } from '../../utils/format.js';
+import { formatearBs, formatearBsCorto } from '../../utils/format.js';
 
 const COLOR = { verde: '#10b981', ambar: '#f59e0b', petroleo: '#0e7490' };
 const TINTA = '#06302b';
@@ -41,7 +41,7 @@ export function BarrasDinero({ datos, color = 'verde' }) {
               fontSize: 11.5,
               fontWeight: 700,
               fill: TINTA,
-              formatter: (v) => formatearBs(v).replace('.00', '').replace(' ', '\u00a0'),
+              formatter: formatearBsCorto,
             }}
           />
         </BarChart>
