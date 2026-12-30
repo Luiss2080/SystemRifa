@@ -8,6 +8,7 @@ export const CONTACTO = {
   facebook: '',
   instagram: '',
   tiktok: '',
+  x: '',
 };
 
 export function crearEnlaceWhatsApp(
