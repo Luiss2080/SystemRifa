@@ -74,7 +74,18 @@ export function PreguntasFrecuentesPage() {
           {visibles.length > 0 ? (
             <div key={`${tema}-${texto}`} className="grid items-start gap-2.5 lg:grid-cols-2">
               <Acordeon items={visibles.slice(0, mitad)} />
-              {visibles.length > 1 && <Acordeon items={visibles.slice(mitad)} />}
+              <div className="space-y-2.5">
+                {visibles.length > 1 && <Acordeon items={visibles.slice(mitad)} />}
+                {visibles.length % 2 === 1 && (
+                  <button
+                    type="button"
+                    onClick={abrirAsistente}
+                    className="flex w-full items-center justify-center gap-3 rounded-2xl bg-ambar p-3.5 font-extrabold text-tinta shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  >
+                    <MessageCircle className="size-5" aria-hidden="true" /> ¿Otra duda? Pregúntale a Boli
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <EmptyState
