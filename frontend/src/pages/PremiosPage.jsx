@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Coins, Crown, Gem, Gift, HeartHandshake, Search, SearchX, Ticket, Trophy } from 'lucide-react';
 import { Llamado } from '../components/paginas/Llamado.jsx';
+import { InvitacionVitrina } from '../components/premios/InvitacionVitrina.jsx';
 import { ModalPremio } from '../components/premios/ModalPremio.jsx';
 import { TarjetaPremio } from '../components/premios/TarjetaPremio.jsx';
 import { Button } from '../components/ui/Button.jsx';
@@ -142,6 +143,9 @@ export function PremiosPage() {
                 onAbrir={() => setAbierto(premio)}
               />
             ))}
+            {visibles.length > 0 && (
+              <InvitacionVitrina ocupados={visibles.length + (visibles.length > 2 ? 3 : 0)} />
+            )}
           </div>
         </div>
       </section>
