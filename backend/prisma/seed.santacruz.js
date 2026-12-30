@@ -96,7 +96,7 @@ async function sembrarRifa(def, causas, organizadores, participantes, adminId) {
         metodo: METODOS[c % METODOS.length],
         referencia: `EJ-${rifa.rifaId}-${1000 + c}`,
         estado: 'CONFIRMADO',
-        fecha: new Date(ahora + (def.dias[0] + 1 + (c % 4)) * DIA)
+        fecha: new Date(Math.min(ahora - 60 * 60 * 1000, ahora + (def.dias[0] + 1 + (c % 4)) * DIA))
       }
     });
     await prisma.ticket.updateMany({
