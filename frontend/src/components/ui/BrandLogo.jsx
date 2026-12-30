@@ -85,8 +85,8 @@ export function BrandLogo({
       <BrandMark size={size} className="group-hover:scale-105" />
       <span className="leading-tight">
         <span
-          className={`block font-extrabold tracking-tight ${
-            size === 'lg' || size === 'xl' ? 'text-lg' : 'text-base'
+          className={`block font-extrabold tracking-tight lg:whitespace-nowrap ${
+            size === 'lg' || size === 'xl' ? 'text-lg/5' : 'text-base/5'
           } ${dark ? 'text-white' : 'text-slate-900'}`}
         >
           Rifas <span className={dark ? 'text-emerald-400' : 'text-emerald-600'}>Solidarias</span>

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ChevronDown, LayoutDashboard, LogIn, Menu, UserPlus, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Headset, House, LayoutDashboard, LogIn, Menu, Ticket, X } from 'lucide-react';
 import { Franja } from '../../components/ui/Adornos.jsx';
 import { BrandLogo } from '../../components/ui/BrandLogo.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { MENU_WEB } from '../../datos/menuWeb.js';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { useCierre } from '../../hooks/useCierre.js';
+import { MenuCuentaWeb } from './MenuCuentaWeb.jsx';
 
 const estaEn = (grupo, ruta) => grupo.enlaces.some(({ to }) => to.split('?')[0] === ruta);
 
@@ -41,6 +42,7 @@ export function Encabezado() {
           className="hidden items-center gap-1 lg:flex"
           onMouseLeave={() => setGrupo(null)}
         >
+          <Directo to="/" icono={House} texto="Inicio" activo={pathname === '/'} onMouseEnter={() => setGrupo(null)} />
           {MENU_WEB.map((g) => {
             const abierto = grupo === g.id;
             return (
@@ -49,7 +51,7 @@ export function Encabezado() {
                   type="button"
                   aria-expanded={abierto}
                   onClick={() => setGrupo(g.id)}
-                  className={`flex h-16 items-center gap-2 border-b-[3px] px-4 text-sm font-bold transition ${
+                  className={`flex h-16 items-center gap-1.5 border-b-[3px] px-2.5 text-sm font-bold whitespace-nowrap transition xl:px-3 ${
                     abierto || estaEn(g, pathname)
                       ? 'border-(--acento) text-(--acento-texto)'
                       : 'border-transparent hover:text-(--acento-texto)'
@@ -66,23 +68,14 @@ export function Encabezado() {
               </div>
             );
           })}
+          <Directo to="/contacto" icono={Headset} texto="Contacto" activo={pathname === '/contacto'} onMouseEnter={() => setGrupo(null)} />
         </nav>
 
         <div className="flex items-center gap-2">
-          {autenticado ? (
-            <Button to="/panel" size="sm">
-              <LayoutDashboard /> Mi panel
-            </Button>
-          ) : (
-            <>
-              <Button to="/login" variant="secondary" size="sm" className="max-sm:hidden">
-                <LogIn /> Ingresar
-              </Button>
-              <Button to="/registro" variant="amber" size="sm">
-                <UserPlus /> Crear cuenta
-              </Button>
-            </>
-          )}
+          <MenuCuentaWeb />
+          <Button to="/explorar" variant="amber" size="sm" className="h-10 max-xl:hidden">
+            <Ticket /> Elegir número
+          </Button>
           <button
             type="button"
             onClick={() => setMovil((v) => !v)}
@@ -96,6 +89,20 @@ export function Encabezado() {
       </div>
       {movil && <MenuMovil autenticado={autenticado} />}
     </header>
+  );
+}
+
+/** Enlace sin desplegable, con el mismo aspecto que los grupos. */
+function Directo({ to, icono: Icono, texto, activo, ...resto }) {
+  return (
+    <Link
+      to={to}
+      aria-current={activo ? 'page' : undefined}
+      className="flex h-16 items-center gap-1.5 border-b-[3px] border-transparent px-2.5 text-sm font-bold whitespace-nowrap transition hover:text-petroleo-oscuro aria-[current=page]:border-petroleo aria-[current=page]:text-petroleo-oscuro xl:px-3"
+      {...resto}
+    >
+      <Icono className="size-4 text-petroleo" aria-hidden="true" /> {texto}
+    </Link>
   );
 }
 
@@ -160,11 +167,10 @@ function MenuMovil({ autenticado }) {
           </div>
         </div>
       ))}
-      {!autenticado && (
-        <Button to="/login" className="w-full">
-          <LogIn /> Ingresar a mi cuenta
-        </Button>
-      )}
+      <Button to={autenticado ? '/panel' : '/login'} className="w-full">
+        {autenticado ? <LayoutDashboard /> : <LogIn />}
+        {autenticado ? 'Ir a mi panel' : 'Ingresar a mi cuenta'}
+      </Button>
     </nav>
   );
 }
