@@ -38,7 +38,7 @@ export function ListaPrevia() {
                   role="checkbox"
                   aria-checked={hecho}
                   onClick={() => alternar(nombre)}
-                  className="group flex w-full items-center gap-3.5 rounded-2xl border-2 border-transparent bg-white p-4 text-left shadow-md transition duration-300 hover:-translate-y-0.5 hover:shadow-xl aria-checked:border-verde"
+                  className="group flex w-full flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-transparent bg-white p-4 text-center shadow-md transition duration-300 hover:-translate-y-0.5 hover:shadow-xl aria-checked:border-verde"
                 >
                   <span className="relative flex size-12 shrink-0 items-center justify-center rounded-xl bg-petroleo text-white transition duration-300 group-hover:-rotate-6 group-aria-checked:bg-verde group-aria-checked:text-tinta">
                     <Icono className="size-6" aria-hidden="true" />

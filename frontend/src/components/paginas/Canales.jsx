@@ -26,7 +26,7 @@ export function Canales() {
             style={{ '--i': i }}
             className={`revelar group overflow-hidden rounded-3xl bg-white shadow-xl shadow-tinta/10 transition duration-300 hover:-translate-y-1.5 ${acento}`}
           >
-            <div className="relative isolate flex items-center gap-4 overflow-hidden bg-(--acento) p-5 text-(--sobre-acento)">
+            <div className="relative isolate flex flex-col items-center gap-2.5 overflow-hidden bg-(--acento) p-5 text-(--sobre-acento)">
               <MessageCircle
                 className="absolute -right-5 -bottom-8 -z-10 size-32 opacity-20 transition duration-500 group-hover:scale-110"
                 aria-hidden="true"
@@ -38,7 +38,7 @@ export function Canales() {
             </div>
             <div className="space-y-3 p-5">
               <p className="text-sm text-tinta/75">{texto}</p>
-              <p className="flex items-center justify-between gap-2">
+              <p className="flex items-center justify-center gap-2">
                 <strong className="min-w-0 truncate font-extrabold">{valor}</strong>
                 <Copiar valor={valor} />
               </p>

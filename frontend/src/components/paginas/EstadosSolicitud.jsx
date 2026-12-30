@@ -25,7 +25,7 @@ export function EstadosSolicitud() {
                 type="button"
                 aria-pressed={i === actual}
                 onClick={() => setActual(i)}
-                className="group flex w-full items-center gap-3 rounded-2xl border border-tinta/10 bg-white p-3.5 text-left text-sm font-extrabold shadow-md transition duration-300 hover:-translate-y-1 aria-pressed:bg-(--acento) aria-pressed:text-(--sobre-acento) aria-pressed:shadow-xl max-sm:flex-col max-sm:text-center"
+                className="group flex w-full flex-col items-center gap-2 rounded-2xl border border-tinta/10 bg-white p-3.5 text-center text-sm font-extrabold shadow-md transition duration-300 hover:-translate-y-1 aria-pressed:bg-(--acento) aria-pressed:text-(--sobre-acento) aria-pressed:shadow-xl"
               >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--acento) text-(--sobre-acento) transition group-hover:-rotate-6 group-aria-pressed:bg-white group-aria-pressed:text-(--acento-texto)">
                   <estado.icono className="size-5" aria-hidden="true" />
@@ -48,7 +48,7 @@ export function EstadosSolicitud() {
             <p className="mt-1 text-tinta/75">{texto}</p>
           </div>
           <div className="rounded-2xl bg-(--acento)/15 p-4">
-            <p className="flex items-center gap-2 text-xs font-extrabold tracking-wider text-(--acento-texto) uppercase">
+            <p className="flex items-center justify-center gap-2 text-xs font-extrabold tracking-wider text-(--acento-texto) uppercase">
               <ClipboardList className="size-4" aria-hidden="true" /> Le toca a: {quien}
             </p>
             <p className="mt-1 text-sm font-semibold">{haces}</p>

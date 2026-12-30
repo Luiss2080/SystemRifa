@@ -23,7 +23,7 @@ export function ProximaEnCerrar({ rifa }) {
         className="absolute inset-0 -z-10 bg-linear-to-r from-tinta via-tinta/85 to-tinta/45"
         aria-hidden="true"
       />
-      <div className="flex items-center gap-5">
+      <div className="flex items-center justify-center gap-5">
         <span className="flex size-24 shrink-0 animate-flotar items-center justify-center rounded-3xl bg-ambar text-tinta shadow-xl max-sm:hidden">
           <Dibujo className="size-14" strokeWidth={1.4} aria-hidden="true" />
         </span>
@@ -36,7 +36,7 @@ export function ProximaEnCerrar({ rifa }) {
           </h2>
           <p className="mt-1 text-sm text-white/85">{rifa.nombre}</p>
           {rifa.causa && (
-            <p className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-ambar">
+            <p className="mt-1.5 flex items-center justify-center gap-1.5 text-sm font-bold text-ambar">
               <HeartHandshake className="size-4 shrink-0" aria-hidden="true" /> {rifa.causa.nombre}
             </p>
           )}

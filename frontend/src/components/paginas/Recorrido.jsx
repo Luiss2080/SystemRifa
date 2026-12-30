@@ -64,7 +64,7 @@ export function Recorrido() {
           {pasos.map(([Icono, titulo, texto], i) => (
             <li
               key={titulo}
-              className="group relative overflow-hidden rounded-3xl border border-b-4 border-tinta/10 border-b-(--acento) bg-white p-5 shadow-lg shadow-tinta/10 transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+              className="group relative flex flex-col items-center overflow-hidden rounded-3xl border border-b-4 border-tinta/10 border-b-(--acento) bg-white p-5 shadow-lg shadow-tinta/10 transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
             >
               <span
                 className="absolute -top-3 right-3 font-titulo text-8xl font-extrabold text-(--acento)/15 transition duration-300 group-hover:text-(--acento)/30"
