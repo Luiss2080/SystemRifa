@@ -29,7 +29,7 @@ export function TarjetaRifa({ rifa, turno = 0, onComparar, comparada = false }) 
 
   return (
     <article
-      className={`inclina foco brillo group flex flex-col overflow-hidden rounded-3xl border border-tinta/10 bg-white shadow-lg shadow-tinta/10 hover:-translate-y-1.5 hover:shadow-2xl ${ACENTOS[turno % 3]}`}
+      className={`inclina foco brillo group flex text-center flex-col overflow-hidden rounded-3xl border border-tinta/10 bg-white shadow-lg shadow-tinta/10 hover:-translate-y-1.5 hover:shadow-2xl ${ACENTOS[turno % 3]}`}
     >
       <div className="relative isolate overflow-hidden bg-(--acento) p-4 text-(--sobre-acento)">
         <Dibujo
@@ -93,7 +93,7 @@ export function TarjetaRifa({ rifa, turno = 0, onComparar, comparada = false }) 
       <div className="flex flex-1 flex-col p-4">
         <h3 className="line-clamp-1 font-extrabold">{nombre}</h3>
         {causa && (
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-(--acento-texto)">
+          <p className="mt-0.5 flex items-center justify-center gap-1.5 text-xs font-semibold text-(--acento-texto)">
             <HeartHandshake className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="line-clamp-1">{causa.nombre}</span>
           </p>
@@ -113,9 +113,9 @@ export function TarjetaRifa({ rifa, turno = 0, onComparar, comparada = false }) 
             />
           </div>
         </div>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          <p>
-            <span className="block text-[11px] text-tinta/65">Cada número</span>
+        <div className="mt-auto flex flex-col gap-2.5 pt-4">
+          <p className="flex items-baseline justify-center gap-2">
+            <span className="text-xs text-tinta/70">Cada número</span>
             <strong className="font-titulo text-xl font-extrabold">
               {formatearBs(precioTicket)}
             </strong>
@@ -123,7 +123,7 @@ export function TarjetaRifa({ rifa, turno = 0, onComparar, comparada = false }) 
           <Link
             to={`/rifas/${rifaId}`}
             aria-label={`${abierta ? 'Elegir números de' : 'Ver'} ${nombre}`}
-            className="flex h-10 items-center gap-1.5 rounded-full bg-(--acento) px-4 text-sm font-extrabold text-(--sobre-acento) shadow-md transition hover:brightness-110 [&>svg]:transition hover:[&>svg]:translate-x-1"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-(--acento) px-4 text-sm font-extrabold text-(--sobre-acento) shadow-md transition hover:brightness-110 [&>svg]:transition hover:[&>svg]:translate-x-1"
           >
             {abierta ? 'Elegir números' : 'Ver la rifa'}{' '}
             <ArrowRight className="size-4" aria-hidden="true" />
