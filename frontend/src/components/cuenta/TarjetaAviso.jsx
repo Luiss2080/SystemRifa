@@ -8,7 +8,7 @@ import {
   Trash2,
   Trophy,
 } from 'lucide-react';
-import { sinTildes } from '../../utils/format.js';
+import { montosLegibles, sinTildes } from '../../utils/format.js';
 import { RowActionButton } from '../panel/AccionFila.jsx';
 
 /** Icono y color según de qué habla el aviso. Gana la primera coincidencia. */
@@ -48,7 +48,7 @@ export function TarjetaAviso({ aviso, onLeer, onEliminar }) {
           {titulo}
           {!leida && <span className="sr-only"> (sin leer)</span>}
         </h3>
-        <p className="text-sm text-tinta/80">{mensaje}</p>
+        <p className="text-sm text-tinta/80">{montosLegibles(mensaje)}</p>
       </div>
       <div className="flex shrink-0 items-center gap-1.5 max-sm:flex-col">
         <time
