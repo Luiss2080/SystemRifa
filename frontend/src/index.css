@@ -68,6 +68,10 @@
   summary {
     @apply cursor-pointer;
   }
+  /* Una ventana no hereda el texto centrado de la sección que la abre. */
+  dialog {
+    @apply text-left;
+  }
   ::selection {
     @apply bg-ambar text-tinta;
   }
