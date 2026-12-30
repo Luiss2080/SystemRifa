@@ -54,7 +54,7 @@ export function Agenda({ rifas }) {
                 </span>
                 <span className="min-w-0 flex-1 lg:px-1 lg:pb-1">
                   <Dibujo
-                    className="mb-1.5 size-6 text-(--acento-texto) transition group-hover:scale-125 max-lg:hidden"
+                    className="mx-auto mb-1.5 size-6 text-(--acento-texto) transition group-hover:scale-125 max-lg:hidden"
                     aria-hidden="true"
                   />
                   <strong className="line-clamp-2 text-sm leading-snug font-extrabold">

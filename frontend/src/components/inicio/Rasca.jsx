@@ -28,7 +28,7 @@ export function Rasca() {
 
   return (
     <article className="revelar entra-derecha relative flex flex-col overflow-hidden rounded-3xl bg-ambar p-5 text-tinta shadow-xl shadow-tinta/15 sm:p-7">
-      <h3 className="flex items-center gap-3 font-titulo text-2xl font-extrabold">
+      <h3 className="flex items-center justify-center gap-3 font-titulo text-2xl font-extrabold">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-tinta text-ambar">
           <Hand className="size-6" aria-hidden="true" />
         </span>
@@ -51,7 +51,7 @@ export function Rasca() {
         {!abierto && <Lamina key={jugada.id} onListo={() => setAbierto(true)} />}
       </div>
       {abierto && iguales && <Confeti key={jugada.id} />}
-      <div className="mt-4 flex flex-1 flex-wrap items-center justify-between gap-3">
+      <div className="mt-4 flex flex-1 flex-col items-center justify-center gap-3">
         <p aria-live="polite" className="text-sm font-extrabold">
           {!abierto && 'Pasa el dedo o el cursor sobre la lámina.'}
           {abierto && (iguales ? '¡Tres iguales! Hoy andas con suerte.' : 'Esta vez no coincidieron.')}

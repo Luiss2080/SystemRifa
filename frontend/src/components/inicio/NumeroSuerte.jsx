@@ -57,7 +57,7 @@ export function NumeroSuerte({ rifas }) {
         className="absolute -right-6 -bottom-8 size-44 rotate-12 text-petroleo/8"
         aria-hidden="true"
       />
-      <h3 className="flex items-center gap-3 font-titulo text-2xl font-extrabold">
+      <h3 className="flex items-center justify-center gap-3 font-titulo text-2xl font-extrabold">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-petroleo text-white">
           <Sparkles className="size-6" aria-hidden="true" />
         </span>
@@ -66,7 +66,7 @@ export function NumeroSuerte({ rifas }) {
 
       <div aria-live="polite" className="relative mt-4 flex flex-1 flex-col justify-center">
         {hallado ? (
-          <div className="flex animate-abrir flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+          <div className="flex animate-abrir flex-col items-center gap-5 text-center sm:flex-row">
             <Bolillo numero={hallado.numero} color="ambar" className="size-32 animate-saltar text-5xl" />
             <div className="flex-1">
               <p className="text-sm text-tinta/75">
@@ -78,7 +78,7 @@ export function NumeroSuerte({ rifas }) {
               <p className="text-sm font-semibold text-petroleo">
                 {hallado.rifa.premios?.[0]?.nombre} · {formatearBs(hallado.rifa.precioTicket)}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2 max-sm:justify-center">
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
                 <Button onClick={jugar}>
                   Jugar con el {hallado.numero} <ArrowRight />
                 </Button>
