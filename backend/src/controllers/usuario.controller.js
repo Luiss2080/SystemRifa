@@ -48,3 +48,12 @@ export async function patchUsuarioActivo(req, res, next) {
     next(err);
   }
 }
+
+export async function postUsuarioPasswordTemporal(req, res, next) {
+  try {
+    const data = await usuarioService.restablecerPassword(req.user.usuarioId, req.params.id);
+    res.set('Cache-Control', 'no-store').status(200).json(data);
+  } catch (err) {
+    next(err);
+  }
+}

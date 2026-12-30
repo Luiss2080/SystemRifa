@@ -1,42 +1,47 @@
-const VARIANTES_POR_COLOR = {
-  emerald: 'border border-emerald-200/90 bg-emerald-50/90 text-emerald-800 font-semibold',
-  amber: 'border border-amber-200/90 bg-amber-50/90 text-amber-800 font-semibold',
-  rose: 'border border-rose-200/90 bg-rose-50/90 text-rose-800 font-semibold',
-  sky: 'border border-sky-200/90 bg-sky-50/90 text-sky-800 font-semibold',
-  indigo: 'border border-slate-200 bg-slate-100 text-slate-700 font-semibold',
-  slate: 'border border-slate-200 bg-slate-100 text-slate-700 font-semibold',
+const COLORES = {
+  emerald: 'bg-verde/15 text-verde-oscuro ring-verde/40',
+  teal: 'bg-petroleo/10 text-petroleo-oscuro ring-petroleo/30',
+  amber: 'bg-ambar/20 text-ambar-oscuro ring-ambar/50',
+  rose: 'bg-rose-50 text-rose-700 ring-rose-200',
+  slate: 'bg-tinta/5 text-tinta/75 ring-tinta/15',
 };
 
-const MAPA_ESTADOS = {
-  ACTIVA: 'emerald',
-  APROBADA: 'emerald',
-  CONFIRMADO: 'emerald',
-  DISPONIBLE: 'emerald',
-  ENTREGADO: 'emerald',
-  PENDIENTE: 'amber',
-  RESERVADO: 'amber',
-  EN_REVISION: 'sky',
-  SOLICITADO: 'amber',
-  RECHAZADA: 'rose',
-  RECHAZADO: 'rose',
-  CANCELADA: 'rose',
-  DESIERTA: 'rose',
-  VENDIDO: 'indigo',
-  FINALIZADA: 'indigo',
-  COMPLETADA: 'indigo',
-  ANULADO: 'slate',
-  INACTIVA: 'slate',
+const ALIAS = { sky: 'teal', indigo: 'teal' };
+
+/** Color y texto de cada estado del sistema. */
+const ESTADOS = {
+  ACTIVA: ['emerald', 'Activa'],
+  EXTENDIDA: ['amber', 'Extendida'],
+  FINALIZADA: ['teal', 'Finalizada'],
+  APROBADA: ['emerald', 'Aprobada'],
+  REVISION: ['amber', 'En revisión'],
+  ESPERANDO_PAGO: ['teal', 'Esperando pago'],
+  PAGO_CONFIRMADO: ['emerald', 'Pago confirmado'],
+  RECHAZADA: ['rose', 'Rechazada'],
+  RECHAZADO: ['rose', 'Rechazado'],
+  CONFIRMADO: ['emerald', 'Confirmado'],
+  PENDIENTE: ['amber', 'Pendiente'],
+  DISPONIBLE: ['emerald', 'Disponible'],
+  RESERVADO: ['amber', 'Reservado'],
+  VENDIDO: ['teal', 'Vendido'],
+  ANULADO: ['slate', 'Anulado'],
+  PUBLICADO: ['emerald', 'Publicado'],
+  OCULTO: ['slate', 'Oculto'],
+  NUEVA: ['amber', 'Nueva'],
+  EN_PROCESO: ['teal', 'En proceso'],
+  RESUELTA: ['emerald', 'Resuelta'],
 };
 
+/** Insignia de estado. Sin contenido propio escribe el nombre legible del estado. */
 export function Badge({ children, color, estado, className = '' }) {
-  const colorFinal = color || MAPA_ESTADOS[estado] || 'slate';
-  const estilos = VARIANTES_POR_COLOR[colorFinal] || VARIANTES_POR_COLOR.slate;
+  const [colorEstado, texto] = ESTADOS[estado] || [];
+  const elegido = color || colorEstado || 'slate';
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs ${estilos} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ring-1 ring-inset ${COLORES[ALIAS[elegido] || elegido] || COLORES.slate} ${className}`}
     >
-      {children || estado}
+      {estado && <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />}
+      {children || texto || estado}
     </span>
   );
 }
-

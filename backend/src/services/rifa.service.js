@@ -6,7 +6,7 @@ import { withTransaction } from '../repositories/transaction.js';
 import * as rifaRepo from '../repositories/rifa.repository.js';
 import * as auditoriaService from './auditoria.service.js';
 
-function formatRifaPublica(r, extras = {}) {
+export function formatRifaPublica(r, extras = {}) {
   return {
     rifaId: r.rifaId,
     causaId: r.causaId,

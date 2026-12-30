@@ -1,140 +1,100 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { AlertTriangle, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { Button } from './Button.jsx';
 
-const TONE_MAP = {
-  emerald: {
-    bar: 'from-emerald-600 via-teal-500 to-amber-400',
-    headerBg: 'from-emerald-50/65 via-white to-teal-50/40',
-    iconWrap: 'bg-emerald-100 text-emerald-700 ring-emerald-200/80',
-    badge: 'bg-emerald-100/80 text-emerald-800',
-  },
-  amber: {
-    bar: 'from-amber-400 via-orange-500 to-amber-500',
-    headerBg: 'from-amber-50/70 via-white to-orange-50/35',
-    iconWrap: 'bg-amber-100 text-amber-700 ring-amber-200/80',
-    badge: 'bg-amber-100/80 text-amber-900',
-  },
-  danger: {
-    bar: 'from-rose-500 via-red-500 to-orange-500',
-    headerBg: 'from-rose-50/70 via-white to-orange-50/30',
-    iconWrap: 'bg-rose-100 text-rose-700 ring-rose-200/80',
-    badge: 'bg-rose-100/80 text-rose-800',
-  },
-  slate: {
-    bar: 'from-emerald-600 via-teal-500 to-sky-500',
-    headerBg: 'from-slate-50/90 via-white to-emerald-50/40',
-    iconWrap: 'bg-emerald-100 text-emerald-700 ring-emerald-200/80',
-    badge: 'bg-slate-100 text-slate-800',
-  },
+const TONOS = {
+  emerald: { cabecera: 'bg-petroleo text-white', icono: 'bg-white text-petroleo' },
+  verde: { cabecera: 'bg-verde text-tinta', icono: 'bg-white text-verde-oscuro' },
+  amber: { cabecera: 'bg-ambar text-tinta', icono: 'bg-white text-ambar-oscuro' },
+  danger: { cabecera: 'bg-rose-600 text-white', icono: 'bg-white text-rose-600' },
+  slate: { cabecera: 'bg-tinta text-white', icono: 'bg-white text-tinta' },
 };
 
-export function Modal({
-  open,
+/** Ventana modal: el <dialog> nativo retiene el foco y se cierra con Escape o pulsando fuera. */
+export function Modal({ open, ...props }) {
+  return open ? <Ventana {...props} /> : null;
+}
+
+function Ventana({
   onClose,
   title,
   description,
   badge,
-  icon = Sparkles,
+  icon: Icono = Sparkles,
   tone = 'emerald',
   children,
   footer,
   maxWidth = 'max-w-3xl sm:max-w-4xl',
   closeOnBackdrop = true,
-  accentClass,
 }) {
-  const titleId = useId();
-  const palette = TONE_MAP[tone] || TONE_MAP.emerald;
-  const barClass = accentClass || palette.bar;
-  const IconComp = icon;
+  const dialogo = useRef(null);
+  const tituloId = useId();
+  const tono = TONOS[tone] || TONOS.emerald;
 
   useEffect(() => {
-    if (!open) return undefined;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function handleKeyDown(e) {
-      if (e.key === 'Escape' && closeOnBackdrop && onClose) {
-        onClose();
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown);
+    const nodo = dialogo.current;
+    if (!nodo.open) nodo.showModal();
+    const anterior = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      document.documentElement.style.overflow = anterior;
+      nodo.close();
     };
-  }, [open, onClose, closeOnBackdrop]);
-
-  if (!open) return null;
+  }, []);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-xs sm:p-5"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      onClick={(e) => {
-        if (closeOnBackdrop && e.target === e.currentTarget && onClose) {
-          onClose();
-        }
+    <dialog
+      ref={dialogo}
+      aria-labelledby={tituloId}
+      onCancel={(e) => {
+        e.preventDefault();
+        // React también avisa a la ventana de atrás cuando se cierra una abierta encima.
+        if (closeOnBackdrop && e.target === dialogo.current) onClose?.();
       }}
+      onMouseDown={(e) => {
+        if (closeOnBackdrop && e.target === dialogo.current) onClose?.();
+      }}
+      className={`m-auto w-[calc(100%-1.5rem)] animate-abrir overflow-hidden rounded-3xl bg-white p-0 text-tinta shadow-2xl backdrop:bg-tinta/60 backdrop:backdrop-blur-sm ${maxWidth}`}
     >
-      <div
-        className={`animate-modal-in w-full ${maxWidth} overflow-hidden rounded-2xl border border-slate-200/90 bg-white/98 shadow-2xl ring-1 ring-slate-900/5 backdrop-blur-md`}
-      >
-        <div className={`h-1.5 w-full bg-gradient-to-r ${barClass}`} />
-
-        <div
-          className={`flex items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-r ${palette.headerBg} px-5 py-3 sm:px-6 sm:py-3.5`}
-        >
-          <div className="flex min-w-0 items-start gap-3 pr-2">
-            {IconComp && (
-              <span
-                className={`mt-0.5 flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl ring-1 shadow-2xs ${palette.iconWrap}`}
-              >
-                <IconComp className="h-4.5 w-4.5" />
-              </span>
+      <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+        <header className={`flex items-center gap-3 px-5 py-3.5 sm:px-6 ${tono.cabecera}`}>
+          <span
+            className={`flex size-11 shrink-0 animate-brotar items-center justify-center rounded-2xl shadow-lg shadow-tinta/15 ${tono.icono}`}
+          >
+            <Icono className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            {badge && (
+              <p className="text-[10px] font-extrabold tracking-widest uppercase opacity-85">
+                {badge}
+              </p>
             )}
-            <div className="min-w-0">
-              {badge && (
-                <span
-                  className={`mb-0.5 inline-flex items-center rounded-full px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider ${palette.badge}`}
-                >
-                  {badge}
-                </span>
-              )}
-              <h3 id={titleId} className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
-                {title}
-              </h3>
-              {description && (
-                <p className="mt-0.5 text-xs leading-normal text-slate-500">
-                  {description}
-                </p>
-              )}
-            </div>
+            <h3 id={tituloId} className="text-base leading-tight font-extrabold sm:text-lg">
+              {title}
+            </h3>
+            {description && <p className="mt-0.5 text-xs opacity-90">{description}</p>}
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow-2xs ring-1 ring-slate-200/90 transition hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
             aria-label="Cerrar ventana"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-current/25 transition duration-300 hover:rotate-90 hover:bg-white/25"
           >
-            <X className="h-4 w-4" />
+            <X className="size-4" />
           </button>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
+          {children}
         </div>
 
-        <div className="max-h-[82vh] overflow-y-auto px-5 py-4 sm:px-6 sm:py-4.5">{children}</div>
-
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/85 px-5 py-2.5 sm:px-6 sm:py-3">
+          <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-tinta/10 bg-nube px-5 py-3 sm:px-6">
             {footer}
-          </div>
+          </footer>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -149,55 +109,33 @@ export function ConfirmModal({
   variant = 'danger',
   maxWidth = 'max-w-lg',
   loading = false,
-  badge,
+  disabled = false,
+  badge = 'Confirmación',
   children,
 }) {
-  const esAlerta = variant === 'danger' || variant === 'amber';
-  const HeaderIcon = esAlerta ? AlertTriangle : ShieldCheck;
-  const tone = variant === 'danger' ? 'danger' : variant === 'amber' ? 'amber' : 'emerald';
-  const iconWrap =
-    variant === 'danger'
-      ? 'bg-rose-100 text-rose-600 ring-rose-200'
-      : variant === 'amber'
-        ? 'bg-amber-100 text-amber-600 ring-amber-200'
-        : 'bg-emerald-100 text-emerald-600 ring-emerald-200';
-  const resolvedBadge =
-    badge || (variant === 'danger' ? 'ACCIÓN CRÍTICA' : variant === 'amber' ? 'PRECAUCIÓN' : 'CONFIRMACIÓN');
-
+  const peligro = variant === 'danger';
   return (
     <Modal
       open={open}
-      onClose={loading ? undefined : onClose}
-      closeOnBackdrop={!loading}
+      onClose={onClose}
       title={title}
-      badge={resolvedBadge}
-      icon={HeaderIcon}
-      tone={tone}
+      badge={badge}
+      icon={peligro ? AlertTriangle : ShieldCheck}
+      tone={peligro ? 'danger' : 'emerald'}
       maxWidth={maxWidth}
       footer={
         <>
           <Button variant="secondary" size="sm" onClick={onClose} disabled={loading}>
             {cancelText}
           </Button>
-          <Button variant={variant} size="sm" onClick={onConfirm} loading={loading}>
+          <Button variant={variant} size="sm" onClick={onConfirm} loading={loading} disabled={disabled}>
             {confirmText}
           </Button>
         </>
       }
     >
-      <div className="space-y-3">
-        {message && (
-          <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5">
-            <span
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ring-1 ${iconWrap}`}
-            >
-              <HeaderIcon className="h-4 w-4" />
-            </span>
-            <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">{message}</p>
-          </div>
-        )}
-        {children}
-      </div>
+      {message && <div className="text-sm leading-relaxed text-tinta/80">{message}</div>}
+      {children}
     </Modal>
   );
 }

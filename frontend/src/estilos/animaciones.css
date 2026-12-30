@@ -1,0 +1,282 @@
+/* Fotogramas de las animaciones declaradas en index.css. */
+@theme {
+  @keyframes aviso {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    4%,
+    94% {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes flotar {
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes linea {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100%);
+      transform: translateY(28px);
+    }
+    to {
+      clip-path: inset(-50%);
+    }
+  }
+  @keyframes asomar {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes acercar {
+    from {
+      transform: scale(1.12) translateX(1.5%);
+    }
+    to {
+      transform: scale(1.02);
+    }
+  }
+  @keyframes barrido {
+    from {
+      opacity: 0;
+      transform: translateX(-60%);
+    }
+    25% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateX(60%);
+    }
+  }
+  @keyframes deriva {
+    50% {
+      transform: translate(8%, -6%) scale(1.15);
+    }
+  }
+  /* Fotos de fondo del acceso. */
+  @keyframes respirar {
+    0%,
+    100% {
+      transform: scale(1.04);
+    }
+    50% {
+      transform: scale(1.12) translate(-1.5%, 1%);
+    }
+  }
+  /* Formulario que dice que no con la cabeza. */
+  @keyframes negar {
+    25%,
+    75% {
+      transform: translateX(-6px);
+    }
+    50% {
+      transform: translateX(6px);
+    }
+  }
+  @keyframes latido {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--latido, var(--acento)) 55%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 14px transparent;
+    }
+  }
+  @keyframes dibujar {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
+  @keyframes avance {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes luz {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(350%);
+    }
+  }
+  @keyframes destello {
+    0%,
+    100% {
+      opacity: 0.15;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 0.9;
+      transform: scale(1.25) translateY(-10px);
+    }
+  }
+  @keyframes escribir {
+    0%,
+    60%,
+    100% {
+      opacity: 0.4;
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes abrir {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.9);
+    }
+  }
+  @keyframes saltar {
+    from {
+      opacity: 0;
+      transform: translateY(40px) scale(0.8);
+    }
+  }
+  @keyframes mia {
+    from {
+      opacity: 0;
+      transform: translate(24px, 18px) scale(0.92);
+    }
+  }
+  @keyframes despegar {
+    45% {
+      opacity: 1;
+      transform: translate(28px, -22px) rotate(-25deg);
+    }
+    46% {
+      opacity: 0;
+      transform: translate(-28px, 22px);
+    }
+  }
+  @keyframes onda {
+    from {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.55);
+    }
+  }
+  @keyframes parpadeo {
+    0%,
+    92%,
+    100% {
+      transform: scaleY(1);
+    }
+    96% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes brotar {
+    from {
+      opacity: 0;
+      transform: translateY(30%) scale(0.3);
+    }
+  }
+  @keyframes confeti {
+    to {
+      opacity: 0;
+      transform: translate(var(--viento), 40rem) rotate(var(--giro));
+    }
+  }
+  @keyframes apagar {
+    to {
+      visibility: hidden;
+    }
+  }
+  @keyframes pagina {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Capas de color que cruzan la pantalla al cambiar de página. */
+  @keyframes telon {
+    from {
+      transform: translateX(-120%) skewX(-14deg);
+    }
+    to {
+      transform: translateX(120vw) skewX(-14deg);
+    }
+  }
+  @keyframes paralaje {
+    from {
+      transform: translateY(-9%) scale(1.2);
+    }
+    to {
+      transform: translateY(9%) scale(1.2);
+    }
+  }
+  @keyframes voltear {
+    from {
+      opacity: 0;
+      transform: rotateX(-85deg);
+    }
+  }
+  @keyframes entrar {
+    from {
+      opacity: 0;
+      transform: var(--entrada, translateY(60px) scale(0.95));
+    }
+  }
+  /* El margen negativo deja ver la sombra y los bordes girados. */
+  @keyframes subrayar {
+    from {
+      clip-path: inset(-40% 105% -40% -5%);
+    }
+    to {
+      clip-path: inset(-40% -5%);
+    }
+  }
+  @keyframes cinta {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes girar {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes agotar {
+    to {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes bolillo {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    25% {
+      transform: translate(10px, -16px) rotate(90deg);
+    }
+    50% {
+      transform: translate(-8px, -26px) rotate(200deg);
+    }
+    75% {
+      transform: translate(-14px, -8px) rotate(290deg);
+    }
+  }
+  @keyframes saludar {
+    50% {
+      transform: rotate(-22deg);
+    }
+  }
+}

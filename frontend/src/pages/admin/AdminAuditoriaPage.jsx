@@ -1,287 +1,225 @@
-import { useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Activity, Calendar, Eye, FileText, History, RefreshCw, ShieldCheck, SlidersHorizontal, Users } from 'lucide-react';
-import { getAuditoriaApi } from '../../features/panel/panelApi.js';
-import { formatearFecha } from '../../utils/format.js';
+import { useState } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Activity, CalendarClock, ClipboardList, CreditCard, Eye, Gift, History, RefreshCw, Settings2, Tag, UserRound } from 'lucide-react';
+import { ACCIONES, ENTIDADES, legible, nombreEntidad } from '../../components/admin/etiquetas.js';
+import { EventoModal } from '../../components/admin/EventoModal.jsx';
+import {
+  PanelFilterBar,
+  PanelHero,
+  PanelKpiGrid,
+  RowActionButton,
+  RowActions,
+} from '../../components/panel/PanelKit.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
-import { Modal } from '../../components/ui/Modal.jsx';
-import {
-  PanelFilterBar,
-  PanelKpiGrid,
-  PanelSectionHeader,
-  RowActionButton,
-} from '../../components/panel/PanelKit.jsx';
+import { ErrorState } from '../../components/ui/Feedback.jsx';
+import { Input } from '../../components/ui/Input.jsx';
+import { getAuditoriaApi } from '../../features/panel/panelApi.js';
+import { formatearFecha } from '../../utils/format.js';
+
+const POR_PAGINA = 12;
+const INICIAL = { entidad: '', accion: '', desde: '', hasta: '' };
+
+/** Los días elegidos se cuentan en hora de Bolivia. */
+function aConsulta({ entidad, accion, desde, hasta }) {
+  return {
+    ...(entidad && { entidad }),
+    ...(accion && { accion }),
+    ...(desde && { desde: `${desde}T00:00:00-04:00` }),
+    ...(hasta && { hasta: `${hasta}T23:59:59-04:00` }),
+  };
+}
+
+async function contarEventos() {
+  const contar = (filtro) =>
+    getAuditoriaApi({ page: 1, limit: 1, ...filtro }).then((r) => r.pagination.total);
+  const [total, pagos, solicitudes, rifas] = await Promise.all([
+    contar(),
+    contar({ entidad: 'pago' }),
+    contar({ entidad: 'rifa_solicitada' }),
+    contar({ entidad: 'rifa' }),
+  ]);
+  return { total, pagos, solicitudes, rifas };
+}
+
+/** Lo más útil del detalle en una línea. */
+function resumir({ detalle }) {
+  if (!detalle) return '—';
+  const { motivo, observacion, numeros, monto, a, numeroTicket, ganadores } = detalle;
+  if (motivo || observacion) return motivo || observacion;
+  if (monto) return `Bs ${monto}${numeros ? `, números ${[numeros].flat().join(', ')}` : ''}`;
+  if (a) return `Pasó a «${legible(a)}»`;
+  if (numeroTicket) return `Número ${numeroTicket}`;
+  if (ganadores) return `Ganó el ${ganadores.map((g) => g.numeroTicket).join(', ')}`;
+  return '—';
+}
 
 export function AdminAuditoriaPage() {
   const queryClient = useQueryClient();
-  const [entidad, setEntidad] = useState('');
-  const [accion, setAccion] = useState('');
-  const [orden, setOrden] = useState('recientes');
+  const [filtros, setFiltros] = useState(INICIAL);
   const [page, setPage] = useState(1);
-  const [eventoDetalle, setEventoDetalle] = useState(null);
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['admin-auditoria', { entidad, accion, page }],
-    queryFn: () =>
-      getAuditoriaApi({
-        page,
-        limit: 20,
-        ...(entidad.trim() ? { entidad: entidad.trim() } : {}),
-        ...(accion.trim() ? { accion: accion.trim() } : {}),
-      }),
+  const [viendo, setViendo] = useState(null);
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
+    queryKey: ['admin-auditoria', { ...filtros, page }],
+    queryFn: () => getAuditoriaApi({ page, limit: POR_PAGINA, ...aConsulta(filtros) }),
+    placeholderData: keepPreviousData,
+  });
+  const { data: cifras } = useQuery({
+    queryKey: ['admin-auditoria', 'cifras'],
+    queryFn: contarEventos,
   });
 
-  const items = useMemo(() => {
-    let list = data?.items || [];
-    if (orden === 'antiguos') {
-      list = [...list].sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
-    } else {
-      list = [...list].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-    }
-    return list;
-  }, [data, orden]);
-  const totalGlobal = data?.pagination?.total ?? items.length;
-  const entidadesUnicas = new Set(items.map((i) => i.entidad)).size;
-  const actoresUnicos = new Set(items.map((i) => i.usuarioId)).size;
+  const filtrar = (campo) => (valor) => {
+    setFiltros((f) => ({ ...f, [campo]: valor }));
+    setPage(1);
+  };
 
-  const columns = [
+  const columnas = [
     {
       key: 'fecha',
-      label: 'Fecha / Hora',
-      icon: Calendar,
-      render: (r) => <span className="text-xs font-medium text-slate-600">{formatearFecha(r.fecha)}</span>,
-    },
-    {
-      key: 'usuario',
-      label: 'Actor',
-      icon: Users,
-      render: (r) => (
-        <span className="font-bold text-slate-900">{r.usuario?.alias || `ID ${r.usuarioId}`}</span>
-      ),
-    },
-    {
-      key: 'entidad',
-      label: 'Entidad Afectada',
-      icon: ShieldCheck,
-      render: (r) => (
-        <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-800">
-          {r.entidad} #{r.entidadId}
-        </span>
-      ),
+      label: 'Fecha',
+      icon: CalendarClock,
+      cellClassName: 'whitespace-nowrap tabular-nums',
+      render: (e) => formatearFecha(e.fecha),
     },
     {
       key: 'accion',
       label: 'Acción',
       icon: Activity,
-      render: (r) => <Badge color="indigo">{r.accion}</Badge>,
+      render: (e) => {
+        const [texto, color] = ACCIONES[e.accion] || [legible(e.accion), 'slate'];
+        return <Badge color={color}>{texto}</Badge>;
+      },
+    },
+    {
+      key: 'entidad',
+      label: 'Registro',
+      icon: Tag,
+      cellClassName: 'whitespace-nowrap',
+      render: (e) => (
+        <strong>
+          {nombreEntidad(e.entidad)} n.º {e.entidadId}
+        </strong>
+      ),
+    },
+    {
+      key: 'usuario',
+      label: 'Quién',
+      icon: UserRound,
+      render: (e) => (e.usuario ? `@${e.usuario.alias}` : 'Sistema'),
     },
     {
       key: 'detalle',
-      label: 'Payload / Detalle',
-      icon: FileText,
-      render: (r) => (
-        <pre className="max-w-md overflow-x-auto rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-1.5 font-mono text-[11px] text-slate-700">
-          {r.detalle ? JSON.stringify(r.detalle) : '—'}
-        </pre>
-      ),
+      label: 'Detalle',
+      icon: ClipboardList,
+      render: (e) => <span className="mx-auto block max-w-64 truncate">{resumir(e)}</span>,
     },
     {
       key: 'acciones',
       label: 'Acciones',
-      icon: SlidersHorizontal,
-      render: (r) => (
-        <RowActionButton
-          icon={Eye}
-          title="Ver registro completo de auditoría"
-          tone="view"
-          onClick={() => setEventoDetalle(r)}
-        />
+      icon: Settings2,
+      render: (e) => (
+        <RowActions>
+          <RowActionButton icon={Eye} title="Ver el detalle" tone="view" onClick={() => setViendo(e)} />
+        </RowActions>
       ),
     },
   ];
 
-  const hasFilters = Boolean(entidad.trim() || accion.trim() || orden !== 'recientes');
-
   return (
-    <div className="space-y-5">
+    <>
+      <PanelHero
+        icon={History}
+        sobre="Sistema"
+        title="Auditoría"
+        resalte="de acciones"
+        subtitle="Quién aprobó, cobró, sorteó o anuló, y cuándo lo hizo."
+        actions={
+          <Button
+            variant="amber"
+            loading={isFetching}
+            onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-auditoria'] })}
+          >
+            {!isFetching && <RefreshCw />} Actualizar
+          </Button>
+        }
+      />
+      <PanelKpiGrid
+        items={[
+          { label: 'Acciones', value: cifras?.total ?? 0, icon: History, trendText: 'Registradas en total' },
+          { label: 'Pagos', value: cifras?.pagos ?? 0, icon: CreditCard, trendText: 'Confirmados o rechazados' },
+          { label: 'Solicitudes', value: cifras?.solicitudes ?? 0, icon: ClipboardList, trendText: 'Cambios de estado' },
+          { label: 'Rifas', value: cifras?.rifas ?? 0, icon: Gift, trendText: 'Sorteos y extensiones' },
+        ]}
+      />
       <PanelFilterBar
-        title="Bitácora Inmutable de Auditoría"
-        subtitle="Trazabilidad de aprobaciones, pagos, sorteos, anulaciones y cambios de permisos"
-        searchValue={accion}
-        onSearchChange={(val) => {
-          setAccion(val);
-          setPage(1);
-        }}
-        searchPlaceholder="Filtrar por acción (ej. CONFIRMAR_PAGO, REALIZAR_SORTEO)..."
-        hasActiveFilters={hasFilters}
+        hasActiveFilters={filtros !== INICIAL}
         onResetFilters={() => {
-          setEntidad('');
-          setAccion('');
-          setOrden('recientes');
+          setFiltros(INICIAL);
           setPage(1);
         }}
         selects={[
           {
-            label: 'Entidad del sistema',
-            value: entidad,
-            onChange: (val) => {
-              setEntidad(val);
-              setPage(1);
-            },
+            label: 'Registro',
+            value: filtros.entidad,
+            onChange: filtrar('entidad'),
             options: [
-              { value: '', label: 'Todas las entidades' },
-              { value: 'pago', label: 'Pagos' },
-              { value: 'rifa', label: 'Rifas' },
-              { value: 'solicitud', label: 'Solicitudes' },
-              { value: 'usuario', label: 'Usuarios' },
-              { value: 'premio', label: 'Premios' },
+              { value: '', label: 'Todos' },
+              ...Object.entries(ENTIDADES).map(([value, label]) => ({ value, label })),
             ],
           },
           {
-            label: 'Ordenar por',
-            value: orden,
-            onChange: setOrden,
+            label: 'Acción',
+            value: filtros.accion,
+            onChange: filtrar('accion'),
             options: [
-              { value: 'recientes', label: 'Más recientes' },
-              { value: 'antiguos', label: 'Más antiguos' },
+              { value: '', label: 'Todas' },
+              ...Object.entries(ACCIONES).map(([value, [label]]) => ({ value, label })),
             ],
           },
         ]}
         rightActions={
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-auditoria'] })}
-          >
-            <RefreshCw className="h-4 w-4 text-emerald-600" />
-            Refrescar bitácora
-          </Button>
-        }
-      />
-
-      <PanelSectionHeader
-        icon={History}
-        title="Eventos Registrados en Bitácora"
-        subtitle="Historial inmutable de operaciones"
-        badgeText={`${totalGlobal} eventos`}
-        accent="indigo"
-      />
-
-      <PanelKpiGrid
-        items={[
-          {
-            label: 'Eventos Totales',
-            value: totalGlobal,
-            trendText: 'Registro inmutable',
-            icon: History,
-            accent: 'indigo',
-          },
-          {
-            label: 'Entidades en Página',
-            value: entidadesUnicas,
-            trendText: 'Módulos auditados',
-            icon: ShieldCheck,
-            accent: 'emerald',
-          },
-          {
-            label: 'Actores Distintos (pág.)',
-            value: actoresUnicos,
-            trendText: 'Trazabilidad por usuario',
-            icon: Users,
-            accent: 'sky',
-          },
-        ]}
-      />
-
-      <DataTable
-        columns={columns}
-        data={items}
-        loading={isLoading}
-        rowKey="auditoriaId"
-        page={data?.pagination?.page || 1}
-        totalPages={data?.pagination?.totalPages || 1}
-        total={totalGlobal}
-        pageSize={20}
-        itemLabel="eventos"
-        onPageChange={setPage}
-        emptyTitle="Sin eventos de auditoría"
-        emptyDescription="Prueba limpiando los filtros para ver todos los registros."
-      />
-
-      {/* Modal Compacto y Horizontal de Detalle de Auditoría */}
-      <Modal
-        open={Boolean(eventoDetalle)}
-        onClose={() => setEventoDetalle(null)}
-        title={`Evento #${eventoDetalle?.auditoriaId || ''} · ${eventoDetalle?.accion || ''}`}
-        description="Registro inmutable de trazabilidad con metadatos del actor y payload del cambio."
-        badge="Auditoría Forense"
-        icon={History}
-        maxWidth="max-w-4xl"
-        footer={
-          <Button variant="secondary" size="sm" onClick={() => setEventoDetalle(null)}>
-            Cerrar
-          </Button>
-        }
-      >
-        {eventoDetalle && (
-          <div className="grid gap-4 md:grid-cols-12 items-start">
-            {/* Columna Izquierda (5 cols): Metadatos */}
-            <div className="space-y-3 md:col-span-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs">
-              <div className="border-b border-slate-200/60 pb-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  Fecha y Hora
-                </span>
-                <p className="font-extrabold text-slate-900 mt-0.5">
-                  {formatearFecha(eventoDetalle.fecha)}
-                </p>
-              </div>
-
-              <div className="border-b border-slate-200/60 pb-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  Actor responsable
-                </span>
-                <p className="font-extrabold text-slate-900 mt-0.5">
-                  {eventoDetalle.usuario?.nombres ? `${eventoDetalle.usuario.nombres} ${eventoDetalle.usuario.apellidos || ''}` : eventoDetalle.usuario?.alias || `ID ${eventoDetalle.usuarioId}`}
-                </p>
-                <p className="text-[11px] text-slate-500">{eventoDetalle.usuario?.email || '—'}</p>
-              </div>
-
-              <div className="border-b border-slate-200/60 pb-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  Entidad y Registro
-                </span>
-                <p className="font-mono font-bold text-slate-800 mt-0.5">
-                  {eventoDetalle.entidad} #{eventoDetalle.entidadId}
-                </p>
-              </div>
-
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  Acción auditada
-                </span>
-                <div className="mt-1">
-                  <Badge color="indigo">{eventoDetalle.accion}</Badge>
-                </div>
-              </div>
-            </div>
-
-            {/* Columna Derecha (7 cols): Payload completo formateado */}
-            <div className="space-y-1.5 md:col-span-7">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Detalle / Payload JSON
-                </span>
-                <span className="text-[10px] font-mono text-slate-400">Inmutable</span>
-              </div>
-              <pre className="max-h-64 overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-3.5 font-mono text-[11px] leading-relaxed text-emerald-400 shadow-inner">
-                {JSON.stringify(eventoDetalle.detalle, null, 2) || '{}'}
-              </pre>
-            </div>
+          <div className="grid min-w-72 flex-[2] grid-cols-2 gap-2.5">
+            {[
+              ['desde', 'Desde', { max: filtros.hasta || undefined }],
+              ['hasta', 'Hasta', { min: filtros.desde || undefined }],
+            ].map(([campo, label, limites]) => (
+              <Input
+                key={campo}
+                type="date"
+                name={campo}
+                label={label}
+                value={filtros[campo]}
+                onChange={(e) => filtrar(campo)(e.target.value)}
+                {...limites}
+              />
+            ))}
           </div>
-        )}
-      </Modal>
-    </div>
+        }
+      />
+      {isError ? (
+        <ErrorState onRetry={refetch} />
+      ) : (
+        <DataTable
+          title="Historial de acciones"
+          subtitle="De la más reciente a la más antigua"
+          icon={History}
+          columns={columnas}
+          data={data?.items}
+          loading={isPending}
+          rowKey="auditoriaId"
+          page={page}
+          totalPages={data?.pagination.totalPages}
+          total={data?.pagination.total}
+          pageSize={POR_PAGINA}
+          itemLabel="acciones"
+          onPageChange={setPage}
+          emptyTitle="Sin acciones registradas"
+          emptyDescription="Prueba con otras fechas u otros filtros."
+        />
+      )}
+      {viendo && <EventoModal evento={viendo} onClose={() => setViendo(null)} />}
+    </>
   );
 }

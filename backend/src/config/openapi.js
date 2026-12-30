@@ -55,6 +55,33 @@ export const openApiSpec = {
     '/reportes/resumen': { get: { summary: 'Resumen global (Admin)', security: [{ bearerAuth: [] }], tags: ['Reportes'] } },
     '/reportes/causas': { get: { summary: 'Consolidado por causas (Admin)', security: [{ bearerAuth: [] }], tags: ['Reportes'] } },
     '/reportes/rifas/{id}': { get: { summary: 'Reporte de una rifa', security: [{ bearerAuth: [] }], tags: ['Reportes'] } },
+    '/consultas': {
+      post: { summary: 'Enviar una consulta (Público)', tags: ['Atención'] },
+      get: { summary: 'Bandeja de consultas', security: [{ bearerAuth: [] }], tags: ['Atención'] }
+    },
+    '/consultas/mias': { get: { summary: 'Consultas propias', security: [{ bearerAuth: [] }], tags: ['Atención'] } },
+    '/consultas/{id}': {
+      patch: { summary: 'Cambiar estado o nota interna', security: [{ bearerAuth: [] }], tags: ['Atención'] }
+    },
+    '/ajustes': { get: { summary: 'Contacto y anuncio vigente (Público)', tags: ['Ajustes'] } },
+    '/ajustes/cobro': { get: { summary: 'Datos de cobro', security: [{ bearerAuth: [] }], tags: ['Ajustes'] } },
+    '/ajustes/{clave}': {
+      put: { summary: 'Guardar cobro, contacto o anuncio', security: [{ bearerAuth: [] }], tags: ['Ajustes'] },
+      delete: { summary: 'Restablecer una sección', security: [{ bearerAuth: [] }], tags: ['Ajustes'] }
+    },
+    '/favoritos': { get: { summary: 'Rifas favoritas propias', security: [{ bearerAuth: [] }], tags: ['Comunidad'] } },
+    '/favoritos/{rifaId}': {
+      put: { summary: 'Guardar una rifa favorita', security: [{ bearerAuth: [] }], tags: ['Comunidad'] },
+      delete: { summary: 'Quitar una rifa favorita', security: [{ bearerAuth: [] }], tags: ['Comunidad'] }
+    },
+    '/apoyos/publicos': { get: { summary: 'Mensajes de apoyo publicados (Público)', tags: ['Comunidad'] } },
+    '/apoyos/mios': { get: { summary: 'Mensajes de apoyo propios', security: [{ bearerAuth: [] }], tags: ['Comunidad'] } },
+    '/apoyos': {
+      post: { summary: 'Escribir a una causa', security: [{ bearerAuth: [] }], tags: ['Comunidad'] },
+      get: { summary: 'Mensajes para moderar', security: [{ bearerAuth: [] }], tags: ['Comunidad'] }
+    },
+    '/apoyos/{id}/estado': { patch: { summary: 'Publicar u ocultar un mensaje', security: [{ bearerAuth: [] }], tags: ['Comunidad'] } },
+    '/logros/mios': { get: { summary: 'Actividad propia para los logros', security: [{ bearerAuth: [] }], tags: ['Comunidad'] } },
     '/auditoria': { get: { summary: 'Bitácora de auditoría (Admin)', security: [{ bearerAuth: [] }], tags: ['Reportes'] } }
   }
 };

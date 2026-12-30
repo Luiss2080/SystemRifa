@@ -2,6 +2,7 @@ import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
 import { runSeed } from './seed.js';
+import { sembrarNovedades } from './demo.novedades.js';
 
 const prisma = new PrismaClient();
 
@@ -52,7 +53,14 @@ async function ensureRifaActiva({
   reservaPendiente = null
 }) {
   const existente = await prisma.rifa.findFirst({ where: { nombre } });
-  if (existente) return existente;
+  if (existente) {
+    // Las rifas de demostración vencen: al volver a sembrar se renuevan sus fechas.
+    if (existente.estado === 'FINALIZADA' || existente.fechaFin > new Date()) return existente;
+    return prisma.rifa.update({
+      where: { rifaId: existente.rifaId },
+      data: { fechaInicio, fechaFin }
+    });
+  }
 
   const rifa = await prisma.rifa.create({
     data: {
@@ -698,6 +706,29 @@ async function main() {
       ]
     });
   }
+
+  // Mensajes de apoyo de ejemplo: publicados y uno por revisar
+  if ((await prisma.mensajeApoyo.count()) === 0) {
+    const mensaje = (usuario, causa, texto, estado = 'PUBLICADO') => ({
+      usuarioId: usuario.usuarioId,
+      causaId: causa.causaId,
+      texto,
+      estado
+    });
+    await prisma.mensajeApoyo.createMany({
+      data: [
+        mensaje(part1, causa1, '¡Fuerza al albergue! Que nunca falte un plato para los peluditos.'),
+        mensaje(part2, causa1, 'Compré mis números pensando en ellos. Gracias por cuidarlos.'),
+        mensaje(part3, causa3, 'Salud para todos los barrios. ¡Gran trabajo de las brigadas!'),
+        mensaje(part1, causa4, 'Ojalá muchos jóvenes puedan armar su primer robot.'),
+        mensaje(part2, causa5, 'Un abrazo enorme para los abuelitos del hogar.'),
+        mensaje(part3, causa6, 'Cada árbol cuenta. ¡Vamos, Chiquitanía!'),
+        mensaje(part2, causa2, 'Un almuerzo caliente cambia el día de un niño.', 'PENDIENTE')
+      ]
+    });
+  }
+
+  if (adminId) await sembrarNovedades(prisma, adminId);
 
   console.log('✅ Seed demo ampliado ejecutado correctamente.');
 }

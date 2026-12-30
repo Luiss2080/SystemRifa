@@ -41,6 +41,12 @@ export const pagosRateLimiter = createLimiter({
   message: 'Demasiados intentos de registro de pago. Intenta nuevamente en unos minutos.'
 });
 
+export const consultasRateLimiter = createLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 5,
+  message: 'Ya enviaste varias consultas. Intenta nuevamente en unos minutos.'
+});
+
 export function resetRateLimiters() {
   for (const store of stores) {
     store.resetAll();

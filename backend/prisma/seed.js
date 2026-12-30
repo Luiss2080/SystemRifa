@@ -36,7 +36,11 @@ const PERMISOS = [
   { recurso: 'ganadores', accion: 'publicar', nombre: 'Registrar entrega de premios' },
   { recurso: 'reportes', accion: 'leer', nombre: 'Reportes y auditoría' },
   { recurso: 'notificaciones', accion: 'leer', nombre: 'Ver y gestionar las propias' },
-  { recurso: 'plantillas', accion: 'administrar', nombre: 'Editar plantillas de notificación' }
+  { recurso: 'plantillas', accion: 'administrar', nombre: 'Editar plantillas de notificación' },
+  { recurso: 'novedades', accion: 'publicar', nombre: 'Publicar novedades y evidencias' },
+  { recurso: 'apoyos', accion: 'moderar', nombre: 'Revisar mensajes de apoyo' },
+  { recurso: 'consultas', accion: 'atender', nombre: 'Atender consultas de contacto' },
+  { recurso: 'ajustes', accion: 'administrar', nombre: 'Editar cobro, contacto y anuncios' }
 ];
 
 const PERMISOS_POR_ROL = {
@@ -46,7 +50,8 @@ const PERMISOS_POR_ROL = {
     'premios:crud',
     'sorteos:realizar',
     'ganadores:publicar',
-    'reportes:leer'
+    'reportes:leer',
+    'novedades:publicar'
   ],
   PARTICIPANTE: [
     'solicitudes:crear',

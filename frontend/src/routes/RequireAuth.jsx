@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { FullPageSpinner } from '../components/ui/Feedback.jsx';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 
 export function RequireAuth({ children }) {
@@ -6,7 +7,7 @@ export function RequireAuth({ children }) {
   const location = useLocation();
 
   if (cargando) {
-    return null;
+    return <FullPageSpinner />;
   }
 
   if (!autenticado) {

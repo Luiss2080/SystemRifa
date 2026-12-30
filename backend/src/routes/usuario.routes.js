@@ -4,7 +4,8 @@ import {
   getUsuarios,
   patchMiPassword,
   patchMiPerfil,
-  patchUsuarioActivo
+  patchUsuarioActivo,
+  postUsuarioPasswordTemporal
 } from '../controllers/usuario.controller.js';
 import {
   deleteUsuarioPermiso,
@@ -55,6 +56,13 @@ router.patch(
   validate(idParamSchema, 'params'),
   validate(cambiarActivoSchema),
   patchUsuarioActivo
+);
+
+router.post(
+  '/:id/password-temporal',
+  authorize('usuarios', 'administrar'),
+  validate(idParamSchema, 'params'),
+  postUsuarioPasswordTemporal
 );
 
 // Roles y permisos del usuario

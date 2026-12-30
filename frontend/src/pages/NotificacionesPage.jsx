@@ -1,259 +1,172 @@
-import { useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellRing, Check, CheckCheck, MailCheck, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bell, BellRing, CheckCheck, MailCheck } from 'lucide-react';
+import { TarjetaAviso } from '../components/cuenta/TarjetaAviso.jsx';
+import { PanelFilterBar, PanelHero, PanelKpiGrid } from '../components/panel/PanelKit.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { EmptyState, ErrorState } from '../components/ui/Feedback.jsx';
+import { PaginationCard } from '../components/ui/Paginacion.jsx';
+import { TableSkeleton } from '../components/ui/Skeleton.jsx';
+import { useToast } from '../components/ui/Toast.jsx';
 import {
   eliminarNotificacion,
   getMisNotificaciones,
   marcarNotificacionLeida,
   marcarTodasNotificacionesLeidas,
 } from '../features/rifas/publicApi.js';
+import { todasLasPaginas } from '../features/rifas/todasLasPaginas.js';
 import { extraerErrorApi } from '../utils/apiError.js';
-import { formatearFecha } from '../utils/format.js';
-import { Badge } from '../components/ui/Badge.jsx';
-import { Button } from '../components/ui/Button.jsx';
-import { PaginationCard } from '../components/ui/DataTable.jsx';
-import { EmptyState, FullPageSpinner } from '../components/ui/Feedback.jsx';
-import { useToast } from '../components/ui/Toast.jsx';
-import {
-  PanelFilterBar,
-  PanelKpiGrid,
-  PanelSectionHeader,
-  RowActionButton,
-} from '../components/panel/PanelKit.jsx';
+import { formatearFechaCorta, sinTildes } from '../utils/format.js';
+
+const POR_PAGINA = 10;
+const VACIOS = { texto: '', lectura: '', orden: 'recientes' };
+const UN_DIA = 86_400_000;
+
+function nombreDia(fecha) {
+  const dia = formatearFechaCorta(fecha);
+  if (dia === formatearFechaCorta(Date.now())) return 'Hoy';
+  if (dia === formatearFechaCorta(Date.now() - UN_DIA)) return 'Ayer';
+  return dia;
+}
 
 export function NotificacionesPage() {
-  const queryClient = useQueryClient();
+  const cliente = useQueryClient();
   const toast = useToast();
-  const [soloNoLeidas, setSoloNoLeidas] = useState(false);
-  const [busqueda, setBusqueda] = useState('');
-  const [orden, setOrden] = useState('recientes');
-  const [page, setPage] = useState(1);
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['mis-notificaciones', { soloNoLeidas, page }],
-    queryFn: () =>
-      getMisNotificaciones({
-        page,
-        limit: 15,
-        ...(soloNoLeidas ? { noLeidas: true } : {}),
-      }),
+  const [filtros, setFiltros] = useState(VACIOS);
+  const [pagina, setPagina] = useState(1);
+  const { data: avisos = [], isPending, isError, refetch } = useQuery({
+    queryKey: ['mis-notificaciones'],
+    queryFn: () => todasLasPaginas(getMisNotificaciones),
   });
 
-  function invalidar() {
-    queryClient.invalidateQueries({ queryKey: ['mis-notificaciones'] });
-    queryClient.invalidateQueries({ queryKey: ['notificaciones-badge'] });
-    queryClient.invalidateQueries({ queryKey: ['notificaciones-popover'] });
-  }
+  const accion = useMutation({
+    mutationFn: (hacer) => hacer(),
+    onSuccess: () => {
+      cliente.invalidateQueries({ queryKey: ['mis-notificaciones'] });
+      cliente.invalidateQueries({ queryKey: ['notificaciones-badge'] });
+    },
+    onError: (err) => toast.error('No se pudo completar', extraerErrorApi(err).message),
+  });
 
-  async function handleMarcarLeida(id) {
-    try {
-      await marcarNotificacionLeida(id);
-      invalidar();
-    } catch (err) {
-      toast.error('Error', extraerErrorApi(err).message);
-    }
-  }
+  if (isPending) return <TableSkeleton rows={5} />;
+  if (isError) return <ErrorState onRetry={refetch} />;
 
-  async function handleMarcarTodas() {
-    try {
-      await marcarTodasNotificacionesLeidas();
-      invalidar();
-      toast.success('Listo', 'Todas las notificaciones marcadas como leídas.');
-    } catch (err) {
-      toast.error('Error', extraerErrorApi(err).message);
-    }
-  }
+  const filtrar = (campo) => (valor) => {
+    setFiltros((f) => ({ ...f, [campo]: valor }));
+    setPagina(1);
+  };
+  const sinLeer = avisos.filter((a) => !a.leida).length;
+  const texto = sinTildes(filtros.texto);
+  const visibles = avisos.filter(
+    (a) =>
+      (!filtros.lectura || a.leida === (filtros.lectura === 'leidos')) &&
+      sinTildes(`${a.titulo} ${a.mensaje}`).includes(texto)
+  );
+  if (filtros.orden === 'antiguos') visibles.reverse();
 
-  async function handleEliminar(id) {
-    try {
-      await eliminarNotificacion(id);
-      invalidar();
-    } catch (err) {
-      toast.error('Error', extraerErrorApi(err).message);
-    }
-  }
-
-  const baseItems = useMemo(() => data?.items || [], [data]);
-
-  const itemsFiltrados = useMemo(() => {
-    let list = baseItems;
-    if (soloNoLeidas) {
-      list = list.filter((n) => !n.leida);
-    }
-    const q = busqueda.trim().toLowerCase();
-    if (q) {
-      list = list.filter(
-        (n) =>
-          (n.titulo || '').toLowerCase().includes(q) ||
-          (n.mensaje || '').toLowerCase().includes(q)
-      );
-    }
-    if (orden === 'antiguas') {
-      list = [...list].sort((a, b) => new Date(a.creadoEn || 0) - new Date(b.creadoEn || 0));
-    } else {
-      list = [...list].sort((a, b) => new Date(b.creadoEn || 0) - new Date(a.creadoEn || 0));
-    }
-    return list;
-  }, [baseItems, soloNoLeidas, busqueda, orden]);
-
-  if (isLoading) return <FullPageSpinner message="Cargando notificaciones..." />;
-
-  const pagination = data?.pagination || { page: 1, totalPages: 1, total: itemsFiltrados.length };
-  const totalAlertas = pagination.total ?? (data?.items?.length || 0);
-  const sinLeer = data?.noLeidasCount || 0;
-  const leidas = Math.max(0, totalAlertas - sinLeer);
+  const paginas = Math.max(1, Math.ceil(visibles.length / POR_PAGINA));
+  const actual = Math.min(pagina, paginas);
+  const inicio = (actual - 1) * POR_PAGINA;
+  const enPagina = visibles.slice(inicio, inicio + POR_PAGINA);
+  const dias = Object.entries(Object.groupBy(enPagina, (a) => nombreDia(a.fechaCreacion)));
 
   return (
-    <div className="space-y-5">
+    <>
+      <PanelHero
+        icon={Bell}
+        sobre="Mi cuenta"
+        title="Avisos"
+        resalte="de tu cuenta"
+        subtitle="Reservas, pagos y sorteos que te interesan."
+      />
+      <PanelKpiGrid
+        items={[
+          { label: 'Avisos recibidos', value: avisos.length, icon: BellRing, trendText: 'En total' },
+          { label: 'Sin leer', value: sinLeer, icon: Bell, trendText: sinLeer ? 'Por revisar' : 'Estás al día' },
+          { label: 'Leídos', value: avisos.length - sinLeer, icon: MailCheck, trendText: 'Ya revisados' },
+        ]}
+      />
       <PanelFilterBar
-        title="Centro de Notificaciones & Alertas"
-        subtitle="Avisos en tiempo real sobre reservas, comprobantes verificados, solicitudes y sorteos."
-        searchValue={busqueda}
-        onSearchChange={setBusqueda}
-        searchPlaceholder="Buscar por asunto o detalle de la notificación..."
-        hasActiveFilters={Boolean(busqueda || soloNoLeidas || orden !== 'recientes')}
+        searchValue={filtros.texto}
+        onSearchChange={filtrar('texto')}
+        searchPlaceholder="Buscar en tus avisos"
+        hasActiveFilters={filtros !== VACIOS}
         onResetFilters={() => {
-          setBusqueda('');
-          setSoloNoLeidas(false);
-          setOrden('recientes');
-          setPage(1);
+          setFiltros(VACIOS);
+          setPagina(1);
         }}
         selects={[
           {
-            label: 'Filtrar lectura',
-            value: soloNoLeidas ? 'NO_LEIDAS' : 'TODAS',
-            onChange: (val) => {
-              setSoloNoLeidas(val === 'NO_LEIDAS');
-              setPage(1);
-            },
+            label: 'Lectura',
+            value: filtros.lectura,
+            onChange: filtrar('lectura'),
             options: [
-              { value: 'TODAS', label: 'Todas las notificaciones' },
-              { value: 'NO_LEIDAS', label: `Sin leer (${sinLeer})` },
+              { value: '', label: 'Todos' },
+              { value: 'sin-leer', label: 'Sin leer' },
+              { value: 'leidos', label: 'Leídos' },
             ],
           },
           {
             label: 'Ordenar por',
-            value: orden,
-            onChange: setOrden,
+            value: filtros.orden,
+            onChange: filtrar('orden'),
             options: [
               { value: 'recientes', label: 'Más recientes' },
-              { value: 'antiguas', label: 'Más antiguas' },
+              { value: 'antiguos', label: 'Más antiguos' },
             ],
           },
         ]}
         rightActions={
-          sinLeer > 0 ? (
-            <Button variant="secondary" size="sm" onClick={handleMarcarTodas}>
-              <CheckCheck className="h-4 w-4 text-emerald-600" />
-              Marcar todas leídas
-            </Button>
-          ) : null
+          <Button
+            className="h-11"
+            disabled={!sinLeer || accion.isPending}
+            onClick={() => accion.mutate(marcarTodasNotificacionesLeidas)}
+          >
+            <CheckCheck /> Marcar todo como leído
+          </Button>
         }
       />
-
-      <PanelSectionHeader
-        icon={Bell}
-        title="Bandeja de Avisos Recibidos"
-        subtitle="Sincronización automática con la actividad de tu cuenta"
-        badgeText={`${sinLeer} Sin leer`}
-        accent={sinLeer > 0 ? 'amber' : 'emerald'}
-      />
-
-      <PanelKpiGrid
-        items={[
-          {
-            label: 'Total notificaciones',
-            value: totalAlertas,
-            trendText: 'Historial acumulado',
-            icon: BellRing,
-            accent: 'indigo',
-          },
-          {
-            label: 'Sin leer',
-            value: sinLeer,
-            trendText: sinLeer > 0 ? 'Requieren revisión' : 'Todo al día',
-            icon: Bell,
-            accent: 'amber',
-          },
-          {
-            label: 'Leídas',
-            value: leidas,
-            trendText: 'Avisos atendidos',
-            icon: MailCheck,
-            accent: 'emerald',
-          },
-        ]}
-      />
-
-      {itemsFiltrados.length === 0 ? (
+      {enPagina.length === 0 && (
         <EmptyState
           icon={Bell}
-          title="No hay notificaciones"
+          title={avisos.length ? 'Ningún aviso coincide' : 'Todavía no tienes avisos'}
           description={
-            soloNoLeidas || busqueda
-              ? 'No tienes notificaciones que coincidan con el filtro aplicado.'
-              : 'Aquí aparecerán tus avisos de reservas, pagos y sorteos.'
+            avisos.length
+              ? 'Cambia los filtros para ver el resto.'
+              : 'Aquí te contaremos de tus reservas, pagos y sorteos.'
           }
+          action={!avisos.length && <Button to="/explorar">Ver rifas abiertas</Button>}
         />
-      ) : (
-        <div className="space-y-3">
-          {itemsFiltrados.map((n) => (
-            <div
-              key={n.notificacionId}
-              className={`relative overflow-hidden rounded-3xl border p-4 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md sm:px-5 ${
-                n.leida
-                  ? 'border-slate-200/85 bg-white'
-                  : 'border-emerald-300 bg-emerald-50/55 ring-1 ring-emerald-200/60'
-              }`}
-            >
-              {!n.leida && (
-                <span className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-emerald-500 to-teal-500" />
-              )}
-              <div className="flex items-start justify-between gap-3 pl-1">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-extrabold text-slate-900">{n.titulo}</h2>
-                    {!n.leida && <Badge color="emerald">Nueva</Badge>}
-                  </div>
-                  <p className="text-sm leading-relaxed text-slate-700">{n.mensaje}</p>
-                  <p className="text-xs font-medium text-slate-400">
-                    {formatearFecha(n.fechaCreacion)}
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                  {!n.leida && (
-                    <RowActionButton
-                      icon={Check}
-                      title="Marcar como leída"
-                      tone="primary"
-                      onClick={() => handleMarcarLeida(n.notificacionId)}
-                    />
-                  )}
-                  <RowActionButton
-                    icon={Trash2}
-                    title="Eliminar notificación"
-                    tone="danger"
-                    onClick={() => handleEliminar(n.notificacionId)}
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
       )}
-
-      {itemsFiltrados.length > 0 && (
+      {dias.map(([dia, lista]) => (
+        <section key={dia}>
+          <h2 className="mb-2 flex items-center gap-3 text-xs font-extrabold tracking-wider text-tinta/70 uppercase after:h-px after:flex-1 after:bg-tinta/15">
+            {dia}
+          </h2>
+          <ul className="escalonado space-y-2">
+            {lista.map((aviso) => (
+              <TarjetaAviso
+                key={aviso.notificacionId}
+                aviso={aviso}
+                onLeer={() => accion.mutate(() => marcarNotificacionLeida(aviso.notificacionId))}
+                onEliminar={() => accion.mutate(() => eliminarNotificacion(aviso.notificacionId))}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
+      {paginas > 1 && (
         <PaginationCard
-          page={pagination.page || 1}
-          totalPages={pagination.totalPages || 1}
-          total={totalAlertas}
-          showingFrom={(pagination.page - 1) * 15 + 1}
-          showingTo={(pagination.page - 1) * 15 + itemsFiltrados.length}
-          onPageChange={setPage}
-          itemLabel="notificaciones"
+          page={actual}
+          totalPages={paginas}
+          total={visibles.length}
+          showingFrom={inicio + 1}
+          showingTo={inicio + enPagina.length}
+          onPageChange={setPagina}
+          itemLabel="avisos"
+          className="rounded-2xl border"
         />
       )}
-    </div>
+    </>
   );
 }

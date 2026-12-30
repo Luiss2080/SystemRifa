@@ -247,6 +247,77 @@ describe('Roles, Permisos, Usuarios y Auditoría (Paso 4)', () => {
     expect(audits[0].accion).toBe('DESACTIVAR_USUARIO');
   });
 
+  it('restablecer la contraseña da una clave temporal, cierra sesiones y no la deja en auditoría', async () => {
+    const part = await registrarYLoguear({
+      alias: 'rosa_p',
+      email: 'rosa@ejemplo.com',
+      nombres: 'Rosa',
+      apellidos: 'Méndez',
+      password: 'Password123'
+    });
+    const admin = await loginAdmin();
+    const restablecer = (id, token) =>
+      request(app)
+        .post(`/api/usuarios/${id}/password-temporal`)
+        .set('Authorization', `Bearer ${token}`);
+    const entrar = (password) =>
+      request(app).post('/api/auth/login').send({ email: 'rosa@ejemplo.com', password });
+
+    expect((await restablecer(admin.usuario.usuarioId, part.accessToken)).status).toBe(403);
+    expect((await restablecer(admin.usuario.usuarioId, admin.accessToken)).status).toBe(409);
+    expect((await restablecer(999999, admin.accessToken)).status).toBe(404);
+
+    const res = await restablecer(part.usuario.usuarioId, admin.accessToken);
+    expect(res.status).toBe(200);
+    const { passwordTemporal } = res.body;
+    expect(passwordTemporal).toMatch(/^[a-z]{4}-\d{4}-[a-z]{4}$/);
+
+    expect((await entrar('Password123')).status).toBe(401);
+    expect((await entrar(passwordTemporal)).status).toBe(200);
+    await request(app)
+      .post('/api/auth/refresh')
+      .send({ refreshToken: part.refreshToken })
+      .expect(401);
+
+    const audits = await prisma.auditoria.findMany({
+      where: { entidad: 'usuario', entidadId: part.usuario.usuarioId }
+    });
+    expect(audits.map((a) => a.accion)).toEqual(['RESTABLECER_PASSWORD']);
+    expect(JSON.stringify(audits)).not.toContain(passwordTemporal);
+  });
+
+  it('quien gestiona usuarios sin ser administrador no puede restablecer una cuenta con más permisos', async () => {
+    const gestor = await registrarYLoguear({
+      alias: 'gestor_p',
+      email: 'gestor@ejemplo.com',
+      nombres: 'Alex',
+      apellidos: 'Rojas',
+      password: 'Password123'
+    });
+    const otra = await registrarYLoguear({
+      alias: 'otra_p',
+      email: 'otra@ejemplo.com',
+      nombres: 'Noel',
+      apellidos: 'Paz',
+      password: 'Password123'
+    });
+    const admin = await loginAdmin();
+    const permiso = await prisma.permiso.findFirst({
+      where: { recurso: 'usuarios', accion: 'administrar' }
+    });
+    await request(app)
+      .put(`/api/usuarios/${gestor.usuario.usuarioId}/permisos/${permiso.permisoId}`)
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .expect(200);
+
+    const restablecer = (id) =>
+      request(app)
+        .post(`/api/usuarios/${id}/password-temporal`)
+        .set('Authorization', `Bearer ${gestor.accessToken}`);
+    expect((await restablecer(admin.usuario.usuarioId)).status).toBe(403);
+    expect((await restablecer(otra.usuario.usuarioId)).status).toBe(200);
+  });
+
   it('helpers esAdmin y assertPropietarioORAdmin validan correctamente la propiedad', () => {
     expect(esAdmin({ roles: ['ADMINISTRADOR'] })).toBe(true);
     expect(esAdmin({ roles: ['ORGANIZADOR'] })).toBe(false);
