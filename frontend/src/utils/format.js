@@ -22,11 +22,32 @@ export function deCentavos(centavos) {
   return `${negativo ? '-' : ''}${enteros}.${dec}`;
 }
 
+/** Entero con punto de miles: 1440 pasa a «1.440». */
+export function formatearEntero(valor) {
+  return String(Math.round(Number(valor) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/** Monto al estilo boliviano, sin moneda: «5.215,00». Para hojas de cálculo y columnas en Bs. */
+export function formatearMonto(valor) {
+  const [enteros, dec] = deCentavos(aCentavos(valor)).split('.');
+  return `${enteros.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${dec}`;
+}
+
+/** Monto con moneda y espacio duro, para que nunca se parta en dos líneas: «Bs 5.215,00». */
 export function formatearBs(valor) {
-  const texto = deCentavos(aCentavos(valor));
-  const [enteros, dec] = texto.split('.');
-  const conMiles = enteros.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `Bs ${conMiles}.${dec}`;
+  return `Bs\u00a0${formatearMonto(valor)}`;
+}
+
+/** Igual que `formatearBs`, sin los centavos cuando son cero: «Bs 5.215». */
+export function formatearBsCorto(valor) {
+  return formatearBs(valor).replace(/,00$/, '');
+}
+
+/** Pasa al formato actual los montos de avisos guardados antes: «Bs 1200.50» a «Bs 1.200,50». */
+export function montosLegibles(texto) {
+  return String(texto ?? '').replace(/Bs\s(\d[\d,]*\.\d{2})(?!\d)/g, (_, monto) =>
+    formatearBs(monto.replace(/,/g, ''))
+  );
 }
 
 export function multiplicarMontoBs(precioDecimal, cantidad) {
