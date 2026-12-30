@@ -1,5 +1,5 @@
 import { AppError } from '../utils/AppError.js';
-import { formatDecimal } from '../utils/money.js';
+import { formatDecimal, montoLegible } from '../utils/money.js';
 import { PAGO_ESTADOS, validarVerificacionPago } from '../utils/pago.estados.js';
 import { withTransaction } from '../repositories/transaction.js';
 import * as rifaRepo from '../repositories/rifa.repository.js';
@@ -82,7 +82,7 @@ export async function registrarPago(usuario, { rifaId, ticketIds, metodo, refere
   await notificacionService.notificarConPermiso('NUEVO_PAGO', 'pagos:verificar', {
     nombre: usuario.nombres ? `${usuario.nombres} ${usuario.apellidos || ''}`.trim() : usuario.alias,
     alias: usuario.alias,
-    monto,
+    monto: montoLegible(monto),
     nombreRifa: rifa.nombre
   });
 
@@ -183,7 +183,7 @@ export async function verificarPago(adminId, pagoId, { aprobado, motivo }) {
     await notificacionService.notificar('PAGO_CONFIRMADO', [pago.usuarioId], {
       nombreRifa: pago.rifa.nombre,
       numeros: numeros.join(', '),
-      monto: formatDecimal(pago.monto)
+      monto: montoLegible(pago.monto)
     });
   } else {
     await notificacionService.notificar('PAGO_RECHAZADO', [pago.usuarioId], {
