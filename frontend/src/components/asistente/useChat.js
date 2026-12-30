@@ -4,13 +4,32 @@ import { getCatalogoRifas } from '../../features/rifas/publicApi.js';
 import { useAjustes } from '../../hooks/useAjustes.js';
 
 const PAUSA_MS = 650;
+const CLAVE = 'rifas_chat_boli';
 let siguienteId = 1;
 const crear = (datos) => ({ id: siguienteId++, ...datos });
 const inicio = () => [crear({ texto: SALUDO })];
 
-/** Conversación con Boli. Se conserva al cerrar la ventana, no al recargar la página. */
+function recuperar() {
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem(CLAVE));
+    if (!Array.isArray(guardado) || !guardado.length) return inicio();
+    siguienteId = Math.max(...guardado.map((m) => m.id)) + 1;
+    return guardado;
+  } catch {
+    return inicio();
+  }
+}
+
+/** Conversación con Boli. Se conserva al cerrar la ventana y durante la sesión del navegador. */
 export function useChat() {
-  const [mensajes, setMensajes] = useState(inicio);
+  const [mensajes, setMensajes] = useState(recuperar);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(CLAVE, JSON.stringify(mensajes.slice(-40)));
+    } catch {
+      /* sin almacenamiento disponible */
+    }
+  }, [mensajes]);
   const [escribiendo, setEscribiendo] = useState(false);
   const turno = useRef(0);
   const { contacto } = useAjustes();
