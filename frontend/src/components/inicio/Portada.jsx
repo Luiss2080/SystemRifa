@@ -18,7 +18,7 @@ export function PortadaInicio({ metricas, rifas }) {
       <Chispas />
       <Franja className="absolute inset-x-0 bottom-0" />
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-9 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:py-12">
-        <div className="max-lg:text-center">
+        <div className="text-center">
           <Etiqueta icon={ShieldCheck} oscura className="animate-aparecer">
             Pagos verificados y sorteos públicos
           </Etiqueta>
@@ -30,11 +30,11 @@ export function PortadaInicio({ metricas, rifas }) {
               </span>
             </span>
           </h1>
-          <p className="mt-5 max-w-xl animate-aparecer text-pretty text-white/85 [animation-delay:260ms] max-lg:mx-auto sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl animate-aparecer text-pretty text-white/85 [animation-delay:260ms] sm:text-lg">
             Participa por premios desde unos pocos bolivianos. Lo que pagas apoya a albergues,
             comedores, escuelas y brigadas de salud de Bolivia.
           </p>
-          <div className="mt-6 flex animate-aparecer flex-wrap gap-3 [animation-delay:380ms] max-lg:justify-center">
+          <div className="mt-6 flex animate-aparecer flex-wrap justify-center gap-3 [animation-delay:380ms]">
             <Button to="/explorar" size="lg">
               <Ticket /> Ver las rifas abiertas
             </Button>
@@ -42,14 +42,14 @@ export function PortadaInicio({ metricas, rifas }) {
               <Sparkles /> Organizar una rifa <ArrowRight />
             </Button>
           </div>
-          <dl className="escalonado mt-7 grid max-w-xl grid-cols-3 gap-2.5 max-lg:mx-auto">
+          <dl className="escalonado mx-auto mt-7 grid max-w-xl grid-cols-3 gap-2.5">
             {cifras.map(([Icono, nombre, valor, color]) => (
               <div
                 key={nombre}
                 className="flex flex-col-reverse justify-end rounded-2xl border border-white/15 bg-white/8 p-3 backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white/15"
               >
                 <dt className="text-xs text-white/80">{nombre}</dt>
-                <dd className="flex items-center gap-2 font-titulo text-2xl font-extrabold max-lg:justify-center sm:text-3xl">
+                <dd className="flex items-center justify-center gap-2 font-titulo text-2xl font-extrabold sm:text-3xl">
                   <span
                     className={`flex size-8 items-center justify-center rounded-lg text-tinta max-sm:hidden ${color}`}
                   >
