@@ -111,7 +111,7 @@ export function PanelFilterBar({
               value={value}
               options={options}
               onValueChange={onChange}
-              className="min-w-40 flex-1"
+              className="min-w-40 flex-1 max-sm:min-w-full"
             />
           ))}
           <div className="flex gap-2 max-sm:w-full">
