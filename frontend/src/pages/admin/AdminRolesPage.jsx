@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, Grid3x3, History, KeyRound, Layers, Plus, Power, Settings2, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { Eye, FileText, Grid3x3, KeyRound, Layers, Plus, Power, Settings2, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { agruparPorRecurso, esPermisoEsencial, nombrePermiso, nombreRecurso, nombreRol, ROLES_SISTEMA } from '../../components/admin/etiquetas.js';
 import { HistorialPermisos } from '../../components/admin/HistorialPermisos.jsx';
 import { Interruptor } from '../../components/admin/Interruptor.jsx';
@@ -18,7 +18,6 @@ import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { ErrorState } from '../../components/ui/Feedback.jsx';
-import { Fichas } from '../../components/ui/Fichas.jsx';
 import { ConfirmModal } from '../../components/ui/Modal.jsx';
 import { TableSkeleton } from '../../components/ui/Skeleton.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
@@ -28,18 +27,31 @@ import {
   getPermisosApi,
   getRolesApi,
 } from '../../features/panel/panelApi.js';
-import { sinTildes } from '../../utils/format.js';
+import { parteDe, sinTildes } from '../../utils/format.js';
+import { Identidad } from '../../components/ui/Identidad.jsx';
+import { opcionValida, useEstadoUrl } from '../../hooks/useEstadoUrl.js';
+import { FichaRol } from '../../components/admin/FichaRol.jsx';
 
 const esDelSistema = ({ nombre }) => ROLES_SISTEMA.includes(nombre);
 const SIN_ITEMS = [];
+const VISTAS = [
+  { value: 'matriz', label: 'Matriz' },
+  { value: 'roles', label: 'Roles' },
+  { value: 'permisos', label: 'Permisos' },
+  { value: 'historial', label: 'Historial' },
+];
 
 export function AdminRolesPage() {
   const { tienePermiso } = useAuth();
   const puedeRoles = tienePermiso('roles', 'administrar');
   const puedePermisos = tienePermiso('permisos', 'administrar');
-  const [vista, setVista] = useState(puedeRoles ? 'matriz' : 'permisos');
-  const [texto, setTexto] = useState('');
-  const [modulo, setModulo] = useState('');
+  const [inicial] = useState({ vista: puedeRoles ? 'matriz' : 'permisos', texto: '', modulo: '' });
+  const [elegido, setElegido] = useEstadoUrl(inicial);
+  const { texto, modulo } = elegido;
+  const vistas = VISTAS.filter(({ value }) => (['matriz', 'roles'].includes(value) ? puedeRoles : puedePermisos));
+  const vista = opcionValida(vistas, elegido.vista);
+  const elegir = (campo) => (valor) => setElegido((e) => ({ ...e, [campo]: valor }));
+  const [viendo, setViendo] = useState(null);
   const [creando, setCreando] = useState(false);
   const [aEliminar, setAEliminar] = useState(null);
   const [ocupado, ejecutar] = useAccion([['admin-roles'], ['admin-permisos']]);
@@ -70,6 +82,10 @@ export function AdminRolesPage() {
     sinTildes(`${nombreRol(r.nombre)} ${r.descripcion}`).includes(buscado)
   );
   const activos = permisos.filter((p) => p.estaActivo).length;
+  const cruces = roles.reduce((n, r) => n + r.permisos.length, 0);
+  const conCuentas = roles.filter((r) => r.usuariosCount > 0).length;
+  const modulos = agruparPorRecurso(permisos);
+  const modulosEnUso = modulos.filter(([, lista]) => lista.some((p) => p.estaActivo)).length;
   const propios = roles.filter((r) => !esDelSistema(r)).length;
 
   const consulta = vista === 'permisos' ? consultaPermisos : consultaRoles;
@@ -83,24 +99,32 @@ export function AdminRolesPage() {
   const alternarPermiso = (permiso) =>
     ejecutar(() => actualizarPermisoApi(permiso.permisoId, { estaActivo: !permiso.estaActivo }), { exito: [permiso.estaActivo ? 'Permiso desactivado' : 'Permiso activado', nombrePermiso(permiso)] });
 
+  const rolesCon = (p) =>
+    roles
+      .filter((r) => r.permisos.some((suyo) => suyo.permisoId === p.permisoId))
+      .map((r) => nombreRol(r.nombre))
+      .join(', ');
+
   const columnasRoles = [
-    { key: 'nombre', label: 'Rol', icon: ShieldCheck, render: (r) => <strong>{nombreRol(r.nombre)}</strong> },
+    { key: 'nombre', label: 'Rol', icon: ShieldCheck, csv: (r) => nombreRol(r.nombre), render: (r) => <Identidad icono={ShieldCheck} titulo={nombreRol(r.nombre)} ancho="sm" /> },
     {
       key: 'descripcion',
       label: 'Descripción',
       icon: FileText,
-      render: (r) => <span className="mx-auto block max-w-sm">{r.descripcion || '—'}</span>,
+      csv: (r) => r.descripcion,
+      render: (r) => <span className="mx-auto block max-w-sm">{r.descripcion || 'Sin descripción'}</span>,
     },
     {
       key: 'tipo',
       label: 'Tipo',
       icon: Layers,
+      csv: (r) => (esDelSistema(r) ? 'Del sistema' : 'Propio'),
       render: (r) => (
         <Badge color={esDelSistema(r) ? 'teal' : 'amber'}>{esDelSistema(r) ? 'Del sistema' : 'Propio'}</Badge>
       ),
     },
-    { key: 'usuarios', label: 'Cuentas', icon: Users, render: (r) => <strong>{r.usuariosCount}</strong> },
-    { key: 'permisos', label: 'Permisos', icon: KeyRound, render: (r) => <strong>{r.permisos.length}</strong> },
+    { key: 'usuarios', label: 'Cuentas', icon: Users, csv: (r) => r.usuariosCount, render: (r) => <strong>{r.usuariosCount}</strong> },
+    { key: 'permisos', label: 'Permisos', icon: KeyRound, csv: (r) => r.permisos.length, render: (r) => <strong>{r.permisos.length}</strong> },
     {
       key: 'acciones',
       label: 'Acciones',
@@ -108,10 +132,10 @@ export function AdminRolesPage() {
       render: (r) => (
         <RowActions>
           <RowActionButton
-            icon={Grid3x3}
-            title="Ver en la matriz"
+            icon={Eye}
+            title={`Ver ${nombreRol(r.nombre)}`}
             tone="view"
-            onClick={() => setVista('matriz')}
+            onClick={() => setViendo(r)}
           />
           <RowActionButton
             icon={Trash2}
@@ -126,22 +150,20 @@ export function AdminRolesPage() {
   ];
 
   const columnasPermisos = [
-    { key: 'nombre', label: 'Permiso', icon: KeyRound, render: (p) => <strong>{nombrePermiso(p)}</strong> },
-    { key: 'recurso', label: 'Módulo', icon: Layers, render: (p) => <Badge color="teal">{nombreRecurso(p.recurso)}</Badge> },
+    { key: 'nombre', label: 'Permiso', icon: KeyRound, csv: nombrePermiso, render: (p) => <Identidad icono={KeyRound} titulo={nombrePermiso(p)} /> },
+    { key: 'recurso', label: 'Módulo', icon: Layers, csv: (p) => nombreRecurso(p.recurso), render: (p) => <Badge color="teal">{nombreRecurso(p.recurso)}</Badge> },
     {
       key: 'roles',
       label: 'Roles que lo tienen',
       icon: ShieldCheck,
-      render: (p) =>
-        roles
-          .filter((r) => r.permisos.some((suyo) => suyo.permisoId === p.permisoId))
-          .map((r) => nombreRol(r.nombre))
-          .join(', ') || '—',
+      csv: rolesCon,
+      render: (p) => rolesCon(p) || 'Ninguno',
     },
     {
       key: 'activo',
       label: 'Activo',
       icon: Power,
+      csv: (p) => (p.estaActivo ? 'Sí' : 'No'),
       render: (p) => (
         <Interruptor
           activo={p.estaActivo}
@@ -157,18 +179,16 @@ export function AdminRolesPage() {
     },
   ];
 
-  const fichas = [
-    puedeRoles && { id: 'matriz', texto: 'Matriz', icon: Grid3x3 },
-    puedeRoles && { id: 'roles', texto: 'Roles', icon: ShieldCheck },
-    puedePermisos && { id: 'permisos', texto: 'Permisos', icon: KeyRound },
-    puedePermisos && { id: 'historial', texto: 'Historial', icon: History },
-  ].filter(Boolean);
+  const csv = {
+    roles: { nombre: 'roles', columnas: columnasRoles, filas: rolesVisibles },
+    historial: undefined,
+  };
+  const exportable = vista in csv ? csv[vista] : { nombre: 'permisos', columnas: columnasPermisos, filas: permisosVisibles };
 
   return (
     <>
       <PanelHero
         icon={KeyRound}
-        sobre="Sistema"
         title="Roles"
         resalte="y permisos"
         subtitle="Decide qué puede hacer cada rol. Los cambios se aplican al momento."
@@ -182,40 +202,37 @@ export function AdminRolesPage() {
       />
       <PanelKpiGrid
         items={[
-          { label: 'Roles', value: roles.length, icon: ShieldCheck, trendText: `${roles.length - propios} del sistema` },
-          { label: 'Permisos activos', value: activos, parte: permisos.length ? activos / permisos.length : 0, trendText: `de ${permisos.length}` },
-          { label: 'Módulos', value: agruparPorRecurso(permisos).length, icon: Layers, trendText: 'Con permisos propios' },
+          { label: 'Roles', value: roles.length, icon: ShieldCheck, trendText: `${propios} ${propios === 1 ? 'propio' : 'propios'}`, texto: `${conCuentas} con cuentas asignadas`, parte: parteDe(conCuentas, roles.length) },
+          { label: 'Permisos activos', value: activos, icon: KeyRound, trendText: `de ${permisos.length} permisos`, texto: 'Funcionan en todos los roles', parte: parteDe(activos, permisos.length) },
+          { label: 'Módulos en uso', value: modulosEnUso, icon: Layers, trendText: `de ${modulos.length} módulos`, texto: 'Con algún permiso activo', parte: parteDe(modulosEnUso, modulos.length) },
+          { label: 'Accesos dados', value: cruces, icon: Grid3x3, trendText: `de ${roles.length * permisos.length} posibles`, texto: 'Cruces marcados en la matriz', parte: parteDe(cruces, roles.length * permisos.length) },
         ]}
       />
-      <Fichas etiqueta="Vista" fichas={fichas} activa={vista} onChange={setVista} />
-
-      {vista !== 'historial' && (
-        <PanelFilterBar
-          searchValue={texto}
-          onSearchChange={setTexto}
-          searchPlaceholder={vista === 'roles' ? 'Buscar rol…' : 'Buscar permiso…'}
-          hasActiveFilters={Boolean(texto || modulo)}
-          onResetFilters={() => {
-            setTexto('');
-            setModulo('');
-          }}
-          selects={
-            vista === 'roles'
-              ? []
-              : [
-                  {
-                    label: 'Módulo',
-                    value: modulo,
-                    onChange: setModulo,
-                    options: [
-                      { value: '', label: 'Todos' },
-                      ...agruparPorRecurso(permisos).map(([r]) => ({ value: r, label: nombreRecurso(r) })),
-                    ],
-                  },
-                ]
-          }
-        />
-      )}
+      <PanelFilterBar
+        searchValue={vista === 'historial' ? undefined : texto}
+        onSearchChange={vista === 'historial' ? undefined : elegir('texto')}
+        searchPlaceholder={vista === 'roles' ? 'Buscar rol…' : 'Buscar permiso…'}
+        hasActiveFilters={Boolean(texto || modulo)}
+        onResetFilters={() => setElegido((e) => ({ ...e, texto: '', modulo: '' }))}
+        conteos={{ matriz: permisosVisibles.length, roles: rolesVisibles.length, permisos: permisosVisibles.length }}
+        csv={exportable}
+        selects={[
+          { label: 'Vista', pestana: true, value: vista, onChange: elegir('vista'), options: vistas },
+          ...(vista === 'roles' || vista === 'historial'
+            ? []
+            : [
+                {
+                  label: 'Módulo',
+                  value: modulo,
+                  onChange: elegir('modulo'),
+                  options: [
+                    { value: '', label: 'Todos' },
+                    ...agruparPorRecurso(permisos).map(([r]) => ({ value: r, label: nombreRecurso(r) })),
+                  ],
+                },
+              ]),
+        ]}
+      />
 
       {vista === 'historial' && <HistorialPermisos />}
       {vista !== 'historial' && cargando && <TableSkeleton rows={8} />}
@@ -248,6 +265,17 @@ export function AdminRolesPage() {
         />
       )}
 
+      {viendo && (
+        <FichaRol
+          rol={viendo}
+          delSistema={esDelSistema(viendo)}
+          onClose={() => setViendo(null)}
+          onMatriz={() => {
+            setViendo(null);
+            elegir('vista')('matriz');
+          }}
+        />
+      )}
       {creando && <RolModal onClose={() => setCreando(false)} />}
       <ConfirmModal
         open={Boolean(aEliminar)}
@@ -257,6 +285,11 @@ export function AdminRolesPage() {
         title="Eliminar rol"
         message={`Se eliminará «${nombreRol(aEliminar?.nombre)}» y ${aEliminar?.usuariosCount ?? 0} cuentas perderán sus permisos. No se puede deshacer.`}
         confirmText="Eliminar rol"
+        datos={[
+          [ShieldCheck, 'Rol', nombreRol(aEliminar?.nombre)],
+          [Users, 'Cuentas', aEliminar?.usuariosCount ?? 0],
+          [KeyRound, 'Permisos', aEliminar?.permisos.length ?? 0],
+        ]}
       />
     </>
   );
