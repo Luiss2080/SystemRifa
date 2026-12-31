@@ -1,21 +1,22 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, CheckCircle2, Download, ExternalLink, Gift, LayoutGrid, Settings2, SlidersHorizontal, Table2, Ticket, Trophy, UserRound, Wallet } from 'lucide-react';
-import { exportarCsv } from '../../components/admin/exportarCsv.js';
+import { CalendarClock, CheckCircle2, Eye, ExternalLink, FilePlus2, Gift, LayoutGrid, Settings2, SlidersHorizontal, Table2, Ticket, Trophy, UserRound, Wallet } from 'lucide-react';
 import { TarjetaRifa } from '../../components/admin/TarjetaRifa.jsx';
 import { AvanceVenta } from '../../components/organizador/AvanceVenta.jsx';
 import { CambioVista } from '../../components/panel/CambioVista.jsx';
 import { TURNOS } from '../../components/panel/colores.js';
 import { PanelFilterBar, PanelHero, PanelKpiGrid, RowActionButton, RowActions } from '../../components/panel/PanelKit.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
+import { Badge, textoEstado } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { EmptyState, ErrorState } from '../../components/ui/Feedback.jsx';
 import { CardGridSkeleton } from '../../components/ui/Skeleton.jsx';
 import { getRifasGestionApi } from '../../features/panel/panelApi.js';
 import { useFiltros } from '../../hooks/useFiltros.js';
-import { formatearBs, formatearEntero, formatearFechaCorta, formatearMonto, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
+import { formatearBs, formatearEntero, formatearFechaCorta, formatearMonto, sumarMontosBs, tiempoRestante, parteDe } from '../../utils/format.js';
+import { Identidad } from '../../components/ui/Identidad.jsx';
+import { FichaRifa } from '../../components/organizador/FichaRifa.jsx';
 
 const VISTAS = [
   { id: 'tabla', texto: 'Tabla', icon: Table2 },
@@ -46,12 +47,7 @@ const COLUMNAS = [
     key: 'nombre',
     label: 'Rifa',
     icon: Gift,
-    render: (r) => (
-      <>
-        <p className="font-extrabold">{r.nombre}</p>
-        <p className="text-xs text-tinta/65">{r.causa?.nombre ?? 'Sin causa asignada'}</p>
-      </>
-    ),
+    render: (r) => <Identidad icono={Gift} titulo={r.nombre} apoyo={r.causa?.nombre ?? 'Sin causa asignada'} />,
   },
   {
     key: 'organizador',
@@ -59,7 +55,7 @@ const COLUMNAS = [
     icon: UserRound,
     render: (r) => (
       <>
-        <p className="font-bold whitespace-nowrap">{r.organizador.nombre}</p>
+        <p className="font-bold">{r.organizador.nombre}</p>
         <p className="text-xs text-tinta/65">@{r.organizador.alias}</p>
       </>
     ),
@@ -69,7 +65,7 @@ const COLUMNAS = [
     label: 'Venta',
     icon: Ticket,
     render: (r) => (
-      <AvanceVenta conteos={r.conteos} total={r.cantidadTickets} className="mx-auto w-36" />
+      <AvanceVenta conteos={r.conteos} total={r.cantidadTickets} className="mx-auto w-32" />
     ),
   },
   {
@@ -108,7 +104,7 @@ const CSV = [
   ['Rifa', (r) => r.nombre],
   ['Causa', (r) => r.causa?.nombre],
   ['Organiza', (r) => r.organizador.nombre],
-  ['Estado', (r) => r.estado],
+  ['Estado', (r) => textoEstado(r.estado)],
   ['Precio (Bs)', (r) => formatearMonto(r.precioTicket)],
   ['Vendidos', (r) => r.conteos.VENDIDO],
   ['Emitidos', (r) => r.cantidadTickets],
@@ -130,6 +126,7 @@ function opciones(filas, leer, todas) {
 export function AdminRifasPage() {
   const navigate = useNavigate();
   const [vista, setVista] = useState('tabla');
+  const [ficha, setFicha] = useState(null);
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['gestion', 'rifas'],
     queryFn: getRifasGestionApi,
@@ -158,6 +155,8 @@ export function AdminRifasPage() {
   const abiertas = todas.filter(abierta);
   const vendidos = todas.reduce((n, r) => n + r.conteos.VENDIDO, 0);
   const emitidos = todas.reduce((n, r) => n + r.cantidadTickets, 0);
+  const recaudado = Number(sumarMontosBs(todas.map((r) => r.recaudado)));
+  const porVerificar = Number(sumarMontosBs(todas.map((r) => r.porVerificar)));
   const porSortear = abiertas.filter((r) => new Date(r.fechaFin) <= new Date()).length;
   const columnas = [
     ...COLUMNAS,
@@ -168,8 +167,13 @@ export function AdminRifasPage() {
       render: (r) => (
         <RowActions>
           <RowActionButton
+            icon={Eye}
+            title={`Ver ${r.nombre}`}
+            tone="edit"
+            onClick={() => setFicha(r)}
+          />
+          <RowActionButton
             icon={Settings2}
-            label="Gestionar"
             title={`Gestionar ${r.nombre}`}
             tone="primary"
             onClick={() => navigate(`/organizador/rifas/${r.rifaId}`)}
@@ -189,52 +193,26 @@ export function AdminRifasPage() {
     <>
       <PanelHero
         icon={Gift}
-        sobre="Operaciones"
         title="Todas"
         resalte="las rifas"
         subtitle="Las campañas de cada organizador, con su venta y lo que recaudaron."
         actions={
-          <Button
-            variant="amber"
-            size="sm"
-            disabled={!visibles.length}
-            onClick={() => exportarCsv('rifas', CSV, visibles)}
-          >
-            <Download /> Exportar CSV
+          <Button to="/solicitudes/nueva" variant="amber">
+            <FilePlus2 /> Nueva rifa
           </Button>
         }
       />
       <PanelKpiGrid
         items={[
-          {
-            label: 'Abiertas',
-            value: abiertas.length,
-            icon: Gift,
-            trendText: `de ${todas.length} en total`,
-          },
-          {
-            label: 'Números vendidos',
-            value: vendidos,
-            parte: emitidos ? vendidos / emitidos : 0,
-            trendText: `de ${formatearEntero(emitidos)}`,
-          },
-          {
-            label: 'Recaudado',
-            value: formatearBs(sumarMontosBs(todas.map((r) => r.recaudado))),
-            icon: Wallet,
-            trendText: 'Pagos confirmados',
-          },
-          {
-            label: 'Por sortear',
-            value: porSortear,
-            icon: Trophy,
-            accent: porSortear ? 'rosa' : 'verde',
-            trendText: 'Ya llegaron a su cierre',
-          },
+          { label: 'Abiertas', value: abiertas.length, icon: Gift, trendText: `de ${todas.length} en total`, texto: 'Venden o esperan sorteo', parte: parteDe(abiertas.length, todas.length) },
+          { label: 'Números vendidos', value: vendidos, icon: Ticket, trendText: `de ${formatearEntero(emitidos)}`, texto: 'Con pago confirmado', parte: parteDe(vendidos, emitidos) },
+          { label: 'Recaudado', value: formatearBs(recaudado), icon: Wallet, trendText: 'Pagos confirmados', texto: `${formatearBs(porVerificar)} por verificar`, parte: parteDe(recaudado, recaudado + porVerificar) },
+          { label: 'Por sortear', value: porSortear, icon: Trophy, accent: porSortear ? 'rosa' : 'verde', trendText: porSortear ? 'Llegaron a su cierre' : 'Nada pendiente', texto: 'Parte de las abiertas', parte: parteDe(porSortear, abiertas.length) },
         ]}
       />
       <PanelFilterBar
         {...barra}
+        csv={{ nombre: 'rifas', columnas: CSV.map(([label, csv]) => ({ label, csv })), filas: visibles }}
         searchPlaceholder="Rifa, causa u organizador"
         rightActions={<CambioVista vistas={VISTAS} activa={vista} onChange={setVista} />}
       />
@@ -247,7 +225,7 @@ export function AdminRifasPage() {
           data={visibles}
           loading={isPending}
           rowKey="rifaId"
-          clientPageSize={8}
+          clientPageSize={10}
           itemLabel={visibles.length === 1 ? 'rifa' : 'rifas'}
           emptyTitle="No hay rifas con estos filtros"
           emptyDescription="Cambia los filtros o quita la búsqueda."
@@ -268,6 +246,7 @@ export function AdminRifasPage() {
           ))}
         </div>
       )}
+      {ficha && <FichaRifa rifa={ficha} onClose={() => setFicha(null)} />}
     </>
   );
 }
