@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ListChecks } from 'lucide-react';
+import { ListChecks, Ticket, UserRound } from 'lucide-react';
 import { cambiarEstadoSolicitudApi } from '../../features/panel/panelApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
+import { formatearBs, nombrePersona } from '../../utils/format.js';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Input, Textarea } from '../ui/Input.jsx';
@@ -74,6 +75,18 @@ export function CambiarEstado({ solicitud, onClose }) {
       description={solicitud.nombre}
       badge={`Solicitud n.º ${solicitud.rifaSolicitadaId}`}
       icon={ListChecks}
+      datos={[
+        [UserRound, 'Solicita', nombrePersona(solicitud.usuario)],
+        [Ticket, 'Números', `${solicitud.cantidadTickets} a ${formatearBs(solicitud.precioTicket)}`],
+      ]}
+      lado={
+        <span className="flex flex-wrap items-center justify-center gap-2 text-sm font-semibold">
+          Ahora está
+          <span className="rounded-full bg-white">
+            <Badge estado={solicitud.estado} />
+          </span>
+        </span>
+      }
       tone={rechaza ? 'danger' : 'amber'}
       maxWidth="max-w-2xl"
       footer={
@@ -95,9 +108,6 @@ export function CambiarEstado({ solicitud, onClose }) {
       }
     >
       <form id="cambiar-estado" onSubmit={guardar} className="space-y-4">
-        <p className="flex items-center gap-2 text-sm">
-          Ahora está: <Badge estado={solicitud.estado} />
-        </p>
         <fieldset className="grid gap-2 sm:auto-cols-fr sm:grid-flow-col">
           <legend className="sr-only">Nuevo estado</legend>
           {opciones.map((opcion) => (
@@ -113,7 +123,7 @@ export function CambiarEstado({ solicitud, onClose }) {
                 onChange={() => setEstado(opcion.estado)}
               />
               <span className="block text-sm font-extrabold">{opcion.titulo}</span>
-              <span className="block text-xs text-tinta/70">{opcion.detalle}</span>
+              <span className="block text-xs text-tinta/75">{opcion.detalle}</span>
             </label>
           ))}
         </fieldset>
