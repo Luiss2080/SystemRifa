@@ -14,7 +14,7 @@ export function CausaModal({ causa, onClose }) {
   const [form, setForm] = useState({
     nombre: causa?.nombre ?? '',
     descripcion: causa?.descripcion ?? '',
-    meta: causa?.meta ?? '',
+    meta: causa?.meta ? Number(causa.meta) : '',
   });
   const [ocupado, ejecutar] = useAccion([['causas-publicas'], ['reporte-causas']]);
   const cambiar = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
