@@ -13,7 +13,6 @@ import {
   RowActionButton,
   RowActions,
 } from '../../components/panel/PanelKit.jsx';
-import { Avatar } from '../../components/ui/Avatar.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
@@ -21,8 +20,18 @@ import { ErrorState } from '../../components/ui/Feedback.jsx';
 import { ConfirmModal } from '../../components/ui/Modal.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { cambiarActivoUsuarioApi, getUsuariosAdminApi } from '../../features/panel/panelApi.js';
+import { Identidad } from '../../components/ui/Identidad.jsx';
+import { useEstadoUrl } from '../../hooks/useEstadoUrl.js';
+import { todasLasPaginas } from '../../features/rifas/todasLasPaginas.js';
+import { parteDe } from '../../utils/format.js';
 
 const POR_PAGINA = 10;
+const limpiar = (filtros) =>
+  Object.fromEntries(
+    Object.entries(filtros)
+      .map(([k, v]) => [k, v.trim()])
+      .filter(([, v]) => v)
+  );
 const INICIAL = { search: '', rol: '', activo: '' };
 const COLOR_ROL = { ADMINISTRADOR: 'amber', ORGANIZADOR: 'emerald' };
 
@@ -30,19 +39,21 @@ const COLOR_ROL = { ADMINISTRADOR: 'amber', ORGANIZADOR: 'emerald' };
 async function contarCuentas() {
   const contar = (filtro) =>
     getUsuariosAdminApi({ page: 1, limit: 1, ...filtro }).then((r) => r.pagination.total);
-  const [total, activas, organizan, administran] = await Promise.all([
+  const [total, activas, organizan, administran, participan] = await Promise.all([
     contar(),
     contar({ activo: true }),
     contar({ rol: 'ORGANIZADOR' }),
     contar({ rol: 'ADMINISTRADOR' }),
+    contar({ rol: 'PARTICIPANTE' }),
   ]);
-  return { total, activas, organizan, administran };
+  return { total, activas, organizan, administran, participan };
 }
 
 export function AdminUsuariosPage() {
   const { tienePermiso, usuario: yo } = useAuth();
-  const [filtros, setFiltros] = useState(INICIAL);
+  const [filtros, setFiltros] = useEstadoUrl(INICIAL);
   const [page, setPage] = useState(1);
+  const [porPagina, setPorPagina] = useState(POR_PAGINA);
   const [creando, setCreando] = useState(false);
   const [accesos, setAccesos] = useState(null);
   const [aRestablecer, setARestablecer] = useState(null);
@@ -50,16 +61,12 @@ export function AdminUsuariosPage() {
   const [ocupado, ejecutar] = useAccion([['admin-usuarios']]);
 
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ['admin-usuarios', { ...filtros, page }],
+    queryKey: ['admin-usuarios', { ...filtros, page, porPagina }],
     queryFn: () =>
       getUsuariosAdminApi({
         page,
-        limit: POR_PAGINA,
-        ...Object.fromEntries(
-          Object.entries(filtros)
-            .map(([k, v]) => [k, v.trim()])
-            .filter(([, v]) => v)
-        ),
+        limit: porPagina,
+        ...limpiar(filtros),
       }),
     placeholderData: keepPreviousData,
   });
@@ -67,6 +74,8 @@ export function AdminUsuariosPage() {
     queryKey: ['admin-usuarios', 'cifras'],
     queryFn: contarCuentas,
   });
+
+  const { total = 0, activas = 0, organizan = 0, administran = 0, participan = 0 } = cifras ?? {};
 
   const filtrar = (campo) => (valor) => {
     setFiltros((f) => ({ ...f, [campo]: valor }));
@@ -84,22 +93,14 @@ export function AdminUsuariosPage() {
       key: 'usuario',
       label: 'Persona',
       icon: Users,
-      render: (u) => (
-        <div className="mx-auto flex w-52 items-center gap-3 text-left">
-          <Avatar nombre={`${u.nombres} ${u.apellidos}`} />
-          <span className="min-w-0">
-            <strong className="block truncate">
-              {u.nombres} {u.apellidos}
-            </strong>
-            <span className="text-xs text-tinta/65">@{u.alias}</span>
-          </span>
-        </div>
-      ),
+      csv: (u) => `${u.nombres} ${u.apellidos}`,
+      render: (u) => <Identidad persona={`${u.nombres} ${u.apellidos}`} apoyo={`@${u.alias}`} />,
     },
     {
       key: 'contacto',
       label: 'Contacto',
       icon: Mail,
+      csv: (u) => `${u.email} ${u.telefono ?? ''}`.trim(),
       render: (u) => (
         <>
           <span className="block font-semibold">{u.email}</span>
@@ -111,6 +112,7 @@ export function AdminUsuariosPage() {
       key: 'roles',
       label: 'Roles',
       icon: ShieldCheck,
+      csv: (u) => u.roles.map(nombreRol).join(', ') || 'Sin rol',
       render: (u) => (
         <span className="flex flex-wrap justify-center gap-1.5">
           {u.roles.length === 0 && <span className="text-xs text-tinta/60">Sin rol</span>}
@@ -126,6 +128,7 @@ export function AdminUsuariosPage() {
       key: 'activo',
       label: 'Estado',
       icon: Power,
+      csv: (u) => (u.activo ? 'Activa' : 'Desactivada'),
       render: (u) => (
         <Badge color={u.activo ? 'emerald' : 'slate'}>{u.activo ? 'Activa' : 'Desactivada'}</Badge>
       ),
@@ -173,14 +176,13 @@ export function AdminUsuariosPage() {
     <>
       <PanelHero
         icon={Users}
-        sobre="Sistema"
         title="Usuarios"
         resalte="y accesos"
         subtitle="Crea cuentas, asigna roles y activa o desactiva el ingreso."
         actions={
           <>
             {tienePermiso('roles', 'administrar') && (
-              <Button to="/admin/roles" variant="vidrio">
+              <Button to="/admin/roles" variant="secondary">
                 <ShieldCheck /> Roles
               </Button>
             )}
@@ -192,13 +194,15 @@ export function AdminUsuariosPage() {
       />
       <PanelKpiGrid
         items={[
-          { label: 'Cuentas', value: cifras?.total ?? 0, icon: Users, trendText: 'Registradas' },
-          { label: 'Activas', value: cifras?.activas ?? 0, parte: cifras?.total ? cifras.activas / cifras.total : 0, trendText: `${(cifras?.total ?? 0) - (cifras?.activas ?? 0)} desactivadas` },
-          { label: 'Organizan rifas', value: cifras?.organizan ?? 0, icon: Megaphone, trendText: 'Rol de organización' },
-          { label: 'Administran', value: cifras?.administran ?? 0, icon: ShieldCheck, trendText: 'Rol de administración' },
+          { label: 'Cuentas', value: total, icon: Users, trendText: 'Registradas', texto: `${participan} participan en rifas`, parte: parteDe(participan, total) },
+          { label: 'Activas', value: activas, icon: UserCheck, trendText: `de ${total} cuentas`, texto: `${total - activas} desactivadas`, parte: parteDe(activas, total) },
+          { label: 'Organizan rifas', value: organizan, icon: Megaphone, trendText: `de ${total} cuentas`, texto: 'Rol de organización', parte: parteDe(organizan, total) },
+          { label: 'Administran', value: administran, icon: ShieldCheck, trendText: `de ${total} cuentas`, texto: 'Rol de administración', parte: parteDe(administran, total) },
         ]}
       />
       <PanelFilterBar
+        conteos={{ '': total, ADMINISTRADOR: administran, ORGANIZADOR: organizan, PARTICIPANTE: participan }}
+        csv={{ nombre: 'usuarios', columnas, filas: () => todasLasPaginas((p) => getUsuariosAdminApi({ ...p, ...limpiar(filtros) })) }}
         searchValue={filtros.search}
         onSearchChange={filtrar('search')}
         searchPlaceholder="Buscar por alias o correo…"
@@ -210,6 +214,7 @@ export function AdminUsuariosPage() {
         selects={[
           {
             label: 'Rol',
+            pestana: true,
             value: filtros.rol,
             onChange: filtrar('rol'),
             options: [
@@ -246,7 +251,11 @@ export function AdminUsuariosPage() {
           page={page}
           totalPages={data?.pagination.totalPages}
           total={data?.pagination.total}
-          pageSize={POR_PAGINA}
+          pageSize={porPagina}
+          onPageSizeChange={(cantidad) => {
+            setPorPagina(cantidad);
+            setPage(1);
+          }}
           itemLabel="cuentas"
           onPageChange={setPage}
           emptyTitle="No hay cuentas"
@@ -271,6 +280,11 @@ export function AdminUsuariosPage() {
             ? `@${aCambiar.alias} no podrá ingresar y se cerrarán sus sesiones abiertas.`
             : `@${aCambiar?.alias} podrá ingresar otra vez.`
         }
+        datos={[
+          [Users, 'Persona', `${aCambiar?.nombres} ${aCambiar?.apellidos}`],
+          [Mail, 'Correo', aCambiar?.email],
+          [ShieldCheck, 'Roles', aCambiar?.roles.map(nombreRol).join(', ') || 'Sin rol'],
+        ]}
         confirmText={aCambiar?.activo ? 'Desactivar' : 'Activar'}
       />
     </>
