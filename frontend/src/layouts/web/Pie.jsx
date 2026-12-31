@@ -32,8 +32,8 @@ export function Pie() {
       <Necesito />
 
       <div className="border-t border-white/15">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-6 gap-y-8 px-4 py-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.05fr_1.05fr_1.3fr] lg:gap-0 lg:divide-x lg:divide-white/15 lg:px-8">
-          <div className="flex flex-col items-center justify-center text-center sm:max-lg:col-span-2 lg:pr-6">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-3 sm:gap-x-6 gap-y-8 px-4 py-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.05fr_1.05fr_1.3fr] lg:gap-0 lg:divide-x lg:divide-white/15 lg:px-8">
+          <div className="flex flex-col items-center justify-center text-center max-lg:col-span-2 lg:pr-6">
             <BrandLogo dark size="lg" />
             <p className="mt-3 max-w-xs text-sm text-balance text-white/80">
               Rifas para apoyar causas reales, con pagos verificados y resultados públicos.
@@ -45,7 +45,7 @@ export function Pie() {
           </div>
 
           {MENU_WEB.map(({ id, texto, icono, enlaces }) => (
-            <nav key={id} aria-label={texto} className="lg:px-5">
+            <nav key={id} aria-label={texto} className="max-sm:last-of-type:col-span-2 lg:px-5">
               <Rotulo icono={icono}>{texto}</Rotulo>
               <ul className="mx-auto mt-4 w-fit space-y-1.5 text-sm">
                 {enlaces.map(({ to, texto: nombre, icono: Icono }) => (
@@ -62,7 +62,7 @@ export function Pie() {
             </nav>
           ))}
 
-          <address className="not-italic lg:pl-5">
+          <address className="max-sm:col-span-2 not-italic lg:pl-5">
             <Rotulo icono={Headset}>Contacto</Rotulo>
             <ul className="mx-auto mt-4 max-w-72 space-y-2 text-sm text-white/85">
               {datos.map(([Icono, texto, href]) => {
