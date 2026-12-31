@@ -58,7 +58,7 @@ export function CuentaCobro({ banco, titular, cuenta, children }) {
       </p>
       <p className="mt-1 text-xs text-tinta/75">Titular: {titular}</p>
       <p className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-white py-1.5 pr-1.5 pl-3 shadow-sm">
-        <strong className="min-w-0 truncate font-titulo text-lg tabular-nums">{cuenta}</strong>
+        <strong className="min-w-0 wrap-anywhere font-titulo text-lg tabular-nums">{cuenta}</strong>
         <Copiar valor={cuenta} texto="Copiar" />
       </p>
       {children && <div className="mt-2">{children}</div>}
