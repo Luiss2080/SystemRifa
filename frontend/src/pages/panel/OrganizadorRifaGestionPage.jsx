@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, Clock, ExternalLink, Gift, Image, Lock, Presentation, Trophy, Users, Wallet } from 'lucide-react';
+import { CalendarClock, Clock, ExternalLink, Gift, Image, Lock, Presentation, Ticket, Trophy, Users, Wallet } from 'lucide-react';
 import { AficheModal } from '../../components/organizador/AficheModal.jsx';
 import { GanadoresRifa } from '../../components/organizador/GanadoresRifa.jsx';
 import { PremiosRifa } from '../../components/organizador/PremiosRifa.jsx';
@@ -16,12 +16,7 @@ import { EmptyState, ErrorState, FullPageSpinner } from '../../components/ui/Fee
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { getReporteRifaApi } from '../../features/panel/panelApi.js';
 import { getDetalleRifa, getTicketsRifa } from '../../features/rifas/publicApi.js';
-import {
-  formatearBs,
-  formatearFecha,
-  multiplicarMontoBs,
-  tiempoRestante,
-} from '../../utils/format.js';
+import { formatearBs, formatearFecha, multiplicarMontoBs, parteDe, tiempoRestante } from '../../utils/format.js';
 
 export function OrganizadorRifaGestionPage() {
   const { id } = useParams();
@@ -69,9 +64,11 @@ export function OrganizadorRifaGestionPage() {
     {
       label: 'Números vendidos',
       value: conteos.VENDIDO,
-      parte: conteos.VENDIDO / Math.max(1, rifa.cantidadTickets),
+      parte: parteDe(conteos.VENDIDO, rifa.cantidadTickets),
       accent: 'verde',
-      trendText: `de ${rifa.cantidadTickets} a ${formatearBs(rifa.precioTicket)}`,
+      icon: Ticket,
+      trendText: `de ${rifa.cantidadTickets}`,
+      texto: `Cada uno a ${formatearBs(rifa.precioTicket)}`,
     },
     reporte
       ? {
@@ -79,28 +76,38 @@ export function OrganizadorRifaGestionPage() {
           value: formatearBs(reporte.recaudacionConfirmada),
           icon: Wallet,
           accent: 'ambar',
-          trendText: `${formatearBs(reporte.recaudacionPendiente)} por verificar`,
+          trendText: 'Pagos confirmados',
+          texto: `${formatearBs(reporte.recaudacionPendiente)} por verificar`,
+          parte: parteDe(
+            reporte.recaudacionConfirmada,
+            Number(reporte.recaudacionConfirmada) + Number(reporte.recaudacionPendiente)
+          ),
         }
       : {
           label: 'Ventas',
           value: formatearBs(multiplicarMontoBs(rifa.precioTicket, conteos.VENDIDO)),
           icon: Wallet,
           accent: 'ambar',
-          trendText: 'Números vendidos por su precio',
+          trendText: 'Números vendidos',
+          texto: 'Cantidad por su precio',
+          parte: parteDe(conteos.VENDIDO, rifa.cantidadTickets),
         },
     {
       label: 'Reservas',
       value: conteos.RESERVADO,
       icon: Clock,
       accent: 'petroleo',
-      trendText: 'Falta pagar o verificar',
+      trendText: `de ${rifa.cantidadTickets}`,
+      texto: 'Falta pagar o verificar',
+      parte: parteDe(conteos.RESERVADO, rifa.cantidadTickets),
     },
     {
-      label: finalizada ? 'Premios' : 'Cierre en',
+      label: finalizada ? 'Premios' : 'Cierre',
       value: finalizada ? rifa.premios.length : tiempoRestante(rifa.fechaFin),
       icon: finalizada ? Trophy : CalendarClock,
       accent: 'verde',
-      trendText: finalizada ? 'Sorteados en esta rifa' : formatearFecha(rifa.fechaFin),
+      trendText: finalizada ? 'Sorteados' : formatearFecha(rifa.fechaFin),
+      texto: finalizada ? 'En esta rifa' : `${rifa.premios.length} ${rifa.premios.length === 1 ? 'premio' : 'premios'} en juego`,
     },
   ];
 
@@ -116,23 +123,23 @@ export function OrganizadorRifaGestionPage() {
             <span className="rounded-full bg-white">
               <Badge estado={rifa.estado} className="h-9 px-4" />
             </span>
-            <Button to={`/rifas/${id}`} variant="vidrio" size="sm">
+            <Button to={`/rifas/${id}`} variant="secondary" size="sm">
               <ExternalLink /> Ver en la web
             </Button>
             {puede.administrar && (
-              <Button to={`/organizador/participantes?rifa=${id}`} variant="vidrio" size="sm">
+              <Button to={`/organizador/participantes?rifa=${id}`} variant="secondary" size="sm">
                 <Users /> Participantes
               </Button>
             )}
             {!finalizada && (
-              <Button variant="vidrio" size="sm" onClick={() => setCreandoAfiche(true)}>
+              <Button variant="secondary" size="sm" onClick={() => setCreandoAfiche(true)}>
                 <Image /> Afiche
               </Button>
             )}
             {puede.sortear && (!finalizada || conteos.VENDIDO > 0) && (
               <Button
                 to={`/organizador/rifas/${id}/sala`}
-                variant={finalizada ? 'vidrio' : 'amber'}
+                variant={finalizada ? 'secondary' : 'amber'}
                 size="sm"
               >
                 <Presentation /> Sala de sorteo

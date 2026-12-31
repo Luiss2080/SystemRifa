@@ -4,16 +4,18 @@ import {
   CalendarDays,
   CheckCircle2,
   ClipboardList,
+  Gift,
   Clock,
   ListChecks,
   XCircle,
 } from 'lucide-react';
-import { formatearBs, formatearFechaCorta } from '../../utils/format.js';
-import { Badge } from '../ui/Badge.jsx';
+import { formatearBs, formatearFechaCorta, parteDe } from '../../utils/format.js';
+import { Badge, textoEstado } from '../ui/Badge.jsx';
+import { Identidad } from '../ui/Identidad.jsx';
 
 /** Filtros, columnas y cifras que comparten «Solicitudes» y «Mis solicitudes». */
 export const ESTADOS_SOLICITUD = [
-  { value: '', label: 'Todos los estados' },
+  { value: '', label: 'Todas' },
   { value: 'REVISION', label: 'En revisión' },
   { value: 'ESPERANDO_PAGO', label: 'Esperando pago' },
   { value: 'PAGO_CONFIRMADO', label: 'Pago confirmado' },
@@ -49,11 +51,9 @@ export const columnaRifa = {
   key: 'nombre',
   label: 'Rifa propuesta',
   icon: ClipboardList,
+  csv: (s) => s.nombre,
   render: (s) => (
-    <>
-      <p className="font-extrabold">{s.nombre}</p>
-      <p className="text-xs text-tinta/65">{s.causa?.nombre ?? 'Sin causa asignada'}</p>
-    </>
+    <Identidad icono={Gift} titulo={s.nombre} apoyo={s.causa?.nombre ?? 'Sin causa asignada'} />
   ),
 };
 
@@ -62,6 +62,7 @@ export const columnasSolicitud = [
     key: 'numeros',
     label: 'Números',
     icon: Banknote,
+    csv: (s) => `${s.cantidadTickets} a ${formatearBs(s.precioTicket)}`,
     render: (s) => (
       <>
         <p className="font-bold whitespace-nowrap">{formatearBs(s.precioTicket)}</p>
@@ -73,6 +74,7 @@ export const columnasSolicitud = [
     key: 'fechas',
     label: 'Venta',
     icon: CalendarDays,
+    csv: (s) => `${formatearFechaCorta(s.fechaInicio)} al ${formatearFechaCorta(s.fechaFin)}`,
     render: (s) => (
       <p className="text-xs whitespace-nowrap">
         {formatearFechaCorta(s.fechaInicio)}
@@ -84,43 +86,49 @@ export const columnasSolicitud = [
     key: 'estado',
     label: 'Estado',
     icon: CheckCircle2,
+    csv: (s) => textoEstado(s.estado),
     render: (s) => <Badge estado={s.estado} />,
   },
 ];
 
-/** Cifras de resumen a partir de los totales por estado. */
+/** Cifras de resumen a partir de los totales por estado. Cada anillo es la parte sobre lo recibido. */
 export function cifrasSolicitudes(totales) {
   const { REVISION, ESPERANDO_PAGO, PAGO_CONFIRMADO, APROBADA, RECHAZADA } = totales;
   const tramite = ESPERANDO_PAGO + PAGO_CONFIRMADO;
   const total = REVISION + tramite + APROBADA + RECHAZADA;
+  const sobreTotal = (valor) => ({ value: valor, parte: parteDe(valor, total) });
   return [
     {
       label: 'En revisión',
-      value: REVISION,
+      ...sobreTotal(REVISION),
       icon: Clock,
       accent: 'ambar',
-      trendText: 'Primera respuesta',
+      trendText: REVISION ? 'Falta responder' : 'Todo al día',
+      texto: 'Esperan la primera respuesta',
     },
     {
       label: 'En trámite',
-      value: tramite,
+      ...sobreTotal(tramite),
       icon: ListChecks,
       accent: 'petroleo',
-      trendText: 'Pago de publicación',
+      trendText: `Con pago: ${PAGO_CONFIRMADO}`,
+      texto: 'Pago de publicación',
     },
     {
       label: 'Aprobadas',
-      value: APROBADA,
-      parte: total ? APROBADA / total : 0,
+      ...sobreTotal(APROBADA),
+      icon: CheckCircle2,
       accent: 'verde',
-      trendText: total === 1 ? 'de 1 enviada' : `de ${total} enviadas`,
+      trendText: `de ${total} enviadas`,
+      texto: 'Ya tienen su rifa creada',
     },
     {
       label: 'Rechazadas',
-      value: RECHAZADA,
+      ...sobreTotal(RECHAZADA),
       icon: XCircle,
       accent: 'rosa',
       trendText: 'Con su motivo',
+      texto: 'Se puede enviar otra',
     },
   ];
 }

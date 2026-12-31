@@ -81,7 +81,7 @@ export function ResumenPage() {
             <p className="mt-1 text-sm text-white/85">{texto}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {acciones.map(({ texto: nombre, to, icono: Icono }, i) => (
-                <Button key={to} to={to} size="sm" variant={i ? 'vidrio' : 'amber'}>
+                <Button key={to} to={to} size="sm" variant={i ? 'secondary' : 'amber'}>
                   <Icono /> {nombre}
                 </Button>
               ))}

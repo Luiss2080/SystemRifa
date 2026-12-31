@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PackageCheck } from 'lucide-react';
+import { Eye, Gift, PackageCheck, Ticket } from 'lucide-react';
 import { registrarEntregaPremioApi } from '../../features/panel/panelApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
 import { Button } from '../ui/Button.jsx';
@@ -32,7 +32,12 @@ export function EntregaModal({ rifaId, premio, onClose }) {
       open
       onClose={onClose}
       title="Registrar la entrega"
-      description={`${premio.nombre}, número ${premio.numeroTicketGanador}`}
+      description="Deja constancia de que el premio llegó a quien ganó."
+      datos={[
+        [Gift, 'Premio', premio.nombre],
+        [Ticket, 'Número ganador', premio.numeroTicketGanador],
+        [Eye, 'Al confirmar', 'Se ve en el resultado público'],
+      ]}
       badge="Entrega de premio"
       icon={PackageCheck}
       tone="verde"
@@ -52,6 +57,7 @@ export function EntregaModal({ rifaId, premio, onClose }) {
         <Textarea
           id="entrega-datos"
           label="Datos de la entrega (opcional)"
+          rows={6}
           maxLength={2000}
           placeholder="Fecha, lugar y quién recibió el premio"
           helperText="No se muestran en la página pública."

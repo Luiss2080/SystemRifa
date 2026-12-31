@@ -40,7 +40,8 @@ export function AjusteCobro({ guardado }) {
             )}
           </div>
         ) : (
-          <p className="m-auto max-w-xs py-8 text-center text-sm text-tinta/70">
+          <p className="tono-petroleo m-auto flex w-full flex-1 flex-col items-center justify-center gap-3 rounded-2xl p-6 text-center text-sm text-balance text-tinta/80">
+            <QrCode className="size-24 animate-flotar text-petroleo" strokeWidth={1.2} aria-hidden="true" />
             Sin datos cargados, quien reserva pide la información por WhatsApp, como hasta ahora.
           </p>
         )

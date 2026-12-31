@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Dices, RotateCcw, Scale } from 'lucide-react';
 import { azar } from '../../utils/azar.js';
+import { formatearEntero } from '../../utils/format.js';
 import { Bolillo } from '../ui/Adornos.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Titulo } from '../ui/Titulo.jsx';
@@ -44,7 +45,7 @@ export function PruebaAzar() {
             <Bolillo numero={ultimo ?? '?'} color="ambar" className="size-32 text-5xl" />
           </span>
           <p className="text-sm text-white/85" aria-live="polite">
-            <strong className="text-lg text-ambar tabular-nums">{total.toLocaleString('en-US')}</strong>{' '}
+            <strong className="text-lg text-ambar tabular-nums">{formatearEntero(total)}</strong>{' '}
             sorteos de prueba
           </p>
           <div className="flex flex-wrap justify-center gap-2">

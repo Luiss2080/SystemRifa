@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
+import { todasLasPaginas } from '../features/rifas/todasLasPaginas.js';
 import { sinTildes } from '../utils/format.js';
+import { opcionValida, useEstadoUrl } from './useEstadoUrl.js';
 
 /** Máximo que entrega la API en una consulta. */
 const TODO = 100;
 const POR_PAGINA = 10;
+const INICIAL = { estado: '', busqueda: '', orden: '' };
 
 /**
  * Lista paginada de un módulo con filtro por estado, búsqueda y orden.
@@ -12,17 +15,23 @@ const POR_PAGINA = 10;
  * `ordenes` es `[{ value, label, comparar }]`; el primero es el orden de la API.
  */
 export function useListado({ clave, consultar, campos, estados, ordenes }) {
-  const [estado, setEstado] = useState('');
-  const [busqueda, setBusqueda] = useState('');
-  const [orden, setOrden] = useState(ordenes[0].value);
+  const [elegido, setElegido] = useEstadoUrl(INICIAL);
   const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(POR_PAGINA);
+  const { busqueda } = elegido;
+  const estado = opcionValida(estados, elegido.estado);
+  const orden = opcionValida(ordenes, elegido.orden);
+  const elegir = (cambio) => {
+    setElegido((e) => ({ ...e, ...cambio }));
+    setPagina(1);
+  };
 
   const texto = sinTildes(busqueda);
   const { comparar } = ordenes.find(({ value }) => value === orden);
   const amplia = Boolean(texto || comparar);
   const params = {
     page: amplia ? 1 : pagina,
-    limit: amplia ? TODO : POR_PAGINA,
+    limit: amplia ? TODO : porPagina,
     ...(estado ? { estado } : {}),
   };
 
@@ -46,37 +55,43 @@ export function useListado({ clave, consultar, campos, estados, ordenes }) {
     consulta,
     filas,
     total,
+    /** Lista completa con el estado elegido, para exportarla. */
+    exportar: (nombre, columnas) => ({
+      nombre,
+      columnas,
+      filas: amplia ? filas : () => todasLasPaginas((p) => consultar({ ...p, ...(estado && { estado }) })),
+    }),
     filtros: {
       searchValue: busqueda,
-      onSearchChange: setBusqueda,
+      onSearchChange: (valor) => elegir({ busqueda: valor }),
       hasActiveFilters: Boolean(busqueda || estado || comparar),
       onResetFilters: () => {
-        setBusqueda('');
-        setEstado('');
-        setOrden(ordenes[0].value);
+        setElegido(INICIAL);
         setPagina(1);
       },
       selects: [
         {
           label: 'Estado',
+          pestana: true,
           value: estado,
           options: estados,
-          onChange: (valor) => {
-            setEstado(valor);
-            setPagina(1);
-          },
+          onChange: (valor) => elegir({ estado: valor }),
         },
-        { label: 'Ordenar por', value: orden, options: ordenes, onChange: setOrden },
+        { label: 'Ordenar por', value: orden, options: ordenes, onChange: (valor) => elegir({ orden: valor }) },
       ],
     },
     paginacion: amplia
-      ? { clientPageSize: POR_PAGINA }
+      ? { clientPageSize: porPagina }
       : {
           page: pagina,
           totalPages: consulta.data?.pagination.totalPages ?? 1,
           total,
-          pageSize: POR_PAGINA,
+          pageSize: porPagina,
           onPageChange: setPagina,
+          onPageSizeChange: (cantidad) => {
+            setPorPagina(cantidad);
+            setPagina(1);
+          },
         },
   };
 }
@@ -89,7 +104,9 @@ export function useTotales(clave, consultar, estados) {
       queryFn: () => consultar({ page: 1, limit: 1, estado }),
     })),
   });
-  return Object.fromEntries(
+  const totales = Object.fromEntries(
     estados.map((estado, i) => [estado, consultas[i].data?.pagination.total ?? 0])
   );
+  // La clave vacía es la pestaña «Todos».
+  return { ...totales, '': Object.values(totales).reduce((suma, n) => suma + n, 0) };
 }

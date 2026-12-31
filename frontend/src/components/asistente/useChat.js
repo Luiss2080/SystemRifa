@@ -46,7 +46,7 @@ export function useChat() {
       new Promise((listo) => setTimeout(listo, PAUSA_MS)),
     ]);
     if (mio !== turno.current) return;
-    const datos = tema.id === 'contacto' ? ` WhatsApp: ${contacto.telefono}. ${contacto.textoHorario}` : '';
+    const datos = datosDelTema(tema.id, contacto);
     const texto =
       rifas?.length === 0
         ? 'En este momento no hay rifas abiertas. Mira las causas mientras se publica la próxima.'
@@ -67,6 +67,16 @@ export function useChat() {
       setMensajes(inicio());
     },
   };
+}
+
+/** Los datos que cambian salen de Ajustes, no del guion del asistente. */
+function datosDelTema(id, { telefono, textoHorario, ciudad }) {
+  const datos = {
+    contacto: ` WhatsApp: ${telefono}. ${textoHorario}`,
+    horario: ` ${textoHorario}`,
+    ubicacion: ` El equipo atiende desde ${ciudad}.`,
+  };
+  return datos[id] ?? '';
 }
 
 async function rifasAbiertas() {

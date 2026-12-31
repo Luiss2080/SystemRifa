@@ -38,9 +38,8 @@ export function CausaRifa({ causa }) {
             {causa.meta && <span className="text-sm">Su meta: {formatearBs(causa.meta)}</span>}
           </figcaption>
         </figure>
-        <div className="flex flex-col">
+        <div className="flex flex-col justify-center">
           <Titulo
-            izquierda
             etiqueta="A quién ayudas"
             icon={HeartHandshake}
             titulo="Tu número"
@@ -49,8 +48,8 @@ export function CausaRifa({ causa }) {
           />
           <ul className="revelar mt-5 grid gap-2.5 sm:grid-cols-3">
             {SORTEO.map(([Dibujo, nombre, detalle]) => (
-              <li key={nombre} className="rounded-2xl bg-white p-3.5 shadow-sm">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-(--acento) text-(--sobre-acento)">
+              <li key={nombre} className="group flex flex-col items-center rounded-2xl bg-white p-3.5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-(--acento) text-(--sobre-acento) transition duration-300 group-hover:scale-110 group-hover:-rotate-6">
                   <Dibujo className="size-4.5" aria-hidden="true" />
                 </span>
                 <strong className="mt-2 block text-sm font-extrabold">{nombre}</strong>
@@ -58,7 +57,7 @@ export function CausaRifa({ causa }) {
               </li>
             ))}
           </ul>
-          <Button to="/causas" className="mt-5 self-start">
+          <Button to="/causas" className="mt-5 self-center">
             Conocer las causas <ArrowRight />
           </Button>
         </div>

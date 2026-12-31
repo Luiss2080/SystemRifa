@@ -8,13 +8,12 @@ export function Titulo({
   etiqueta,
   icon,
   nivel: Nivel = 'h2',
-  izquierda = false,
   oscuro = false,
   className = '',
   children,
 }) {
   return (
-    <div className={`revelar max-w-3xl ${izquierda ? '' : 'mx-auto text-center'} ${className}`}>
+    <div className={`revelar mx-auto max-w-3xl text-center ${className}`}>
       {etiqueta && (
         <Etiqueta icon={icon} oscura={oscuro} className="mb-4">
           {etiqueta}
@@ -30,15 +29,13 @@ export function Titulo({
       </Nivel>
       {texto && (
         <p
-          className={`mt-4 max-w-2xl text-pretty sm:text-lg ${oscuro ? 'text-white/80' : 'text-tinta/70'} ${izquierda ? '' : 'mx-auto'}`}
+          className={`mx-auto mt-4 max-w-2xl text-pretty sm:text-lg ${oscuro ? 'text-white/80' : 'text-tinta/70'}`}
         >
           {texto}
         </p>
       )}
       {children && (
-        <div className={`mt-5 flex flex-wrap gap-3 ${izquierda ? '' : 'justify-center'}`}>
-          {children}
-        </div>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">{children}</div>
       )}
     </div>
   );

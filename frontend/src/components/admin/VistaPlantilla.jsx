@@ -22,7 +22,7 @@ function Texto({ texto, variables, vacio }) {
 export function VistaPlantilla({ codigo, titulo, mensaje, variables, className = '' }) {
   const { icono: Icono, color } = evento(codigo);
   return (
-    <div className={`tono-petroleo relative overflow-hidden rounded-2xl p-4 ${className}`}>
+    <div className={`relative rounded-2xl bg-white/85 p-3.5 ${className}`}>
       <div className="mb-3 flex items-center gap-2 text-xs font-bold text-tinta/75">
         <BrandMark size="sm" /> Rifas Solidarias
         <span className="ml-auto font-medium">Ahora</span>

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Gift, HeartHandshake, Pencil, PiggyBank, Plus, Settings2, Target, Trash2, TrendingUp, Wallet } from 'lucide-react';
+import { ExternalLink, Eye, Gift, HeartHandshake, Pencil, PiggyBank, Plus, Settings2, Target, Trash2, TrendingUp, Wallet } from 'lucide-react';
 import { Avance } from '../../components/admin/Avance.jsx';
 import { CausaModal } from '../../components/admin/CausaModal.jsx';
 import { useAccion } from '../../hooks/useAccion.js';
@@ -19,7 +18,10 @@ import { ConfirmModal } from '../../components/ui/Modal.jsx';
 import { TEMAS_CAUSA, temaCausa } from '../../datos/causas.js';
 import { eliminarCausaApi } from '../../features/panel/panelApi.js';
 import { getCausasPublicas } from '../../features/rifas/publicApi.js';
-import { formatearBs, sinTildes, sumarMontosBs } from '../../utils/format.js';
+import { formatearBs, formatearMonto, parteDe, sinTildes, sumarMontosBs } from '../../utils/format.js';
+import { Identidad } from '../../components/ui/Identidad.jsx';
+import { useEstadoUrl } from '../../hooks/useEstadoUrl.js';
+import { FichaCausa } from '../../components/admin/FichaCausa.jsx';
 
 const ORDENES = {
   recientes: (a, b) => b.causaId - a.causaId,
@@ -34,8 +36,8 @@ const avance = ({ meta, recaudado }) =>
 const enUso = ({ rifasCount, solicitudesCount }) => rifasCount > 0 || solicitudesCount > 0;
 
 export function AdminCausasPage() {
-  const navigate = useNavigate();
-  const [filtros, setFiltros] = useState(INICIAL);
+  const [filtros, setFiltros] = useEstadoUrl(INICIAL);
+  const [viendo, setViendo] = useState(null);
   const [editando, setEditando] = useState(null);
   const [aEliminar, setAEliminar] = useState(null);
   const [ocupado, ejecutar] = useAccion([['causas-publicas'], ['reporte-causas']]);
@@ -46,16 +48,18 @@ export function AdminCausasPage() {
   const causas = useMemo(() => data?.items ?? [], [data]);
   const filtrar = (campo) => (valor) => setFiltros((f) => ({ ...f, [campo]: valor }));
 
-  const visibles = useMemo(() => {
+  const { visibles, conteos } = useMemo(() => {
     const texto = sinTildes(filtros.texto);
-    return causas
-      .filter(
-        (c) =>
-          sinTildes(`${c.nombre} ${c.descripcion}`).includes(texto) &&
-          (filtros.tema === 'todos' || temaCausa(c).id === filtros.tema) &&
-          (filtros.rifas === 'todas' || (filtros.rifas === 'con') === c.rifasCount > 0)
-      )
-      .sort(ORDENES[filtros.orden]);
+    const base = causas.filter(
+      (c) =>
+        sinTildes(`${c.nombre} ${c.descripcion}`).includes(texto) &&
+        (filtros.rifas === 'todas' || (filtros.rifas === 'con') === c.rifasCount > 0)
+    );
+    const de = (tema) => base.filter((c) => tema === 'todos' || temaCausa(c).id === tema);
+    return {
+      visibles: de(filtros.tema).sort(ORDENES[filtros.orden] ?? ORDENES.recientes),
+      conteos: Object.fromEntries(['todos', 'otras', ...TEMAS_CAUSA.map(({ id }) => id)].map((id) => [id, de(id).length])),
+    };
   }, [causas, filtros]);
 
   async function eliminar() {
@@ -65,6 +69,9 @@ export function AdminCausasPage() {
 
   const meta = sumarMontosBs(causas.map((c) => c.meta));
   const recaudado = sumarMontosBs(causas.map((c) => c.recaudado));
+  const reunidas = causas.filter((c) => avance(c) >= 100).length;
+  const conMeta = causas.filter((c) => Number(c.meta) > 0);
+  const deMetas = Number(sumarMontosBs(conMeta.map((c) => Math.min(c.recaudado, c.meta))));
   const conRifas = causas.filter((c) => c.rifasCount > 0).length;
 
   const columnas = [
@@ -72,25 +79,17 @@ export function AdminCausasPage() {
       key: 'nombre',
       label: 'Causa',
       icon: HeartHandshake,
+      csv: (c) => c.nombre,
       render: (c) => {
-        const { icono: Icono, texto, acento } = temaCausa(c);
-        return (
-          <div className={`mx-auto flex w-72 items-center gap-3 text-left ${acento}`}>
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--acento) text-(--sobre-acento)">
-              <Icono className="size-5" aria-hidden="true" />
-            </span>
-            <span className="min-w-0">
-              <strong className="block">{c.nombre}</strong>
-              <span className="text-xs text-tinta/65">{texto}</span>
-            </span>
-          </div>
-        );
+        const { icono, texto, acento } = temaCausa(c);
+        return <Identidad icono={icono} titulo={c.nombre} apoyo={texto} acento={acento} ancho="lg" />;
       },
     },
     {
       key: 'meta',
       label: 'Meta',
       icon: Target,
+      csv: (c) => (c.meta ? formatearMonto(c.meta) : 'Sin meta'),
       cellClassName: 'whitespace-nowrap tabular-nums',
       render: (c) => (c.meta ? formatearBs(c.meta) : '—'),
     },
@@ -98,6 +97,7 @@ export function AdminCausasPage() {
       key: 'recaudado',
       label: 'Recaudado',
       icon: Wallet,
+      csv: (c) => formatearMonto(c.recaudado),
       cellClassName: 'whitespace-nowrap tabular-nums',
       render: (c) => <strong className="text-verde-oscuro">{formatearBs(c.recaudado)}</strong>,
     },
@@ -105,12 +105,14 @@ export function AdminCausasPage() {
       key: 'avance',
       label: 'Avance',
       icon: TrendingUp,
+      csv: (c) => (c.meta ? `${Math.round(avance(c))} %` : 'Sin meta'),
       render: (c) => <Avance porcentaje={avance(c)} />,
     },
     {
       key: 'rifas',
       label: 'Rifas',
       icon: Gift,
+      csv: (c) => c.rifasCount,
       render: (c) => <strong className="tabular-nums">{c.rifasCount}</strong>,
     },
     {
@@ -120,11 +122,10 @@ export function AdminCausasPage() {
       render: (c) => (
         <RowActions>
           <RowActionButton
-            icon={ExternalLink}
-            title={c.rifasCount ? 'Ver sus rifas en el catálogo' : 'Todavía no tiene rifas'}
+            icon={Eye}
+            title={`Ver ${c.nombre}`}
             tone="view"
-            disabled={!c.rifasCount}
-            onClick={() => navigate(`/explorar?causaId=${c.causaId}`)}
+            onClick={() => setViendo(c)}
           />
           <RowActionButton icon={Pencil} title="Editar causa" tone="edit" onClick={() => setEditando(c)} />
           <RowActionButton
@@ -143,7 +144,6 @@ export function AdminCausasPage() {
     <>
       <PanelHero
         icon={HeartHandshake}
-        sobre="Operaciones"
         title="Causas"
         resalte="solidarias"
         subtitle="Define a quién apoya cada rifa y cuánto necesita reunir."
@@ -155,13 +155,15 @@ export function AdminCausasPage() {
       />
       <PanelKpiGrid
         items={[
-          { label: 'Causas', value: causas.length, icon: HeartHandshake, trendText: 'Publicadas en la web' },
-          { label: 'Suma de metas', value: formatearBs(meta), icon: Target, trendText: 'De todas las causas' },
-          { label: 'Recaudado', value: formatearBs(recaudado), icon: PiggyBank, trendText: 'Pagos confirmados' },
-          { label: 'Con rifas', value: conRifas, parte: causas.length ? conRifas / causas.length : 0, trendText: `de ${causas.length} causas` },
+          { label: 'Causas', value: causas.length, icon: HeartHandshake, trendText: 'En la web', texto: `${reunidas} ya ${reunidas === 1 ? 'reunió' : 'reunieron'} su meta`, parte: parteDe(reunidas, conMeta.length) },
+          { label: 'Suma de metas', value: formatearBs(meta), icon: Target, trendText: `${conMeta.length} con meta`, texto: `de ${causas.length} causas`, parte: parteDe(conMeta.length, causas.length) },
+          { label: 'Recaudado', value: formatearBs(recaudado), icon: PiggyBank, trendText: 'Pagos confirmados', texto: 'Avance de todas las metas', parte: parteDe(deMetas, Number(meta)) },
+          { label: 'Con rifas', value: conRifas, icon: Gift, trendText: `de ${causas.length} causas`, texto: 'Tienen al menos una campaña', parte: parteDe(conRifas, causas.length) },
         ]}
       />
       <PanelFilterBar
+        conteos={conteos}
+        csv={{ nombre: 'causas', columnas, filas: visibles }}
         searchValue={filtros.texto}
         onSearchChange={filtrar('texto')}
         searchPlaceholder="Buscar por nombre o descripción…"
@@ -170,11 +172,13 @@ export function AdminCausasPage() {
         selects={[
           {
             label: 'Tema',
+            pestana: true,
             value: filtros.tema,
             onChange: filtrar('tema'),
             options: [
               { value: 'todos', label: 'Todos' },
               ...TEMAS_CAUSA.map(({ id, texto }) => ({ value: id, label: texto })),
+              { value: 'otras', label: 'Solidaridad' },
             ],
           },
           {
@@ -188,7 +192,7 @@ export function AdminCausasPage() {
             ],
           },
           {
-            label: 'Orden',
+            label: 'Ordenar por',
             value: filtros.orden,
             onChange: filtrar('orden'),
             options: [
@@ -218,6 +222,16 @@ export function AdminCausasPage() {
         />
       )}
 
+      {viendo && (
+        <FichaCausa
+          causa={viendo}
+          onClose={() => setViendo(null)}
+          onEditar={() => {
+            setEditando(viendo);
+            setViendo(null);
+          }}
+        />
+      )}
       {editando && (
         <CausaModal
           causa={editando.causaId ? editando : null}
@@ -232,6 +246,11 @@ export function AdminCausasPage() {
         title="Eliminar causa"
         message={`Se eliminará «${aEliminar?.nombre}» y dejará de verse en la web. No se puede deshacer.`}
         confirmText="Eliminar causa"
+        datos={[
+          [HeartHandshake, 'Causa', aEliminar?.nombre],
+          [Target, 'Meta', aEliminar?.meta ? formatearBs(aEliminar.meta) : 'Sin meta'],
+          [Gift, 'Rifas', aEliminar?.rifasCount ?? 0],
+        ]}
       />
     </>
   );

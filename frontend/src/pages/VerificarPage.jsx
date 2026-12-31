@@ -83,7 +83,7 @@ export function VerificarPage() {
             return (
               <li
                 key={id}
-                className={`brillo relative overflow-hidden rounded-3xl bg-(--acento) p-4 text-(--sobre-acento) shadow-lg shadow-tinta/10 transition duration-300 hover:-translate-y-1 hover:-rotate-1 ${acento}`}
+                className={`brillo relative flex flex-col items-center overflow-hidden rounded-3xl bg-(--acento) p-4 text-(--sobre-acento) shadow-lg shadow-tinta/10 transition duration-300 hover:-translate-y-1 hover:-rotate-1 ${acento}`}
               >
                 <Icono className="size-9" aria-hidden="true" />
                 <strong className="mt-2 block font-titulo text-xl font-extrabold">{texto}</strong>

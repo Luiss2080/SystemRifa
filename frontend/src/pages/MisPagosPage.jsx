@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Banknote,
-  CalendarClock,
   CheckCircle2,
   Clock,
   Copy,
@@ -24,7 +23,7 @@ import {
   RowActionButton,
   RowActions,
 } from '../components/panel/PanelKit.jsx';
-import { Badge } from '../components/ui/Badge.jsx';
+import { Badge, textoEstado } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { ErrorState } from '../components/ui/Feedback.jsx';
@@ -32,9 +31,37 @@ import { useToast } from '../components/ui/Toast.jsx';
 import { METODOS_PAGO, metodoPago } from '../datos/pagos.js';
 import { getMisPagos } from '../features/rifas/publicApi.js';
 import { todasLasPaginas } from '../features/rifas/todasLasPaginas.js';
-import { formatearBs, formatearFecha, sinTildes, sumarMontosBs } from '../utils/format.js';
+import { formatearBs, formatearFechaCorta, formatearMonto, parteDe, sumarMontosBs } from '../utils/format.js';
+import { Identidad } from '../components/ui/Identidad.jsx';
+import { useFiltros } from '../hooks/useFiltros.js';
 
-const VACIOS = { texto: '', estado: '', metodo: '', orden: 'recientes' };
+const FILTROS = [
+  {
+    label: 'Estado',
+    options: [
+      { value: '', label: 'Todos' },
+      { value: 'PENDIENTE', label: 'Pendientes' },
+      { value: 'CONFIRMADO', label: 'Confirmados' },
+      { value: 'RECHAZADO', label: 'Rechazados' },
+    ],
+    cumple: (p, v) => p.estado === v,
+  },
+  {
+    label: 'Método',
+    options: [
+      { value: '', label: 'Todos' },
+      ...METODOS_PAGO.map(({ id, nombre }) => ({ value: id, label: nombre })),
+    ],
+    cumple: (p, v) => p.metodo === v,
+  },
+];
+const ORDENES = [
+  { value: 'recientes', label: 'Más recientes' },
+  { value: 'mayor', label: 'Mayor monto', comparar: (a, b) => b.monto - a.monto },
+  { value: 'menor', label: 'Menor monto', comparar: (a, b) => a.monto - b.monto },
+];
+const campos = (p) => [p.rifa?.nombre, p.referencia, String(p.pagoId)];
+const SIN_PAGOS = [];
 const NUMEROS_VISIBLES = 4;
 
 function resumirNumeros(tickets = []) {
@@ -55,28 +82,20 @@ function Doble({ arriba, abajo }) {
 
 export function MisPagosPage() {
   const toast = useToast();
-  const [filtros, setFiltros] = useState(VACIOS);
   const [detalle, setDetalle] = useState(null);
-  const { data = [], isPending, isError, refetch } = useQuery({
+  const { data = SIN_PAGOS, isPending, isError, refetch } = useQuery({
     queryKey: ['mis-pagos'],
     queryFn: () => todasLasPaginas(getMisPagos),
   });
 
+  const { visibles, barra } = useFiltros(data, { campos, filtros: FILTROS, ordenes: ORDENES });
+
   if (isError) return <ErrorState onRetry={refetch} />;
 
-  const cambiar = (campo) => (valor) => setFiltros((f) => ({ ...f, [campo]: valor }));
   const de = (estado) => data.filter((p) => p.estado === estado);
-  const suma = (pagos) => formatearBs(sumarMontosBs(pagos.map((p) => p.monto)));
-
-  const texto = sinTildes(filtros.texto);
-  const visibles = data.filter(
-    (p) =>
-      (!filtros.estado || p.estado === filtros.estado) &&
-      (!filtros.metodo || p.metodo === filtros.metodo) &&
-      sinTildes(`${p.rifa?.nombre} ${p.referencia ?? ''} ${p.pagoId}`).includes(texto)
-  );
-  if (filtros.orden === 'mayor') visibles.sort((a, b) => b.monto - a.monto);
-  if (filtros.orden === 'menor') visibles.sort((a, b) => a.monto - b.monto);
+  const [confirmados, pendientes, rechazados] = ['CONFIRMADO', 'PENDIENTE', 'RECHAZADO'].map(de);
+  const suma = (pagos) => Number(sumarMontosBs(pagos.map((p) => p.monto)));
+  const enviado = suma(data);
 
   async function copiar(referencia) {
     try {
@@ -88,11 +107,18 @@ export function MisPagosPage() {
   }
 
   const columnas = [
-    { key: 'pagoId', label: 'Pago', icon: Hash, cellClassName: 'font-extrabold tabular-nums' },
+    {
+      key: 'pagoId',
+      label: 'Pago',
+      icon: Hash,
+      csv: (p) => p.pagoId,
+      render: (p) => <Identidad icono={CreditCard} titulo={`Pago ${p.pagoId}`} apoyo={formatearFechaCorta(p.fecha)} ancho="sm" />,
+    },
     {
       key: 'rifa',
       label: 'Rifa y números',
       icon: Ticket,
+      csv: (p) => `${p.rifa?.nombre}: ${(p.tickets ?? []).map((t) => t.numeroTicket).join(', ')}`,
       render: (p) => (
         <Doble arriba={p.rifa?.nombre} abajo={resumirNumeros(p.tickets) || 'Sin números'} />
       ),
@@ -101,6 +127,7 @@ export function MisPagosPage() {
       key: 'monto',
       label: 'Monto',
       icon: Banknote,
+      csv: (p) => formatearMonto(p.monto),
       cellClassName: 'font-extrabold whitespace-nowrap',
       render: (p) => formatearBs(p.monto),
     },
@@ -108,6 +135,7 @@ export function MisPagosPage() {
       key: 'metodo',
       label: 'Método y referencia',
       icon: FileText,
+      csv: (p) => `${metodoPago(p.metodo).nombre} ${p.referencia ?? ''}`.trim(),
       render: (p) => (
         <Doble arriba={metodoPago(p.metodo).nombre} abajo={p.referencia || 'Sin referencia'} />
       ),
@@ -116,14 +144,8 @@ export function MisPagosPage() {
       key: 'estado',
       label: 'Estado',
       icon: ShieldCheck,
+      csv: (p) => textoEstado(p.estado),
       render: (p) => <Badge estado={p.estado} />,
-    },
-    {
-      key: 'fecha',
-      label: 'Fecha',
-      icon: CalendarClock,
-      cellClassName: 'whitespace-nowrap',
-      render: (p) => formatearFecha(p.fecha),
     },
     {
       key: 'acciones',
@@ -148,68 +170,32 @@ export function MisPagosPage() {
     <>
       <PanelHero
         icon={CreditCard}
-        sobre="Participar"
         title="Tus pagos"
         resalte="enviados"
         subtitle="Mira en qué estado está cada comprobante."
-      />
-      <PanelKpiGrid
-        items={[
-          { label: 'Aporte confirmado', value: suma(de('CONFIRMADO')), icon: Wallet, trendText: 'A causas solidarias' },
-          { label: 'En verificación', value: suma(de('PENDIENTE')), icon: Clock, trendText: `Pagos: ${de('PENDIENTE').length}` },
-          { label: 'Confirmados', value: de('CONFIRMADO').length, icon: CheckCircle2, trendText: `De ${data.length} enviados` },
-          { label: 'Rechazados', value: de('RECHAZADO').length, icon: XCircle, accent: 'rosa', trendText: 'Motivo en tus avisos' },
-        ]}
-      />
-      <PanelFilterBar
-        searchValue={filtros.texto}
-        onSearchChange={cambiar('texto')}
-        searchPlaceholder="Rifa, referencia o número de pago"
-        hasActiveFilters={filtros !== VACIOS}
-        onResetFilters={() => setFiltros(VACIOS)}
-        selects={[
-          {
-            label: 'Estado',
-            value: filtros.estado,
-            onChange: cambiar('estado'),
-            options: [
-              { value: '', label: 'Todos' },
-              { value: 'PENDIENTE', label: 'Pendientes' },
-              { value: 'CONFIRMADO', label: 'Confirmados' },
-              { value: 'RECHAZADO', label: 'Rechazados' },
-            ],
-          },
-          {
-            label: 'Método',
-            value: filtros.metodo,
-            onChange: cambiar('metodo'),
-            options: [
-              { value: '', label: 'Todos' },
-              ...METODOS_PAGO.map(({ id, nombre }) => ({ value: id, label: nombre })),
-            ],
-          },
-          {
-            label: 'Ordenar por',
-            value: filtros.orden,
-            onChange: cambiar('orden'),
-            options: [
-              { value: 'recientes', label: 'Más recientes' },
-              { value: 'mayor', label: 'Mayor monto' },
-              { value: 'menor', label: 'Menor monto' },
-            ],
-          },
-        ]}
-      />
-      <DataTable
-        key={JSON.stringify(filtros)}
-        title="Comprobantes enviados"
-        subtitle="Administración verifica cada uno"
-        icon={CreditCard}
         actions={
-          <Button to="/mis-tickets" size="sm" variant="secondary">
+          <Button to="/mis-tickets" variant="amber">
             <Ticket /> Mis tickets
           </Button>
         }
+      />
+      <PanelKpiGrid
+        items={[
+          { label: 'Aporte confirmado', value: formatearBs(suma(confirmados)), icon: Wallet, trendText: `de ${formatearBs(enviado)}`, texto: 'A causas solidarias', parte: parteDe(suma(confirmados), enviado) },
+          { label: 'En verificación', value: formatearBs(suma(pendientes)), icon: Clock, trendText: `Pagos: ${pendientes.length}`, texto: 'Parte de lo que enviaste', parte: parteDe(suma(pendientes), enviado) },
+          { label: 'Confirmados', value: confirmados.length, icon: CheckCircle2, trendText: `de ${data.length} enviados`, texto: 'Pagos verificados', parte: parteDe(confirmados.length, data.length) },
+          { label: 'Rechazados', value: rechazados.length, icon: XCircle, accent: 'rosa', trendText: `de ${data.length} enviados`, texto: 'El motivo está en tus avisos', parte: parteDe(rechazados.length, data.length) },
+        ]}
+      />
+      <PanelFilterBar
+        {...barra}
+        csv={{ nombre: 'mis-pagos', columnas, filas: visibles }}
+        searchPlaceholder="Rifa, referencia o número de pago"
+      />
+      <DataTable
+        title="Comprobantes enviados"
+        subtitle="Administración verifica cada uno"
+        icon={CreditCard}
         columns={columnas}
         data={visibles}
         loading={isPending}

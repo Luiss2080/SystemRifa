@@ -30,8 +30,8 @@ export function TarjetaRifa({ rifa, color }) {
           <Dibujo className="size-6" aria-hidden="true" />
         </span>
         <div className="relative min-w-0">
-          <h3 className="truncate leading-tight font-extrabold">{rifa.nombre}</h3>
-          <p className="truncate text-xs font-semibold opacity-90">
+          <h3 className="line-clamp-2 leading-tight font-extrabold">{rifa.nombre}</h3>
+          <p className="line-clamp-2 text-xs font-semibold opacity-90">
             {rifa.causa?.nombre ?? 'Sin causa asignada'}
           </p>
         </div>
@@ -46,7 +46,7 @@ export function TarjetaRifa({ rifa, color }) {
           {datos.map(([Icono, texto]) => (
             <li key={texto} className="min-w-0 rounded-xl bg-(--acento)/12 px-1.5 py-2">
               <Icono className="mx-auto mb-1 size-4 text-(--acento-texto)" aria-hidden="true" />
-              <span className="block truncate" title={texto}>
+              <span className="block leading-tight wrap-anywhere" title={texto}>
                 {texto}
               </span>
             </li>

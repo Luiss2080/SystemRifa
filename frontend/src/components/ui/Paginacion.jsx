@@ -1,4 +1,6 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Rows3 } from 'lucide-react';
+
+const TAMANOS = [10, 25, 50];
 
 const BOTON =
   'flex h-9 min-w-9 items-center justify-center rounded-xl border border-tinta/15 bg-white px-2.5 text-xs font-bold tabular-nums transition hover:-translate-y-0.5 hover:border-(--acento) disabled:pointer-events-none disabled:opacity-35 aria-[current=page]:border-(--acento) aria-[current=page]:bg-(--acento) aria-[current=page]:text-(--sobre-acento)';
@@ -19,15 +21,34 @@ export function PaginationCard({
   showingTo = 0,
   onPageChange,
   itemLabel = 'registros',
+  pageSize,
+  onPageSizeChange,
   className = '',
 }) {
   if (!onPageChange || total === 0) return null;
+  const tamanos = [...new Set([...TAMANOS, pageSize])].sort((a, b) => a - b);
 
   return (
     <nav
       aria-label="Paginación"
-      className={`flex flex-wrap items-center justify-between gap-3 border-t border-tinta/10 bg-nube px-4 py-3 max-sm:justify-center ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-3 border-t border-tinta/10 bg-nube px-4 py-3 max-sm:justify-center print:hidden ${className}`}
     >
+      {onPageSizeChange && (
+        <label className="flex items-center gap-2 text-xs font-semibold text-tinta/70">
+          <Rows3 className="size-4 text-(--acento-texto)" aria-hidden="true" /> Por página
+          <select
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            className="h-9 rounded-xl border border-tinta/15 bg-white px-2 text-xs font-extrabold text-tinta tabular-nums"
+          >
+            {tamanos.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <p className="text-xs text-tinta/70">
         Mostrando{' '}
         <strong className="text-tinta tabular-nums">

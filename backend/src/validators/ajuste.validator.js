@@ -66,7 +66,8 @@ export const ESQUEMAS_AJUSTE = {
       horario: z.object({ semana: turno, sabado: turno, domingo: turno }).strict(),
       facebook: red('facebook.com'),
       instagram: red('instagram.com'),
-      tiktok: red('tiktok.com')
+      tiktok: red('tiktok.com'),
+      x: red('x.com')
     })
     .strict(),
   anuncio: z

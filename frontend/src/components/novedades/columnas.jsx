@@ -1,6 +1,6 @@
-import { CalendarDays, ExternalLink, Eye, HandCoins, HeartHandshake, Newspaper, Pencil, Settings2, Trash2, UserRound } from 'lucide-react';
+import { CalendarDays, Eye, HandCoins, HeartHandshake, Newspaper, Pencil, Settings2, Trash2, UserRound } from 'lucide-react';
 import { tipoNovedad } from '../../datos/novedades.js';
-import { formatearBs, formatearFechaCorta } from '../../utils/format.js';
+import { formatearBs, formatearFechaCorta, formatearMonto } from '../../utils/format.js';
 import { Interruptor } from '../admin/Interruptor.jsx';
 import { RowActionButton, RowActions } from '../panel/PanelKit.jsx';
 import { FotoNovedad } from './FotoNovedad.jsx';
@@ -12,12 +12,13 @@ export function columnasNovedades({ esAdmin, ocupado, onAlternar, onVer, onEdita
       key: 'titulo',
       label: 'Novedad',
       icon: Newspaper,
+      csv: (n) => n.titulo,
       render: (n) => {
         const { texto, acento } = tipoNovedad(n.tipo);
         // La foto de una novedad oculta no es pública: en su lugar va el icono.
         const visible = { ...n, tieneImagen: n.tieneImagen && n.publicada };
         return (
-          <div className={`mx-auto flex w-80 items-center gap-3 text-left ${acento}`}>
+          <div className={`mx-auto flex w-68 items-center gap-3 text-left ${acento}`}>
             <FotoNovedad novedad={visible} className="size-14 shrink-0 rounded-xl [&_svg]:size-6" />
             <span className="min-w-0">
               <strong className="line-clamp-2 leading-snug">{n.titulo}</strong>
@@ -32,10 +33,11 @@ export function columnasNovedades({ esAdmin, ocupado, onAlternar, onVer, onEdita
       key: 'destino',
       label: 'Causa o rifa',
       icon: HeartHandshake,
+      csv: (n) => [n.causa?.nombre ?? 'General', n.rifa?.nombre].filter(Boolean).join(' / '),
       render: (n) => (
-        <span className="mx-auto block w-48">
+        <span className="mx-auto block w-40">
           <strong className="block">{n.causa?.nombre ?? 'General'}</strong>
-          {n.rifa && <span className="block truncate text-xs text-tinta/65">{n.rifa.nombre}</span>}
+          {n.rifa && <span className="block text-xs text-tinta/65">{n.rifa.nombre}</span>}
         </span>
       ),
     },
@@ -43,23 +45,26 @@ export function columnasNovedades({ esAdmin, ocupado, onAlternar, onVer, onEdita
       key: 'monto',
       label: 'Monto usado',
       icon: HandCoins,
+      csv: (n) => (n.montoUsado ? formatearMonto(n.montoUsado) : ''),
       cellClassName: 'whitespace-nowrap tabular-nums',
-      render: (n) => (n.montoUsado ? <strong>{formatearBs(n.montoUsado)}</strong> : '—'),
+      render: (n) => (n.montoUsado ? <strong>{formatearBs(n.montoUsado)}</strong> : <span className="text-tinta/60">Sin gasto</span>),
     },
     {
       key: 'fecha',
       label: 'Fecha',
       icon: CalendarDays,
+      csv: (n) => formatearFechaCorta(n.creadoEn),
       cellClassName: 'whitespace-nowrap',
       render: (n) => formatearFechaCorta(n.creadoEn),
     },
     ...(esAdmin
-      ? [{ key: 'autor', label: 'Autor', icon: UserRound, render: (n) => `@${n.autor}` }]
+      ? [{ key: 'autor', label: 'Autor', icon: UserRound, csv: (n) => n.autor, render: (n) => `@${n.autor}` }]
       : []),
     {
       key: 'publicada',
       label: 'En la web',
       icon: Eye,
+      csv: (n) => (n.publicada ? 'Publicada' : 'Oculta'),
       render: (n) => (
         <Interruptor
           activo={n.publicada}
@@ -76,10 +81,9 @@ export function columnasNovedades({ esAdmin, ocupado, onAlternar, onVer, onEdita
       render: (n) => (
         <RowActions>
           <RowActionButton
-            icon={ExternalLink}
-            title={n.publicada ? 'Ver en la web' : 'Publícala para verla en la web'}
+            icon={Eye}
+            title="Ver novedad"
             tone="view"
-            disabled={!n.publicada}
             onClick={() => onVer(n)}
           />
           <RowActionButton icon={Pencil} title="Editar novedad" tone="edit" onClick={() => onEditar(n)} />

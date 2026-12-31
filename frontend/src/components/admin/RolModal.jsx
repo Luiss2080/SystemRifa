@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShieldPlus } from 'lucide-react';
+import { Grid3x3, KeyRound, ShieldPlus, Users } from 'lucide-react';
 import { crearRolApi } from '../../features/panel/panelApi.js';
 import { Button } from '../ui/Button.jsx';
 import { Input, Textarea } from '../ui/Input.jsx';
@@ -28,7 +28,12 @@ export function RolModal({ onClose }) {
       icon={ShieldPlus}
       badge="Roles"
       title="Nuevo rol"
-      description="Empieza sin permisos. Se los das después en la matriz."
+      description="Un rol agrupa los permisos de quienes hacen el mismo trabajo."
+      datos={[
+        [KeyRound, 'Permisos al crearlo', 'Ninguno'],
+        [Grid3x3, 'Después', 'Los marcas en la matriz'],
+        [Users, 'Y al final', 'Lo asignas a las cuentas'],
+      ]}
       maxWidth="max-w-lg"
       footer={
         <>
@@ -44,6 +49,7 @@ export function RolModal({ onClose }) {
       <form id="form-rol" onSubmit={crear} className="space-y-3.5">
         <Input
           name="nombre"
+          icon={ShieldPlus}
           label="Nombre"
           required
           minLength={2}
@@ -55,7 +61,7 @@ export function RolModal({ onClose }) {
         <Textarea
           name="descripcion"
           label="Descripción"
-          rows={3}
+          rows={5}
           maxLength={200}
           placeholder="De qué se encarga este rol."
           value={form.descripcion}

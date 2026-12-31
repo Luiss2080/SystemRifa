@@ -1,4 +1,4 @@
-import { CalendarClock, History, Tag, UserRound } from 'lucide-react';
+import { CalendarClock, ClipboardList, History, Tag, UserRound } from 'lucide-react';
 import { formatearFecha } from '../../utils/format.js';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
@@ -50,6 +50,12 @@ export function EventoModal({ evento, onClose }) {
       onClose={onClose}
       icon={History}
       badge="Auditoría"
+      datos={resumen}
+      lado={
+        <span className="rounded-full bg-white">
+          <Badge color={color}>{accion}</Badge>
+        </span>
+      }
       title={accion}
       description={`Evento n.º ${evento.auditoriaId}`}
       maxWidth="max-w-3xl"
@@ -59,34 +65,16 @@ export function EventoModal({ evento, onClose }) {
         </Button>
       }
     >
-      <div className="grid gap-4 md:grid-cols-[1fr_1.4fr]">
-        <ul className="space-y-2.5 rounded-2xl bg-nube p-4">
-          {resumen.map(([Icono, titulo, valor]) => (
-            <li key={titulo} className="flex items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-petroleo text-white">
-                <Icono className="size-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 text-sm">
-                <span className="block text-xs text-tinta/65">{titulo}</span>
-                <strong className="break-words">{valor}</strong>
-              </span>
-            </li>
-          ))}
-          <li className="pt-1">
-            <Badge color={color}>{accion}</Badge>
-          </li>
-        </ul>
-        <div>
-          <h4 className="mb-2 text-sm font-extrabold">Datos guardados</h4>
-          {conDatos ? (
-            <Datos datos={evento.detalle} />
-          ) : (
-            <p className="rounded-xl bg-nube p-4 text-sm text-tinta/70">
-              Esta acción no guardó datos adicionales.
-            </p>
-          )}
-        </div>
-      </div>
+      <h4 className="mb-2.5 flex items-center justify-center gap-2 text-sm font-extrabold">
+        <ClipboardList className="size-4 text-(--acento-texto)" aria-hidden="true" /> Datos guardados
+      </h4>
+      {conDatos ? (
+        <Datos datos={evento.detalle} />
+      ) : (
+        <p className="rounded-2xl bg-nube p-5 text-center text-sm text-tinta/70">
+          Esta acción no guardó datos adicionales.
+        </p>
+      )}
     </Modal>
   );
 }

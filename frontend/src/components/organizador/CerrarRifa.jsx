@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { CalendarCheck, CalendarClock, Hourglass, Ticket } from 'lucide-react';
 import { extenderRifaApi, finalizarRifaSinVentasApi } from '../../features/panel/panelApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
 import {
@@ -37,7 +37,12 @@ export function ExtenderRifa({ rifa, onClose }) {
       open
       onClose={onClose}
       title="Extender el cierre"
-      description={`Cierre actual: ${formatearFecha(rifa.fechaFin)}`}
+      description={rifa.nombre}
+      datos={[
+        [CalendarClock, 'Cierre actual', formatearFecha(rifa.fechaFin)],
+        [CalendarCheck, 'Nuevo cierre', valida ? formatearFecha(iso) : 'Elige una fecha'],
+        [Ticket, 'Números vendidos', rifa.conteos?.VENDIDO ?? 0],
+      ]}
       badge="Fechas"
       icon={CalendarClock}
       maxWidth="max-w-md"
@@ -108,6 +113,11 @@ export function FinalizarRifa({ rifa, onClose }) {
       title="¿Cerrar la rifa sin sorteo?"
       message="No se vendió ningún número. La rifa se cierra para siempre y las reservas se liberan."
       confirmText="Cerrar sin sorteo"
+      datos={[
+        [Ticket, 'Rifa', rifa.nombre],
+        [Hourglass, 'Reservas por liberar', rifa.conteos?.RESERVADO ?? 0],
+        [CalendarClock, 'Cierre', formatearFecha(rifa.fechaFin)],
+      ]}
     >
       <div className="mt-3">
         <Input

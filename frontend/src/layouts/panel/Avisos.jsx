@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bell, CheckCheck } from 'lucide-react';
 import { marcarTodasNotificacionesLeidas } from '../../features/rifas/publicApi.js';
 import { useCierre } from '../../hooks/useCierre.js';
-import { formatearFecha } from '../../utils/format.js';
+import { formatearFecha, montosLegibles } from '../../utils/format.js';
 
 /** Campana con los últimos avisos. */
 export function Avisos({ cantidad, avisos }) {
@@ -54,7 +54,7 @@ export function Avisos({ cantidad, avisos }) {
             {avisos.map(({ notificacionId, titulo, mensaje, leida, fechaCreacion }) => (
               <li key={notificacionId} className={`px-4 py-2.5 ${leida ? '' : 'bg-ambar/10'}`}>
                 <p className="text-sm font-bold">{titulo}</p>
-                <p className="line-clamp-2 text-xs text-tinta/70">{mensaje}</p>
+                <p className="line-clamp-2 text-xs text-tinta/70">{montosLegibles(mensaje)}</p>
                 <p className="mt-0.5 text-[11px] text-tinta/60">{formatearFecha(fechaCreacion)}</p>
               </li>
             ))}

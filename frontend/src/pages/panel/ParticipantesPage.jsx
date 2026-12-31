@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Clock, Download, Eye, Gift, ShieldCheck, SlidersHorizontal, Ticket, Trophy, UserRound, Users, Wallet } from 'lucide-react';
-import { exportarCsv } from '../../components/admin/exportarCsv.js';
+import { Clock, Eye, Gift, ShieldCheck, SlidersHorizontal, Ticket, Trophy, UserRound, Users, Wallet } from 'lucide-react';
 import { ParticipanteModal } from '../../components/organizador/ParticipanteModal.jsx';
 import { PanelFilterBar, PanelHero, PanelKpiGrid, RowActionButton, RowActions } from '../../components/panel/PanelKit.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -12,7 +11,8 @@ import { ErrorState } from '../../components/ui/Feedback.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { getParticipantesApi } from '../../features/panel/panelApi.js';
 import { useFiltros } from '../../hooks/useFiltros.js';
-import { formatearBs, formatearFechaCorta, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
+import { formatearBs, formatearFechaCorta, formatearMonto, parteDe, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
+import { Identidad } from '../../components/ui/Identidad.jsx';
 
 const FILTROS = [
   {
@@ -50,10 +50,11 @@ const COLUMNAS = [
     label: 'Participante',
     icon: UserRound,
     render: (p) => (
-      <>
-        <p className="font-extrabold">@{p.alias}</p>
-        {p.contacto && <p className="text-xs text-tinta/65">{p.contacto.nombre}</p>}
-      </>
+      <Identidad
+        persona={p.contacto?.nombre ?? p.alias}
+        titulo={`@${p.alias}`}
+        apoyo={p.contacto?.nombre ?? 'Contacto reservado'}
+      />
     ),
   },
   {
@@ -61,7 +62,7 @@ const COLUMNAS = [
     label: 'Rifas',
     icon: Gift,
     render: (p) => (
-      <p className="mx-auto max-w-60 truncate text-xs" title={p.rifas.map((r) => r.nombre).join(', ')}>
+      <p className="mx-auto line-clamp-2 max-w-56 text-xs" title={p.rifas.map((r) => r.nombre).join(', ')}>
         {p.rifas.length > 1 && <strong>{p.rifas.length}: </strong>}
         {p.rifas.map((r) => r.nombre).join(', ')}
       </p>
@@ -78,7 +79,7 @@ const COLUMNAS = [
     label: 'Reservas',
     icon: Clock,
     render: (p) => {
-      if (!p.reservados) return <span className="text-tinta/50">—</span>;
+      if (!p.reservados) return <span className="text-xs text-tinta/65">Ninguna</span>;
       const restante = p.venceReserva && tiempoRestante(p.venceReserva);
       return (
         <Badge color="amber">
@@ -112,7 +113,7 @@ const COLUMNAS = [
           {p.premios.length === 1 ? p.premios[0].nombre : `Ganó ${p.premios.length} premios`}
         </Badge>
       ) : (
-        <span className="text-tinta/50">—</span>
+        <span className="text-xs text-tinta/65">Sin premio</span>
       ),
   },
 ];
@@ -124,7 +125,7 @@ const CSV = [
   ['Rifas', (p) => p.rifas.map((r) => r.nombre).join(', ')],
   ['Números pagados', (p) => numerosDe(p, 'vendidos')],
   ['Números reservados', (p) => numerosDe(p, 'reservados')],
-  ['Aporte confirmado (Bs)', (p) => p.aporte],
+  ['Aporte confirmado (Bs)', (p) => formatearMonto(p.aporte)],
   ['Premios', (p) => p.premios.map((x) => x.nombre).join(', ')],
 ];
 
@@ -160,7 +161,19 @@ export function ParticipantesPage() {
   const lista = items ?? [];
   const suma = (campo) => lista.reduce((n, p) => n + p[campo], 0);
   const porVencer = lista.filter((p) => p.venceReserva).length;
-  const elegirRifa = (valor) => setParametros(valor ? { rifa: valor } : {}, { replace: true });
+  const conPago = lista.filter((p) => p.vendidos > 0).length;
+  const conPremio = lista.filter((p) => p.premios.length > 0).length;
+  const [vendidos, reservados] = [suma('vendidos'), suma('reservados')];
+  const elegirRifa = (valor) =>
+    setParametros(
+      (previos) => {
+        const nuevos = new URLSearchParams(previos);
+        if (valor) nuevos.set('rifa', valor);
+        else nuevos.delete('rifa');
+        return nuevos;
+      },
+      { replace: true }
+    );
   const columnas = [
     ...COLUMNAS,
     {
@@ -171,7 +184,6 @@ export function ParticipantesPage() {
         <RowActions>
           <RowActionButton
             icon={Eye}
-            label="Ver números"
             title={`Ver los números de @${p.alias}`}
             tone="view"
             onClick={() => setPersona(p)}
@@ -185,42 +197,26 @@ export function ParticipantesPage() {
     <>
       <PanelHero
         icon={Users}
-        sobre="Campañas"
         title="Participantes"
         resalte={esAdmin ? 'de las rifas' : 'de tus rifas'}
         subtitle="Quiénes compraron, cuánto aportaron y qué reservas falta pagar."
         actions={
-          <Button
-            variant="amber"
-            size="sm"
-            disabled={!visibles.length}
-            onClick={() => exportarCsv('participantes', CSV, visibles)}
-          >
-            <Download /> Exportar CSV
+          <Button to="/organizador/rifas" variant="amber">
+            <Gift /> Mis rifas
           </Button>
         }
       />
       <PanelKpiGrid
         items={[
-          { label: 'Participantes', value: lista.length, icon: Users, trendText: 'Con pagos o reservas' },
-          { label: 'Números pagados', value: suma('vendidos'), icon: Ticket, trendText: 'Participan en el sorteo' },
-          {
-            label: 'Aporte confirmado',
-            value: formatearBs(sumarMontosBs(lista.map((p) => p.aporte))),
-            icon: Wallet,
-            trendText: 'Pagos verificados',
-          },
-          {
-            label: 'Reservas',
-            value: suma('reservados'),
-            icon: Clock,
-            accent: porVencer ? 'rosa' : 'verde',
-            trendText: porVencer ? `Personas con reservas sin pago: ${porVencer}` : 'Ninguna sin pago',
-          },
+          { label: 'Participantes', value: lista.length, icon: Users, trendText: `${conPago} ya pagaron`, texto: 'Con pagos o reservas', parte: parteDe(conPago, lista.length) },
+          { label: 'Números pagados', value: vendidos, icon: Ticket, trendText: `de ${vendidos + reservados} tomados`, texto: 'Participan en el sorteo', parte: parteDe(vendidos, vendidos + reservados) },
+          { label: 'Aporte confirmado', value: formatearBs(sumarMontosBs(lista.map((p) => p.aporte))), icon: Wallet, trendText: `${conPremio} ${conPremio === 1 ? 'persona ganó' : 'personas ganaron'}`, texto: 'Pagos verificados' },
+          { label: 'Reservas', value: reservados, icon: Clock, accent: porVencer ? 'rosa' : 'verde', trendText: porVencer ? `${porVencer} sin pago` : 'Ninguna sin pago', texto: 'Parte de los números tomados', parte: parteDe(reservados, vendidos + reservados) },
         ]}
       />
       <PanelFilterBar
         {...barra}
+        csv={{ nombre: 'participantes', columnas: CSV.map(([label, csv]) => ({ label, csv })), filas: visibles }}
         searchPlaceholder="Buscar por alias o rifa"
         hasActiveFilters={barra.hasActiveFilters || Boolean(rifaId)}
         onResetFilters={() => {
@@ -241,7 +237,7 @@ export function ParticipantesPage() {
       )}
       <DataTable
         title="Personas que participan"
-        subtitle="Lo mismo que se exporta en el CSV"
+        subtitle="Ordenadas por su aporte"
         icon={Users}
         columns={columnas}
         data={visibles}

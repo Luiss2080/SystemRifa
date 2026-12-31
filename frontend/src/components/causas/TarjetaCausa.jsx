@@ -13,7 +13,7 @@ export function TarjetaCausa({ causa }) {
 
   return (
     <article
-      className={`inclina group flex flex-col overflow-hidden rounded-3xl border border-b-4 border-tinta/10 border-b-(--acento) bg-white shadow-lg shadow-tinta/10 hover:-translate-y-1.5 hover:shadow-2xl ${acento}`}
+      className={`inclina group flex flex-col text-center overflow-hidden rounded-3xl border border-b-4 border-tinta/10 border-b-(--acento) bg-white shadow-lg shadow-tinta/10 hover:-translate-y-1.5 hover:shadow-2xl ${acento}`}
     >
       <Link
         to={`/causas/${causaId}`}
@@ -42,7 +42,7 @@ export function TarjetaCausa({ causa }) {
       <div className="flex flex-1 flex-col p-4">
         <p className="line-clamp-3 text-sm text-tinta/75">{descripcion}</p>
         <div className="mt-auto pt-4">
-          <div className="flex items-end justify-between gap-2 text-xs">
+          <div className="flex items-center justify-center gap-3 text-xs">
             <span>
               <strong className="block font-titulo text-lg leading-none font-extrabold">
                 {formatearBs(recaudado)}

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { BadgeCheck, Check } from 'lucide-react';
+import { BadgeCheck, Banknote, Check, Ticket, Trophy, UserRound } from 'lucide-react';
 import { aprobarSolicitudApi } from '../../features/panel/panelApi.js';
 import { getCausasPublicas } from '../../features/rifas/publicApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
-import { formatearBs } from '../../utils/format.js';
+import { formatearBs, nombrePersona } from '../../utils/format.js';
 import { Button } from '../ui/Button.jsx';
 import { Textarea } from '../ui/Input.jsx';
 import { Modal } from '../ui/Modal.jsx';
@@ -58,13 +58,16 @@ export function AprobarSolicitud({ solicitud, onClose }) {
       badge={`Solicitud n.º ${solicitud.rifaSolicitadaId}`}
       icon={BadgeCheck}
       tone="verde"
+      datos={[
+        [UserRound, 'Solicita', nombrePersona(solicitud.usuario)],
+        [Ticket, 'Números', form.cantidadTickets || '—'],
+        [Banknote, 'Cada número', formatearBs(form.precioTicket || 0)],
+        [Trophy, 'Si se vende todo', formatearBs(recaudacionMaxima(form))],
+      ]}
       maxWidth="max-w-4xl"
       closeOnBackdrop={false}
       footer={
         <>
-          <p className="mr-auto text-sm">
-            Si se vende todo: <strong>{formatearBs(recaudacionMaxima(form))}</strong>
-          </p>
           <Button variant="secondary" size="sm" onClick={onClose}>
             Cancelar
           </Button>

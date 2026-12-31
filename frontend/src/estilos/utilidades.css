@@ -23,8 +23,9 @@
   --acento-texto: #7a4a00;
 }
 
-/* Espacio de una sección a todo el ancho, con el contenido al centro. */
+/* Espacio de una sección a todo el ancho, con el contenido y sus textos al centro. */
 @utility seccion {
+  text-align: center;
   padding-block: 2.5rem;
   padding-inline: max(1rem, 50% - 38rem);
   @media (width >= 64rem) {

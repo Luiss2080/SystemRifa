@@ -74,7 +74,7 @@ export function Pasos() {
                   setAuto(false);
                   setActual(i);
                 }}
-                className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-tinta/10 bg-white p-3.5 text-left shadow-sm transition duration-300 hover:translate-x-1 aria-[current=step]:border-ambar aria-[current=step]:bg-ambar aria-[current=step]:shadow-xl"
+                className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-tinta/10 bg-white p-3.5 text-center shadow-sm transition duration-300 hover:translate-x-1 aria-[current=step]:border-ambar aria-[current=step]:bg-ambar aria-[current=step]:shadow-xl"
               >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ambar text-tinta transition group-hover:-rotate-6 group-aria-[current=step]:bg-white">
                   <paso.icono className="size-6" aria-hidden="true" />

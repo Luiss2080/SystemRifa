@@ -34,6 +34,16 @@ export function DetalleSolicitud({ solicitud: s, onClose, footer }) {
       description={`Solicitud n.º ${s.rifaSolicitadaId}, enviada el ${formatearFecha(s.fechaSolicitud)}`}
       badge="Solicitud de rifa"
       icon={ClipboardList}
+      datos={[
+        [User, 'Solicitante', nombrePersona(s.usuario)],
+        [HeartHandshake, 'Causa', s.causa?.nombre ?? 'Sin causa asignada'],
+        [Banknote, 'Si se vende todo', formatearBs(recaudacionMaxima(s))],
+      ]}
+      lado={
+        <span className="rounded-full bg-white">
+          <Badge estado={s.estado} />
+        </span>
+      }
       maxWidth="max-w-4xl"
       footer={footer}
     >
@@ -43,9 +53,7 @@ export function DetalleSolicitud({ solicitud: s, onClose, footer }) {
             steps={ETAPAS}
             currentStep={s.estado === 'APROBADA' ? ETAPAS.length : etapa}
           />
-        ) : (
-          <Badge estado={s.estado} />
-        )}
+        ) : null}
         {s.observacion && (
           <p className="flex gap-2.5 rounded-2xl bg-ambar/20 p-3 text-sm">
             <MessageSquareText className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -55,12 +63,8 @@ export function DetalleSolicitud({ solicitud: s, onClose, footer }) {
           </p>
         )}
         <Datos
-          className="sm:grid-cols-2"
           datos={[
-            [User, 'Solicitante', nombrePersona(s.usuario)],
-            [HeartHandshake, 'Causa', s.causa?.nombre ?? 'Sin causa asignada'],
             [Hash, 'Números', `${s.cantidadTickets} a ${formatearBs(s.precioTicket)}`],
-            [Banknote, 'Si se vende todo', formatearBs(recaudacionMaxima(s))],
             [CalendarDays, 'Inicio', formatearFecha(s.fechaInicio)],
             [CalendarClock, 'Cierre', formatearFecha(s.fechaFin)],
             ...(s.referenciaPago ? [[Receipt, 'Pago de publicación', s.referenciaPago]] : []),

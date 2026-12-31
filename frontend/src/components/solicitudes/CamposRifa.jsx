@@ -1,5 +1,5 @@
 import { Banknote, Hash, Ticket } from 'lucide-react';
-import { formatearBs } from '../../utils/format.js';
+import { formatearBsCorto } from '../../utils/format.js';
 import { Input, Textarea } from '../ui/Input.jsx';
 import { sumarDias, TOPE_NUMEROS } from './formulario.js';
 
@@ -71,7 +71,7 @@ export function CamposNumeros({ form, errores = {}, cambiar }) {
           etiqueta="Precios frecuentes"
           valores={[5, 10, 20, 50]}
           actual={Number(form.precioTicket)}
-          texto={(v) => formatearBs(v).replace('.00', '')}
+          texto={formatearBsCorto}
           onElegir={(v) => cambiar('precioTicket', String(v))}
         />
       </div>

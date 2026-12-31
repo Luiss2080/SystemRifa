@@ -39,14 +39,14 @@ export function TarjetaNovedad({ novedad, forma = 'vertical' }) {
 
   return (
     <article
-      className={`group relative h-full overflow-hidden rounded-3xl border border-b-4 border-tinta/10 border-b-(--acento) bg-white text-tinta shadow-lg shadow-tinta/10 transition duration-300 hover:-translate-y-1 hover:shadow-2xl ${acento} ${clases.marco}`}
+      className={`group relative h-full overflow-hidden rounded-3xl border border-b-4 border-tinta/10 border-b-(--acento) bg-white text-center text-tinta shadow-lg shadow-tinta/10 transition duration-300 hover:-translate-y-1 hover:shadow-2xl ${acento} ${clases.marco}`}
     >
       <FotoNovedad novedad={novedad} className={clases.foto} />
       <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-(--acento-texto) shadow-lg">
         <Icono className="size-3.5" aria-hidden="true" /> {texto}
       </span>
       <div className={`flex min-w-0 flex-1 flex-col ${clases.cuerpo}`}>
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-tinta/65">
+        <p className="flex items-center justify-center gap-1.5 text-xs font-semibold text-tinta/65">
           <CalendarDays className="size-3.5" aria-hidden="true" /> {formatearFechaCorta(creadoEn)}
         </p>
         <h3 className={`mt-1.5 font-titulo leading-tight font-extrabold text-balance ${clases.titulo}`}>
@@ -59,7 +59,7 @@ export function TarjetaNovedad({ novedad, forma = 'vertical' }) {
           </Link>
         </h3>
         <p className={`mt-2 whitespace-pre-line text-tinta/75 ${clases.texto}`}>{contenido}</p>
-        <div className={`flex flex-wrap items-center gap-2 pt-3.5 text-xs font-bold ${clases.pie}`}>
+        <div className={`flex flex-wrap items-center justify-center gap-2 pt-3.5 text-xs font-bold ${clases.pie}`}>
           {montoUsado && (
             <span className="flex items-center gap-1.5 rounded-full bg-(--acento) px-2.5 py-1 text-(--sobre-acento) tabular-nums">
               <HandCoins className="size-3.5" aria-hidden="true" /> {formatearBs(montoUsado)}
@@ -72,7 +72,7 @@ export function TarjetaNovedad({ novedad, forma = 'vertical' }) {
             </span>
           )}
           <ArrowRight
-            className="ml-auto size-4 text-(--acento-texto) transition group-hover:translate-x-1"
+            className="size-4 text-(--acento-texto) transition group-hover:translate-x-1"
             aria-hidden="true"
           />
         </div>

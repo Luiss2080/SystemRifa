@@ -6,16 +6,16 @@ import { formatearFecha } from '../../utils/format.js';
 import { Badge } from '../ui/Badge.jsx';
 import { DataTable } from '../ui/DataTable.jsx';
 import { ErrorState } from '../ui/Feedback.jsx';
-import { Select } from '../ui/Select.jsx';
 import { legible, nombrePermiso, nombreRol, OPERACIONES } from './etiquetas.js';
 
-const POR_PAGINA = 12;
+const POR_PAGINA = 10;
 
 const COLUMNAS = [
   { key: 'fecha', label: 'Fecha', icon: CalendarClock, render: (r) => formatearFecha(r.fecha) },
   {
     key: 'operacion',
     label: 'Cambio',
+    ancha: true,
     icon: Activity,
     render: (r) => {
       const [texto, color] = OPERACIONES[r.operacion] || [legible(r.operacion), 'slate'];
@@ -44,14 +44,14 @@ const COLUMNAS = [
   },
 ];
 
-/** Cambios de roles y permisos, del más reciente al más antiguo. */
-export function HistorialPermisos() {
+/** Cambios de roles y permisos, del más reciente al más antiguo. `operacion` deja solo un tipo de cambio. */
+export function HistorialPermisos({ operacion }) {
   const [page, setPage] = useState(1);
-  const [operacion, setOperacion] = useState('');
+  const [porPagina, setPorPagina] = useState(POR_PAGINA);
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ['admin-historial-permisos', { page, operacion }],
+    queryKey: ['admin-historial-permisos', { page, operacion, porPagina }],
     queryFn: () =>
-      getHistorialPermisosApi({ page, limit: POR_PAGINA, ...(operacion && { operacion }) }),
+      getHistorialPermisosApi({ page, limit: porPagina, ...(operacion && { operacion }) }),
     placeholderData: keepPreviousData,
   });
 
@@ -62,21 +62,6 @@ export function HistorialPermisos() {
       title="Historial de accesos"
       subtitle="Quién dio o quitó cada permiso"
       icon={History}
-      actions={
-        <Select
-          size="sm"
-          aria-label="Tipo de cambio"
-          value={operacion}
-          onValueChange={(valor) => {
-            setOperacion(valor);
-            setPage(1);
-          }}
-          options={[
-            { value: '', label: 'Todos los cambios' },
-            ...Object.entries(OPERACIONES).map(([value, [label]]) => ({ value, label })),
-          ]}
-        />
-      }
       columns={COLUMNAS}
       data={data?.items}
       loading={isPending}
@@ -84,7 +69,11 @@ export function HistorialPermisos() {
       page={page}
       totalPages={data?.pagination.totalPages}
       total={data?.pagination.total}
-      pageSize={POR_PAGINA}
+      pageSize={porPagina}
+      onPageSizeChange={(cantidad) => {
+        setPorPagina(cantidad);
+        setPage(1);
+      }}
       onPageChange={setPage}
       itemLabel="cambios"
       emptyTitle="Sin cambios registrados"

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Newspaper } from 'lucide-react';
+import { Camera, Eye, HandCoins, Newspaper } from 'lucide-react';
 import { actualizarNovedad, crearNovedad, getNovedadGestion } from '../../features/novedades/novedadesApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
 import { Button } from '../ui/Button.jsx';
@@ -39,9 +39,15 @@ export function EditorNovedad({ id, onClose }) {
       onClose={onClose}
       closeOnBackdrop={false}
       icon={Newspaper}
+      maxWidth="max-w-6xl"
       badge="Novedades"
       title={id ? 'Editar novedad' : 'Nueva novedad'}
       description="Cuenta qué se hizo y muestra la evidencia."
+      datos={[
+        [Camera, 'Foto', 'JPG, PNG o WebP'],
+        [HandCoins, 'Monto usado', 'Da confianza a quien aportó'],
+        [Eye, 'Publicación', 'Puedes dejarla oculta'],
+      ]}
       footer={
         <>
           <Button variant="secondary" size="sm" onClick={onClose}>

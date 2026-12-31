@@ -36,7 +36,7 @@ export function CreditosFotos({ open, onClose }) {
               className="size-14 shrink-0 rounded-xl object-cover"
             />
             <span className="min-w-0">
-              <span className="block truncate font-extrabold">{autor || 'Autoría no indicada'}</span>
+              <span className="block leading-tight font-extrabold">{autor || 'Autoría no indicada'}</span>
               <a
                 href={fuente}
                 target="_blank"

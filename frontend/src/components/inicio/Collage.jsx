@@ -34,7 +34,6 @@ export function Collage() {
     <section className="tono-ambar seccion overflow-hidden">
       <div className="grid items-center gap-6 lg:grid-cols-[1fr_1.4fr]">
         <Titulo
-          izquierda
           etiqueta="A qué se apoya"
           icon={Camera}
           titulo="Seis maneras de"
@@ -60,7 +59,7 @@ export function Collage() {
                   aria-hidden={lugar > 0}
                   aria-label={`${texto}. Pasar a la siguiente foto`}
                   onClick={lugar ? () => setArriba(i) : pasar}
-                  className={`absolute inset-x-0 top-5 mx-auto w-60 rounded-lg bg-white p-2.5 pb-3 text-left text-tinta shadow-2xl shadow-tinta/30 transition duration-700 ease-out sm:w-68 ${acento} ${LUGARES[lugar]}`}
+                  className={`absolute inset-x-0 top-5 mx-auto w-60 rounded-lg bg-white p-2.5 pb-3 text-center text-tinta shadow-2xl shadow-tinta/30 transition duration-700 ease-out sm:w-68 ${acento} ${LUGARES[lugar]}`}
                 >
                   <img
                     src={fotoCausa(id)}
@@ -68,7 +67,7 @@ export function Collage() {
                     loading="lazy"
                     className="h-52 w-full rounded-md object-cover sm:h-56"
                   />
-                  <span className="mt-2.5 flex items-center gap-2.5">
+                  <span className="mt-2.5 flex items-center justify-center gap-2.5">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--acento) text-(--sobre-acento)">
                       <Icono className="size-5" aria-hidden="true" />
                     </span>

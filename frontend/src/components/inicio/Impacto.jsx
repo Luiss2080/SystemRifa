@@ -13,7 +13,6 @@ export function Impacto({ metricas, causas }) {
       <div className="grid grid-cols-2 gap-3 lg:auto-rows-[9rem] lg:grid-cols-6">
         <div className="col-span-2 flex flex-col justify-center max-lg:pb-2 lg:col-span-3 lg:row-span-2">
           <Titulo
-            izquierda
             etiqueta="Impacto"
             icon={HeartHandshake}
             titulo="Lo que ya"
@@ -83,7 +82,7 @@ function Foto({ src, className }) {
 function Cifra({ icon: Icono, valor, nombre, className }) {
   return (
     <p
-      className={`revelar foco brillo relative flex h-36 flex-col justify-center overflow-hidden rounded-3xl bg-(--acento) p-4 text-(--sobre-acento) shadow-lg shadow-tinta/15 lg:h-full ${className}`}
+      className={`revelar foco brillo relative flex h-36 flex-col items-center justify-center overflow-hidden rounded-3xl bg-(--acento) p-4 text-(--sobre-acento) shadow-lg shadow-tinta/15 lg:h-full ${className}`}
     >
       <Icono className="absolute -right-4 -bottom-5 size-24 -rotate-12 opacity-20" aria-hidden="true" />
       <strong className="font-titulo text-3xl leading-none font-extrabold sm:text-4xl">

@@ -12,7 +12,7 @@ export function TarjetaPremio({ premio, turno, grande, onAbrir }) {
     <button
       type="button"
       onClick={onAbrir}
-      className={`inclina foco brillo group flex flex-col overflow-hidden rounded-3xl bg-white text-left shadow-lg shadow-tinta/10 hover:shadow-2xl ${ACENTOS[turno % 3]} ${grande ? 'col-span-2 row-span-2' : ''}`}
+      className={`inclina foco brillo group flex flex-col overflow-hidden rounded-3xl bg-white text-center shadow-lg shadow-tinta/10 hover:shadow-2xl ${ACENTOS[turno % 3]} ${grande ? 'col-span-2 row-span-2' : ''}`}
     >
       <span
         className={`relative flex w-full flex-1 items-center justify-center overflow-hidden bg-(--acento) text-(--sobre-acento) ${grande ? 'min-h-56' : 'min-h-32'}`}
@@ -40,7 +40,7 @@ export function TarjetaPremio({ premio, turno, grande, onAbrir }) {
         >
           {nombre}
         </strong>
-        <span className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-tinta/70">
+        <span className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-3 text-xs text-tinta/70">
           <span className="text-sm font-extrabold text-(--acento-texto)">{formatearBs(valor)}</span>
           Número: {formatearBs(rifa.precioTicket)}
         </span>

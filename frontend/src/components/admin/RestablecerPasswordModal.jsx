@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LockKeyhole, LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import { AtSign, LockKeyhole, LogOut, Mail, ShieldCheck, UserRound } from 'lucide-react';
 import { restablecerPasswordUsuarioApi } from '../../features/panel/panelApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
 import { Button } from '../ui/Button.jsx';
@@ -33,7 +33,11 @@ export function RestablecerPasswordModal({ usuario, onClose }) {
       icon={LockKeyhole}
       badge="Acceso de la cuenta"
       title="Restablecer contraseña"
-      description={`${usuario.nombres} ${usuario.apellidos}, @${usuario.alias}`}
+      datos={[
+        [UserRound, 'Persona', `${usuario.nombres} ${usuario.apellidos}`],
+        [AtSign, 'Alias', usuario.alias],
+        [Mail, 'Correo', usuario.email],
+      ]}
       maxWidth="max-w-lg"
       footer={
         temporal ? (

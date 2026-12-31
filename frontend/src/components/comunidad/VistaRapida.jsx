@@ -37,6 +37,7 @@ export function VistaRapida({ rifa, abierta, onClose }) {
       icon={Eye}
       badge="Vista rápida"
       title={nombre}
+      datos={datos}
       description={causa && `Apoya a ${causa.nombre}`}
       footer={
         <>
@@ -64,18 +65,6 @@ export function VistaRapida({ rifa, abierta, onClose }) {
             </p>
             <BotonFavorita rifa={rifa} />
           </div>
-          <dl className="escalonado grid grid-cols-3 gap-2">
-            {datos.map(([Icono, texto, valor], i) => (
-              <div
-                key={texto}
-                className={`rounded-2xl bg-(--acento) p-2.5 text-center text-(--sobre-acento) ${['acento-verde', 'acento-ambar', 'acento-petroleo'][i]}`}
-              >
-                <Icono className="mx-auto size-4" aria-hidden="true" />
-                <dt className="mt-1 text-[11px] font-semibold">{texto}</dt>
-                <dd className="font-titulo text-sm font-extrabold">{valor}</dd>
-              </div>
-            ))}
-          </dl>
           <ul className="escalonado space-y-2">
             {premios.map((premio) => {
               const Dibujo = dibujoPremio(premio.nombre);

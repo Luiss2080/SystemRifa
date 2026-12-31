@@ -42,17 +42,17 @@ export function MetaCausa({ causa, totalNovedades }) {
         </p>
       </div>
       <div className="min-w-0">
-        <h2 className="flex items-center gap-2 font-titulo text-xl font-extrabold">
+        <h2 className="flex items-center justify-center gap-2 font-titulo text-xl font-extrabold">
           <HeartHandshake className="size-6 text-(--acento-texto)" aria-hidden="true" /> A quién ayudas
         </h2>
         <p className="mt-2 leading-relaxed whitespace-pre-line text-tinta/80">
           {descripcion || 'Quien organiza todavía no ha escrito la descripción de esta causa.'}
         </p>
-        <ul className="mt-5 flex flex-wrap gap-2.5">
+        <ul className="mt-5 flex flex-wrap justify-center gap-2.5">
           {cifras.map(({ icono: Icono, valor, texto }) => (
             <li
               key={texto}
-              className="flex flex-1 items-center gap-2.5 rounded-2xl bg-(--acento)/15 px-3.5 py-2.5 whitespace-nowrap"
+              className="flex flex-1 items-center justify-center gap-2.5 rounded-2xl bg-(--acento)/15 px-3.5 py-2.5 whitespace-nowrap"
             >
               <Icono className="size-5 text-(--acento-texto)" aria-hidden="true" />
               <span className="text-xs text-tinta/75">

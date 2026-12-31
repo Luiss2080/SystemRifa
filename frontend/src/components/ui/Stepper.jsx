@@ -14,7 +14,7 @@ export function StepIndicator({ steps = [], currentStep = 0 }) {
           <li
             key={label}
             aria-current={activo ? 'step' : undefined}
-            className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition duration-300 ${
+            className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 transition duration-300 ${
               activo
                 ? 'border-(--acento) bg-(--acento) text-(--sobre-acento) shadow-lg shadow-tinta/15'
                 : hecho
@@ -30,8 +30,8 @@ export function StepIndicator({ steps = [], currentStep = 0 }) {
               {hecho ? <Check className="size-4" /> : i + 1}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-xs font-extrabold">{label}</p>
-              {hint && <p className="truncate text-[11px] opacity-85">{hint}</p>}
+              <p className="text-xs leading-tight font-extrabold">{label}</p>
+              {hint && <p className="text-[11px] leading-tight opacity-85">{hint}</p>}
             </div>
           </li>
         );

@@ -18,7 +18,8 @@ const CONTACTO = {
   horario: { semana: [8, 18], sabado: null, domingo: null },
   facebook: '',
   instagram: 'https://www.instagram.com/prueba',
-  tiktok: ''
+  tiktok: '',
+  x: 'https://x.com/prueba'
 };
 const ANUNCIO = {
   texto: 'Rifa nueva esta semana',

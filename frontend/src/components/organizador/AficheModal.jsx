@@ -3,7 +3,7 @@ import { Check, Download, Image, Printer } from 'lucide-react';
 import { dibujoPremio } from '../../datos/premios.js';
 import { dibujarAfiche, ESTILOS, FORMATOS, imprimirAfiche } from '../../utils/afiche.js';
 import { descargar } from '../../utils/calendario.js';
-import { formatearBs, formatearFechaCorta } from '../../utils/format.js';
+import { formatearBsCorto, formatearFechaCorta } from '../../utils/format.js';
 import { Button } from '../ui/Button.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { Select } from '../ui/Select.jsx';
@@ -36,7 +36,7 @@ export function AficheModal({ rifa, onClose }) {
       datos: {
         principal,
         otros: rifa.premios.filter((p) => p.premioId !== premioId).map((p) => p.nombre),
-        precio: formatearBs(rifa.precioTicket).replace('.00', ''),
+        precio: formatearBsCorto(rifa.precioTicket),
         fecha: `Hasta el ${formatearFechaCorta(rifa.fechaFin)}`,
         causa: rifa.causa?.nombre,
         enlace: `${window.location.origin}/rifas/${rifa.rifaId}`,

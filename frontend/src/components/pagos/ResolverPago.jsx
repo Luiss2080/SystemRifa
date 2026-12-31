@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { Gift, Hash, UserRound, Wallet, X } from 'lucide-react';
 import { verificarPagoAdminApi } from '../../features/panel/panelApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
 import { formatearBs, nombrePersona } from '../../utils/format.js';
@@ -15,20 +15,19 @@ const MOTIVOS = [
   'La referencia ya se usó en otro pago.',
 ];
 
-function ResumenPago({ pago }) {
+/** Lo que se ve del pago en el panel de color. */
+const datosPago = (pago) => [
+  [Wallet, 'Monto', formatearBs(pago.monto)],
+  [UserRound, 'Participante', nombrePersona(pago.usuario)],
+  [Gift, 'Rifa', pago.rifa?.nombre],
+  [Hash, 'Referencia', pago.referencia || 'Sin referencia'],
+];
+
+function NumerosPago({ pago }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-(--acento)/10 p-3">
-      <div className="min-w-0">
-        <p className="text-sm font-extrabold">{nombrePersona(pago.usuario)}</p>
-        <p className="text-xs text-tinta/70">{pago.rifa?.nombre}</p>
-        <Numeros tickets={pago.tickets} maximo={12} className="mt-1.5" />
-      </div>
-      <p className="text-right">
-        <strong className="block font-titulo text-xl font-extrabold tabular-nums">
-          {formatearBs(pago.monto)}
-        </strong>
-        <span className="text-xs text-tinta/70">{pago.referencia || 'Sin referencia'}</span>
-      </p>
+    <div className="rounded-2xl bg-(--acento)/10 p-3 text-center">
+      <p className="mb-1.5 text-xs font-bold text-tinta/70">Números de este pago</p>
+      <Numeros tickets={pago.tickets} maximo={12} className="justify-center" />
     </div>
   );
 }
@@ -51,12 +50,13 @@ export function ConfirmarPago({ pago, onClose }) {
       onConfirm={confirmar}
       loading={ocupado}
       variant="primary"
+      datos={datosPago(pago)}
       title={`¿Confirmar el pago n.º ${pago.pagoId}?`}
       message="Los números quedarán vendidos y la persona recibirá un aviso."
       confirmText="Confirmar pago"
     >
       <div className="mt-3">
-        <ResumenPago pago={pago} />
+        <NumerosPago pago={pago} />
       </div>
     </ConfirmModal>
   );
@@ -85,6 +85,7 @@ export function RechazarPago({ pago, onClose }) {
       title={`Rechazar el pago n.º ${pago.pagoId}`}
       description="Los números se liberan y la persona recibe el motivo."
       badge="Rechazo"
+      datos={datosPago(pago)}
       icon={X}
       tone="danger"
       maxWidth="max-w-xl"
@@ -107,7 +108,7 @@ export function RechazarPago({ pago, onClose }) {
       }
     >
       <form id="rechazar-pago" onSubmit={rechazar} className="space-y-3">
-        <ResumenPago pago={pago} />
+        <NumerosPago pago={pago} />
         <div className="flex flex-wrap gap-1.5">
           {MOTIVOS.map((texto) => (
             <button

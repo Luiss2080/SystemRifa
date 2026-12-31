@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Eye, EyeOff, HandCoins, Newspaper, Plus } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, HandCoins, HeartHandshake, Newspaper, Plus } from 'lucide-react';
 import { columnasNovedades } from '../../components/novedades/columnas.jsx';
 import { EditorNovedad } from '../../components/novedades/EditorNovedad.jsx';
 import { PanelFilterBar, PanelHero, PanelKpiGrid } from '../../components/panel/PanelKit.jsx';
@@ -15,6 +14,10 @@ import { actualizarNovedad, eliminarNovedad, getNovedadesGestion } from '../../f
 import { getCausasPublicas } from '../../features/rifas/publicApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
 import { useTotales } from '../../hooks/useListado.js';
+import { useEstadoUrl } from '../../hooks/useEstadoUrl.js';
+import { todasLasPaginas } from '../../features/rifas/todasLasPaginas.js';
+import { parteDe } from '../../utils/format.js';
+import { FichaNovedad } from '../../components/novedades/FichaNovedad.jsx';
 
 const CLAVE = 'novedades-gestion';
 const POR_PAGINA = 8;
@@ -22,17 +25,18 @@ const INICIAL = { tipo: '', causa: '', estado: '' };
 const ESTADOS = ['PUBLICADA', 'OCULTA'];
 
 export function NovedadesPanelPage() {
-  const navigate = useNavigate();
   const { esAdmin } = useAuth();
-  const [filtros, setFiltros] = useState(INICIAL);
+  const [filtros, setFiltros] = useEstadoUrl(INICIAL);
   const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(POR_PAGINA);
+  const [viendo, setViendo] = useState(null);
   const [editando, setEditando] = useState(null);
   const [aEliminar, setAEliminar] = useState(null);
   const [ocupado, ejecutar] = useAccion([['novedades'], [CLAVE]]);
 
   const params = {
     page: pagina,
-    limit: POR_PAGINA,
+    limit: porPagina,
     ...Object.fromEntries(Object.entries(filtros).filter(([, valor]) => valor)),
   };
   const { data, isPending, isError, refetch } = useQuery({
@@ -74,11 +78,20 @@ export function NovedadesPanelPage() {
     if (data.items.length === 1 && pagina > 1) setPagina(pagina - 1);
   }
 
+  const columnas = columnasNovedades({
+    esAdmin,
+    ocupado,
+    onAlternar: alternar,
+    onVer: setViendo,
+    onEditar: (n) => setEditando({ id: n.novedadId }),
+    onEliminar: setAEliminar,
+  });
+  const cantidadEntregas = entregas.data?.pagination.total ?? 0;
+
   return (
     <>
       <PanelHero
         icon={Newspaper}
-        sobre="Campañas"
         title="Novedades y"
         resalte="evidencias"
         subtitle={
@@ -92,38 +105,31 @@ export function NovedadesPanelPage() {
       />
       <PanelKpiGrid
         items={[
-          {
-            label: 'Novedades',
-            value: total,
-            icon: Newspaper,
-            trendText: esAdmin ? 'De todos los autores' : 'Escritas por ti',
-          },
-          {
-            label: 'Publicadas',
-            value: totales.PUBLICADA,
-            parte: total ? totales.PUBLICADA / total : 0,
-            icon: Eye,
-            trendText: 'Se ven en la web',
-          },
-          { label: 'Ocultas', value: totales.OCULTA, icon: EyeOff, trendText: 'Solo en el panel' },
-          {
-            label: 'Entregas',
-            value: entregas.data?.pagination.total ?? 0,
-            icon: HandCoins,
-            trendText: 'Con ayuda entregada',
-          },
+          { label: 'Novedades', value: total, icon: Newspaper, trendText: esAdmin ? 'De todos los autores' : 'Escritas por ti', texto: 'Avances, entregas y anuncios' },
+          { label: 'Publicadas', value: totales.PUBLICADA, icon: Eye, trendText: `de ${total} novedades`, texto: 'Se ven en la web', parte: parteDe(totales.PUBLICADA, total) },
+          { label: 'Ocultas', value: totales.OCULTA, icon: EyeOff, trendText: `de ${total} novedades`, texto: 'Solo en el panel', parte: parteDe(totales.OCULTA, total) },
+          { label: 'Entregas', value: cantidadEntregas, icon: HandCoins, trendText: `de ${total} novedades`, texto: 'Con ayuda entregada', parte: parteDe(cantidadEntregas, total) },
         ]}
       />
       <PanelFilterBar
+        conteos={totales}
+        csv={{
+          nombre: 'novedades',
+          columnas,
+          filas: () => todasLasPaginas((p) => getNovedadesGestion({ ...params, ...p })),
+        }}
         hasActiveFilters={Object.values(filtros).some(Boolean)}
         onResetFilters={() => aplicar(INICIAL)}
         selects={[
+          {
+            ...lista('Estado', 'estado', 'Todas', [
+              { value: 'PUBLICADA', label: 'Publicadas' },
+              { value: 'OCULTA', label: 'Ocultas' },
+            ]),
+            pestana: true,
+          },
           lista('Tipo', 'tipo', 'Todos', TIPOS_NOVEDAD.map(({ id, texto }) => ({ value: id, label: texto }))),
           lista('Causa', 'causa', 'Todas', (causas.data?.items ?? []).map((c) => ({ value: c.causaId, label: c.nombre }))),
-          lista('Estado', 'estado', 'Todas', [
-            { value: 'PUBLICADA', label: 'Publicadas' },
-            { value: 'OCULTA', label: 'Ocultas' },
-          ]),
         ]}
       />
       {isError ? (
@@ -133,21 +139,18 @@ export function NovedadesPanelPage() {
           title="Listado de novedades"
           subtitle="De la más reciente a la más antigua"
           icon={Newspaper}
-          columns={columnasNovedades({
-            esAdmin,
-            ocupado,
-            onAlternar: alternar,
-            onVer: (n) => navigate(`/novedades?ver=${n.novedadId}`),
-            onEditar: (n) => setEditando({ id: n.novedadId }),
-            onEliminar: setAEliminar,
-          })}
+          columns={columnas}
           data={data?.items}
           loading={isPending}
           rowKey="novedadId"
           page={pagina}
           totalPages={data?.pagination.totalPages}
           total={data?.pagination.total}
-          pageSize={POR_PAGINA}
+          pageSize={porPagina}
+          onPageSizeChange={(cantidad) => {
+            setPorPagina(cantidad);
+            setPagina(1);
+          }}
           onPageChange={setPagina}
           itemLabel="novedades"
           emptyTitle="No hay novedades"
@@ -155,6 +158,16 @@ export function NovedadesPanelPage() {
         />
       )}
 
+      {viendo && (
+        <FichaNovedad
+          novedad={viendo}
+          onClose={() => setViendo(null)}
+          onEditar={() => {
+            setEditando({ id: viendo.novedadId });
+            setViendo(null);
+          }}
+        />
+      )}
       {editando && <EditorNovedad id={editando.id} onClose={() => setEditando(null)} />}
       <ConfirmModal
         open={Boolean(aEliminar)}
@@ -164,6 +177,11 @@ export function NovedadesPanelPage() {
         title="Eliminar novedad"
         message={`Se eliminará «${aEliminar?.titulo}» con su foto. No se puede deshacer; si solo quieres retirarla de la web, ocúltala.`}
         confirmText="Eliminar novedad"
+        datos={[
+          [Newspaper, 'Novedad', aEliminar?.titulo],
+          [HeartHandshake, 'Causa', aEliminar?.causa?.nombre ?? 'General'],
+          [Eye, 'En la web', aEliminar?.publicada ? 'Publicada' : 'Oculta'],
+        ]}
       />
     </>
   );

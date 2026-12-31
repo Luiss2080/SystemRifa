@@ -9,7 +9,7 @@ export const VARIABLES = {
   observacion: ['Observación', 'Falta la foto del premio'],
   numeros: ['Números', '12, 24, 77'],
   minutos: ['Minutos', '15'],
-  monto: ['Monto', '50.00'],
+  monto: ['Monto', '50,00'],
   motivo: ['Motivo', 'La referencia no coincide'],
   numeroGanador: ['Número ganador', '77'],
   premio: ['Premio', 'Bicicleta montañera'],

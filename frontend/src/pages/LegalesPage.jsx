@@ -45,7 +45,7 @@ export function LegalesPage() {
         texto="Privacidad, términos, premios y almacenamiento, en frases cortas."
       />
       <section className="tono-petroleo seccion">
-        <p className="revelar flex items-start gap-3 rounded-2xl bg-ambar p-4 text-sm font-semibold text-tinta shadow-lg shadow-tinta/10">
+        <p className="revelar flex flex-col items-center gap-2 rounded-2xl bg-ambar p-4 text-sm font-semibold text-tinta shadow-lg shadow-tinta/10">
           <FileWarning className="size-6 shrink-0" aria-hidden="true" />
           <span>
             <strong className="font-extrabold">Borrador por revisar.</strong> Explica cómo funciona hoy
@@ -103,7 +103,7 @@ function Documento({ id, titulo, resumen, icono: Icono, acento, apartados, porDe
       id={id}
       className={`revelar scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-lg shadow-tinta/10 ${acento}`}
     >
-      <header className="relative flex items-center gap-4 overflow-hidden bg-(--acento) px-5 py-4 text-(--sobre-acento) sm:px-6">
+      <header className="relative flex flex-col items-center gap-2 overflow-hidden bg-(--acento) px-5 py-4 text-(--sobre-acento) sm:px-6">
         <Icono className="absolute -right-4 -bottom-8 size-32 rotate-12 opacity-20" aria-hidden="true" />
         <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-(--acento-texto)">
           <Icono className="size-6" aria-hidden="true" />
@@ -113,11 +113,11 @@ function Documento({ id, titulo, resumen, icono: Icono, acento, apartados, porDe
           <p className="text-sm font-semibold">{resumen}</p>
         </div>
       </header>
-      <div className="grid gap-x-8 gap-y-5 p-5 sm:p-6 md:grid-cols-2">
+      <div className="grid gap-4 p-5 sm:p-6 md:grid-cols-2">
         {apartados.map((apartado) => (
-          <section key={apartado.titulo}>
+          <section key={apartado.titulo} className="rounded-2xl bg-(--acento)/8 p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
             <h3 className="font-extrabold">{apartado.titulo}</h3>
-            <ul className="mt-2 space-y-2 text-sm text-tinta/80">
+            <ul className="mt-2 space-y-2 text-left text-sm text-tinta/80">
               {apartado.puntos.map((punto) => (
                 <li key={punto} className="flex gap-2">
                   <Check className="mt-0.5 size-4 shrink-0 text-(--acento-texto)" aria-hidden="true" />
@@ -131,10 +131,10 @@ function Documento({ id, titulo, resumen, icono: Icono, acento, apartados, porDe
           <section
             className={`rounded-2xl border-2 border-dashed border-(--acento) bg-(--acento)/10 p-4 ${apartados.length % 2 ? '' : 'md:col-span-full'}`}
           >
-            <h3 className="flex items-center gap-2 font-extrabold">
+            <h3 className="flex items-center justify-center gap-2 font-extrabold">
               <PencilRuler className="size-4 text-(--acento-texto)" aria-hidden="true" /> Falta definir
             </h3>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-tinta/80">
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-left text-sm text-tinta/80">
               {porDefinir.map((punto) => (
                 <li key={punto}>{punto}</li>
               ))}

@@ -11,7 +11,7 @@ export function Cifras({ items }) {
         <li
           key={texto}
           style={{ '--i': i }}
-          className={`revelar group flex items-center gap-3 rounded-3xl bg-(--acento) p-4 text-(--sobre-acento) shadow-lg shadow-tinta/15 transition duration-300 hover:-translate-y-1 max-sm:flex-col max-sm:text-center ${ACENTOS[i % 3]}`}
+          className={`revelar group flex flex-col items-center gap-2.5 rounded-3xl bg-(--acento) p-4 text-(--sobre-acento) shadow-lg shadow-tinta/15 transition duration-300 hover:-translate-y-1 text-center ${ACENTOS[i % 3]}`}
         >
           <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-(--acento-texto) transition duration-300 group-hover:-rotate-6">
             <Icono className="size-6" aria-hidden="true" />

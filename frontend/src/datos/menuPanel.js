@@ -157,8 +157,8 @@ const TITULOS_WEB = {
 
 /** Módulo que corresponde a una ruta, con el nombre y color de su sección. */
 export function moduloDe(ruta) {
-  const candidatos = SECCIONES.flatMap(({ titulo, color, modulos }) =>
-    modulos.map((m) => ({ ...m, seccion: titulo, color }))
+  const candidatos = SECCIONES.flatMap(({ titulo, subtitulo, color, modulos }) =>
+    modulos.map((m) => ({ ...m, seccion: titulo, tema: subtitulo, color }))
   ).filter(({ to }) => ruta === to || ruta.startsWith(`${to}/`));
   if (ruta.startsWith('/causas/')) return { ...OTRAS, texto: 'Causa solidaria' };
   if (ruta.startsWith('/rifas/')) {

@@ -35,13 +35,13 @@ export function GranCuenta({ rifa }) {
         )}
       </div>
 
-      <div className="revelar entra-derecha flex flex-col items-start justify-center gap-4 px-4 py-8 max-lg:items-center max-lg:text-center lg:py-12 lg:pr-8 lg:pl-6">
+      <div className="revelar entra-derecha flex flex-col items-center justify-center gap-4 px-4 py-8 text-center lg:py-12 lg:pr-8 lg:pl-6">
         <Etiqueta icon={Timer}>La próxima en cerrar</Etiqueta>
         <h2 className="font-titulo text-3xl leading-tight font-extrabold tracking-tight text-balance uppercase sm:text-4xl lg:text-5xl">
           {premio?.nombre ?? rifa.nombre}
         </h2>
         <Reloj hasta={rifa.fechaFin} />
-        <div className="flex flex-wrap gap-3 max-lg:justify-center">
+        <div className="flex flex-wrap justify-center gap-3">
           <Button to={`/rifas/${rifa.rifaId}`} size="lg">
             Elegir por {formatearBs(rifa.precioTicket)} <ArrowRight />
           </Button>

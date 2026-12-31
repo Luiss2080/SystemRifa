@@ -97,7 +97,7 @@ export function CambiarClave() {
           </p>
           <Button
             type="submit"
-            className="mt-auto self-end"
+            className="mt-auto self-center"
             loading={cambiar.isPending}
             disabled={!lista}
           >

@@ -131,7 +131,7 @@ export function PortadaAcceso({ ruta }) {
       </div>
 
       <footer className="flex w-full max-w-3xl flex-col items-center gap-2.5 border-t border-white/20 pt-3.5">
-        <RedesAcceso claro />
+        <RedesAcceso />
         <p className="text-xs text-white/75">Rifas Solidarias, {contacto.ciudad}</p>
       </footer>
     </aside>

@@ -11,10 +11,19 @@ const TEMAS = [
   {
     id: 'rifas',
     boton: 'Ver rifas abiertas',
-    claves: ['rifa', 'premio', 'catalogo', 'dispon', 'abiert', 'ganar', 'barat', 'precio', 'cuesta'],
+    claves: ['rifa', 'premio', 'catalogo', 'dispon', 'abiert', 'ganar'],
     texto: 'Estas son las rifas abiertas que cierran antes. Entra a una para ver sus números libres.',
     rifas: true,
     enlace: { texto: 'Ver todo el catálogo', to: '/explorar' },
+  },
+  {
+    id: 'precios',
+    boton: 'Cuánto cuesta un número',
+    claves: ['precio', 'cuesta', 'cuestan', 'cuanto', 'barat', 'caro', 'costo', 'valor', 'vale'],
+    texto:
+      'Cada rifa fija el precio de su número y lo ves antes de reservar. Crear tu cuenta no cuesta nada. Estas son las que cierran antes.',
+    rifas: true,
+    enlace: { texto: 'Comparar precios', to: '/explorar' },
   },
   {
     id: 'reservar',
@@ -73,9 +82,23 @@ const TEMAS = [
     enlace: { texto: 'Ver las garantías', to: '/garantias' },
   },
   {
+    id: 'horario',
+    boton: 'Horario de atención',
+    claves: ['horario', 'que hora', 'atiend', 'atencion', 'abren', 'que dias', 'domingo', 'sabado'],
+    texto: 'Este es el horario del equipo. La web y yo atendemos a toda hora.',
+    enlace: { texto: 'Ver el horario completo', to: '/contacto' },
+  },
+  {
+    id: 'ubicacion',
+    boton: 'Dónde están',
+    claves: ['donde esta', 'donde queda', 'ubica', 'direccion', 'oficina', 'ciudad', 'de donde', 'mapa'],
+    texto: 'Las rifas y los sorteos se hacen en línea, así que participas desde donde estés.',
+    enlace: { texto: 'Cómo contactarnos', to: '/contacto' },
+  },
+  {
     id: 'contacto',
     boton: 'Hablar con una persona',
-    claves: ['contact', 'telefono', 'whatsapp', 'persona', 'humano', 'soporte', 'horario', 'reclam', 'problema'],
+    claves: ['contact', 'telefono', 'whatsapp', 'persona', 'humano', 'hablar', 'soporte', 'reclam', 'problema'],
     texto: 'Claro. Escríbenos por WhatsApp con el botón verde de esta esquina o mira los demás canales de atención.',
     enlace: { texto: 'Canales de contacto', to: '/contacto' },
   },
@@ -97,7 +120,7 @@ export function temaPorId(id) {
 }
 
 /** Palabras que aparecen en casi cualquier pregunta: valen menos que las propias de un tema. */
-const GENERICAS = new Set(['rifa', 'premio', 'numero', 'ticket', 'bolet', 'causa', 'cuenta']);
+const GENERICAS = new Set(['cuanto', 'valor', 'vale', 'rifa', 'premio', 'numero', 'ticket', 'bolet', 'causa', 'cuenta']);
 
 function puntuar(claves, texto) {
   return claves

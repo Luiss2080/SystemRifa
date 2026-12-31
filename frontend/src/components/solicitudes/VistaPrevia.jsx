@@ -1,7 +1,7 @@
 import { Clock, Gift, HeartHandshake } from 'lucide-react';
 import { temaCausa } from '../../datos/causas.js';
 import { fotoCausa } from '../../datos/fotos.js';
-import { formatearBs } from '../../utils/format.js';
+import { formatearBs, formatearEntero } from '../../utils/format.js';
 import { duracion, recaudacionMaxima } from './formulario.js';
 
 const MUESTRA = 24;
@@ -53,7 +53,7 @@ export function VistaPrevia({ form, causa }) {
         </div>
         {cantidad > muestra && (
           <p className="text-center text-xs font-semibold text-tinta/65">
-            y {(cantidad - muestra).toLocaleString('en-US')} números más
+            y {formatearEntero(cantidad - muestra)} números más
           </p>
         )}
         <dl className="grid grid-cols-2 gap-2 text-center">

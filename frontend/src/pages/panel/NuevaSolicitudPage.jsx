@@ -99,12 +99,11 @@ export function NuevaSolicitudPage() {
     <>
       <PanelHero
         icon={FilePlus2}
-        sobre="Campañas"
         title="Propón una"
         resalte="nueva rifa"
         subtitle="Completa tres pasos y mira cómo quedará publicada."
         actions={
-          <Button to="/solicitudes/mias" variant="vidrio" size="sm">
+          <Button to="/solicitudes/mias" variant="amber">
             <FolderKanban /> Mis solicitudes
           </Button>
         }
@@ -169,7 +168,7 @@ export function NuevaSolicitudPage() {
                 </>
               )}
             </div>
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-tinta/10 pt-4">
+            <div className="mt-4 flex items-center justify-center gap-2.5 border-t border-tinta/10 pt-4">
               <Button
                 variant="secondary"
                 onClick={() => (paso ? irA(paso - 1) : navigate('/solicitudes/mias'))}

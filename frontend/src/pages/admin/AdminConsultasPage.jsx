@@ -12,12 +12,15 @@ import { ESTADOS, MOTIVOS } from '../../datos/consultas.js';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { getConsultasApi, getResumenConsultasApi } from '../../features/atencion/atencionApi.js';
 import { useMedia } from '../../hooks/useMedia.js';
+import { useEstadoUrl } from '../../hooks/useEstadoUrl.js';
+import { todasLasPaginas } from '../../features/rifas/todasLasPaginas.js';
+import { formatearFecha, parteDe } from '../../utils/format.js';
 
 const POR_PAGINA = 7;
-const INICIAL = { estado: '', motivo: '', orden: 'recientes' };
+const INICIAL = { estado: '', motivo: '', orden: 'recientes', texto: '' };
 const OPCIONES = {
   estado: [
-    { value: '', label: 'Todos los estados' },
+    { value: '', label: 'Todas' },
     ...ESTADOS.map(({ id, texto }) => ({ value: id, label: texto })),
   ],
   motivo: [
@@ -30,13 +33,25 @@ const OPCIONES = {
   ],
 };
 
+const nombreDe = (lista, id) => lista.find((x) => x.id === id)?.texto ?? id;
+const CSV = [
+  { label: 'Consulta', csv: (c) => c.consultaId },
+  { label: 'Nombre', csv: (c) => c.nombre },
+  { label: 'Contacto', csv: (c) => c.contacto },
+  { label: 'Motivo', csv: (c) => nombreDe(MOTIVOS, c.motivo) },
+  { label: 'Mensaje', csv: (c) => c.mensaje },
+  { label: 'Estado', csv: (c) => nombreDe(ESTADOS, c.estado) },
+  { label: 'Recibida', csv: (c) => formatearFecha(c.creadoEn) },
+];
+
 /** Bandeja de consultas: la lista a un lado y la consulta abierta al otro. */
 export function AdminConsultasPage() {
   const { tienePermiso } = useAuth();
   const ancha = useMedia('(min-width: 64rem)');
-  const [filtros, setFiltros] = useState(INICIAL);
-  const [texto, setTexto] = useState('');
-  const [busqueda, setBusqueda] = useState('');
+  const [filtros, setFiltros] = useEstadoUrl(INICIAL);
+  const { texto } = filtros;
+  const [busqueda, setBusqueda] = useState(texto);
+  const [porPagina, setPorPagina] = useState(POR_PAGINA);
   const [page, setPage] = useState(1);
   const [elegida, setElegida] = useState(null);
 
@@ -51,7 +66,7 @@ export function AdminConsultasPage() {
 
   const params = {
     page,
-    limit: POR_PAGINA,
+    limit: porPagina,
     orden: filtros.orden,
     ...(filtros.estado && { estado: filtros.estado }),
     ...(filtros.motivo && { motivo: filtros.motivo }),
@@ -73,7 +88,10 @@ export function AdminConsultasPage() {
   const visible = abierta ?? (ancha ? consultas[0] : undefined);
   const { NUEVA = 0, EN_PROCESO = 0, RESUELTA = 0 } = resumen?.porEstado ?? {};
   const todas = resumen?.total ?? 0;
-  const desde = (page - 1) * POR_PAGINA;
+  const desde = (page - 1) * porPagina;
+
+  const exportarConsultas = () =>
+    todasLasPaginas((p) => getConsultasApi({ ...params, ...p }));
 
   // Al resolver la última consulta de una página, vuelve a la anterior.
   useEffect(() => {
@@ -94,13 +112,12 @@ export function AdminConsultasPage() {
     <>
       <PanelHero
         icon={MessageSquareText}
-        sobre="Operaciones"
         title="Bandeja de"
         resalte="consultas"
         subtitle="Lee lo que escriben desde Contacto, responde por WhatsApp o correo y deja notas."
         actions={
           tienePermiso('ajustes', 'administrar') && (
-            <Button to="/admin/ajustes" variant="vidrio" size="sm">
+            <Button to="/admin/ajustes" variant="secondary" size="sm">
               <Settings2 /> Datos de contacto
             </Button>
           )
@@ -108,23 +125,24 @@ export function AdminConsultasPage() {
       />
       <PanelKpiGrid
         items={[
-          { label: 'Nuevas', value: NUEVA, icon: CircleDot, accent: 'ambar', trendText: NUEVA ? 'Esperan respuesta' : 'Todo al día' },
-          { label: 'En proceso', value: EN_PROCESO, icon: Hourglass, accent: 'petroleo', trendText: 'Ya las atiende alguien' },
-          { label: 'Resueltas', value: RESUELTA, icon: CheckCheck, accent: 'verde', trendText: 'Consultas cerradas' },
-          { label: 'Recibidas', value: todas, parte: todas ? RESUELTA / todas : 0, accent: 'petroleo', trendText: 'Avance de respuesta' },
+          { label: 'Nuevas', value: NUEVA, icon: CircleDot, accent: 'ambar', trendText: NUEVA ? 'Esperan respuesta' : 'Todo al día', texto: 'Nadie las abrió todavía', parte: parteDe(NUEVA, todas) },
+          { label: 'En proceso', value: EN_PROCESO, icon: Hourglass, accent: 'petroleo', trendText: 'En conversación', texto: 'Ya las atiende alguien', parte: parteDe(EN_PROCESO, todas) },
+          { label: 'Resueltas', value: RESUELTA, icon: CheckCheck, accent: 'verde', trendText: 'Consultas cerradas', texto: 'Parte de lo recibido', parte: parteDe(RESUELTA, todas) },
+          { label: 'Recibidas', value: todas, icon: Inbox, accent: 'petroleo', trendText: `Atendidas: ${EN_PROCESO + RESUELTA}`, texto: 'Ya salieron de la bandeja', parte: parteDe(EN_PROCESO + RESUELTA, todas) },
         ]}
       />
       <PanelFilterBar
         searchValue={texto}
-        onSearchChange={setTexto}
+        onSearchChange={(valor) => setFiltros((f) => ({ ...f, texto: valor }))}
+        conteos={{ '': todas, NUEVA, EN_PROCESO, RESUELTA }}
+        csv={{ nombre: 'consultas', columnas: CSV, filas: exportarConsultas }}
         searchPlaceholder="Buscar por nombre, contacto o mensaje"
         hasActiveFilters={Boolean(texto || filtros.estado || filtros.motivo || filtros.orden !== INICIAL.orden)}
         onResetFilters={() => {
-          setTexto('');
           setFiltros(INICIAL);
           setPage(1);
         }}
-        selects={[filtro('Estado', 'estado'), filtro('Motivo', 'motivo'), filtro('Ordenar por', 'orden')]}
+        selects={[{ ...filtro('Estado', 'estado'), pestana: true }, filtro('Motivo', 'motivo'), filtro('Ordenar por', 'orden')]}
       />
 
       {isError && <ErrorState onRetry={refetch} />}
@@ -149,8 +167,7 @@ export function AdminConsultasPage() {
               elegida={visible?.consultaId}
               onElegir={setElegida}
             />
-            {totalPages > 1 && (
-              <PaginationCard
+            <PaginationCard
                 page={page}
                 totalPages={totalPages}
                 total={total}
@@ -159,8 +176,12 @@ export function AdminConsultasPage() {
                 onPageChange={setPage}
                 itemLabel="consultas"
                 className="mt-3 rounded-xl"
+                pageSize={porPagina}
+                onPageSizeChange={(cantidad) => {
+                  setPorPagina(cantidad);
+                  setPage(1);
+                }}
               />
-            )}
           </PanelCard>
           {ancha && visible && (
             <PanelCard

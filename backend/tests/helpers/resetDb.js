@@ -25,14 +25,20 @@ export async function resetDb() {
   `;
 
   if (tables.length > 0) {
-    await prisma.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 0');
-    try {
-      for (const { tableName } of tables) {
-        await prisma.$executeRawUnsafe(`TRUNCATE TABLE \`${tableName}\``);
-      }
-    } finally {
-      await prisma.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 1');
-    }
+    // La sesión sin claves foráneas vale solo para su conexión: la transacción asegura que sea la misma.
+    await prisma.$transaction(
+      async (conexion) => {
+        await conexion.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 0');
+        try {
+          for (const { tableName } of tables) {
+            await conexion.$executeRawUnsafe(`TRUNCATE TABLE \`${tableName}\``);
+          }
+        } finally {
+          await conexion.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 1');
+        }
+      },
+      { timeout: 20_000 }
+    );
   }
 
   await runSeed(prisma);

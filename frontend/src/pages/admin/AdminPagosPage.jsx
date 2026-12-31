@@ -25,18 +25,19 @@ import {
   RowActionButton,
   RowActions,
 } from '../../components/panel/PanelKit.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
+import { Badge, textoEstado } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { ErrorState } from '../../components/ui/Feedback.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { getPagosAdminApi } from '../../features/panel/panelApi.js';
 import { useListado, useTotales } from '../../hooks/useListado.js';
-import { formatearBs, formatearFecha, nombrePersona } from '../../utils/format.js';
+import { formatearBs, formatearFecha, nombrePersona, formatearMonto, parteDe } from '../../utils/format.js';
 import { metodoPago } from '../../datos/pagos.js';
+import { Identidad } from '../../components/ui/Identidad.jsx';
 
 const ESTADOS = [
-  { value: '', label: 'Todos los estados' },
+  { value: '', label: 'Todos' },
   { value: 'PENDIENTE', label: 'Por verificar' },
   { value: 'CONFIRMADO', label: 'Confirmados' },
   { value: 'RECHAZADO', label: 'Rechazados' },
@@ -58,14 +59,15 @@ const campos = (p) => [
 export function AdminPagosPage() {
   const { esAdmin } = useAuth();
   const [ventana, setVentana] = useState(null);
-  const { consulta, filas, total, filtros, paginacion } = useListado({
+  const { consulta, filas, total, filtros, paginacion, exportar } = useListado({
     clave: 'admin-pagos',
     consultar: getPagosAdminApi,
     campos,
     estados: ESTADOS,
     ordenes: ORDENES,
   });
-  const { PENDIENTE, CONFIRMADO, RECHAZADO } = useTotales('admin-pagos', getPagosAdminApi, CODIGOS);
+  const totales = useTotales('admin-pagos', getPagosAdminApi, CODIGOS);
+  const { PENDIENTE, CONFIRMADO, RECHAZADO } = totales;
   const todos = PENDIENTE + CONFIRMADO + RECHAZADO;
   const abrir = (tipo, pago) => setVentana({ tipo, pago });
   const cerrar = () => setVentana(null);
@@ -75,17 +77,14 @@ export function AdminPagosPage() {
       key: 'participante',
       label: 'Participante',
       icon: User,
-      render: (p) => (
-        <>
-          <p className="font-extrabold">{nombrePersona(p.usuario)}</p>
-          <p className="text-xs text-tinta/65">@{p.usuario?.alias}</p>
-        </>
-      ),
+      csv: (p) => nombrePersona(p.usuario),
+      render: (p) => <Identidad persona={nombrePersona(p.usuario)} apoyo={`@${p.usuario?.alias}`} ancho="sm" />,
     },
     {
       key: 'rifa',
       label: 'Rifa y números',
       icon: Gift,
+      csv: (p) => `${p.rifa?.nombre}: ${p.tickets.map((t) => t.numeroTicket).join(', ')}`,
       render: (p) => (
         <>
           <p className="font-semibold">{p.rifa?.nombre}</p>
@@ -97,6 +96,7 @@ export function AdminPagosPage() {
       key: 'monto',
       label: 'Monto',
       icon: Banknote,
+      csv: (p) => formatearMonto(p.monto),
       render: (p) => (
         <strong className="text-base whitespace-nowrap tabular-nums">{formatearBs(p.monto)}</strong>
       ),
@@ -105,6 +105,7 @@ export function AdminPagosPage() {
       key: 'referencia',
       label: 'Referencia',
       icon: Hash,
+      csv: (p) => `${metodoPago(p.metodo).nombre} ${p.referencia ?? ''}`.trim(),
       render: (p) => (
         <>
           <p className="font-bold">{p.referencia || 'Sin referencia'}</p>
@@ -116,12 +117,14 @@ export function AdminPagosPage() {
       key: 'fecha',
       label: 'Fecha',
       icon: CalendarDays,
+      csv: (p) => formatearFecha(p.fecha),
       render: (p) => <span className="text-xs whitespace-nowrap">{formatearFecha(p.fecha)}</span>,
     },
     {
       key: 'estado',
       label: 'Estado',
       icon: CheckCircle2,
+      csv: (p) => textoEstado(p.estado),
       render: (p) => <Badge estado={p.estado} />,
     },
     {
@@ -161,13 +164,12 @@ export function AdminPagosPage() {
     <>
       <PanelHero
         icon={CreditCard}
-        sobre="Operaciones"
         title="Verificación de"
         resalte="pagos"
         subtitle="Al confirmar un pago sus números quedan vendidos; al rechazarlo vuelven a estar libres."
         actions={
           esAdmin && (
-            <Button to="/admin/auditoria" variant="vidrio" size="sm">
+            <Button to="/admin/auditoria" variant="secondary" size="sm">
               <History /> Ver auditoría
             </Button>
           )
@@ -175,37 +177,18 @@ export function AdminPagosPage() {
       />
       <PanelKpiGrid
         items={[
-          {
-            label: 'Por verificar',
-            value: PENDIENTE,
-            icon: Clock,
-            accent: 'ambar',
-            trendText: PENDIENTE ? 'Esperan tu revisión' : 'Todo al día',
-          },
-          {
-            label: 'Confirmados',
-            value: CONFIRMADO,
-            icon: CheckCircle2,
-            accent: 'verde',
-            trendText: 'Números vendidos',
-          },
-          {
-            label: 'Rechazados',
-            value: RECHAZADO,
-            icon: XCircle,
-            accent: 'rosa',
-            trendText: 'Números liberados',
-          },
-          {
-            label: 'Pagos registrados',
-            value: todos,
-            parte: todos ? CONFIRMADO / todos : 0,
-            accent: 'petroleo',
-            trendText: 'Avance de confirmación',
-          },
+          { label: 'Por verificar', value: PENDIENTE, icon: Clock, accent: 'ambar', trendText: PENDIENTE ? 'Esperan tu revisión' : 'Todo al día', texto: 'Parte de lo registrado', parte: parteDe(PENDIENTE, todos) },
+          { label: 'Confirmados', value: CONFIRMADO, icon: CheckCircle2, accent: 'verde', trendText: 'Números vendidos', texto: 'Entran al sorteo', parte: parteDe(CONFIRMADO, todos) },
+          { label: 'Rechazados', value: RECHAZADO, icon: XCircle, accent: 'rosa', trendText: 'Números liberados', texto: 'Volvieron a estar libres', parte: parteDe(RECHAZADO, todos) },
+          { label: 'Pagos registrados', value: todos, icon: CreditCard, accent: 'petroleo', trendText: `Revisados: ${CONFIRMADO + RECHAZADO}`, texto: 'Ya tienen respuesta', parte: parteDe(CONFIRMADO + RECHAZADO, todos) },
         ]}
       />
-      <PanelFilterBar {...filtros} searchPlaceholder="Buscar por persona, rifa o referencia" />
+      <PanelFilterBar
+        {...filtros}
+        conteos={totales}
+        csv={exportar('pagos', columnas)}
+        searchPlaceholder="Buscar por persona, rifa o referencia"
+      />
       {consulta.isError ? (
         <ErrorState onRetry={consulta.refetch} />
       ) : (

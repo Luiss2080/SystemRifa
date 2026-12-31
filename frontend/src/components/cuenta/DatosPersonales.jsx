@@ -69,7 +69,7 @@ export function DatosPersonales() {
         />
         <Button
           type="submit"
-          className="mt-auto self-end"
+          className="mt-auto self-center"
           loading={guardar.isPending}
           disabled={sinCambios}
         >

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Eye,
   FilePlus2,
@@ -42,8 +43,9 @@ const SIGUE = {
 };
 
 export function MisSolicitudesPage() {
+  const navigate = useNavigate();
   const [detalle, setDetalle] = useState(null);
-  const { consulta, filas, total, filtros, paginacion } = useListado({
+  const { consulta, filas, total, filtros, paginacion, exportar } = useListado({
     clave: CLAVE,
     consultar: getMisSolicitudesApi,
     campos: camposSolicitud,
@@ -60,8 +62,9 @@ export function MisSolicitudesPage() {
       key: 'sigue',
       label: 'Qué sigue',
       icon: MessageSquareText,
+      csv: (s) => s.observacion || SIGUE[s.estado],
       render: (s) => (
-        <p className="mx-auto line-clamp-2 max-w-64 min-w-40 text-xs">
+        <p className="mx-auto line-clamp-2 max-w-52 min-w-36 text-xs">
           {s.observacion || SIGUE[s.estado]}
         </p>
       ),
@@ -79,9 +82,12 @@ export function MisSolicitudesPage() {
             onClick={() => setDetalle(s)}
           />
           {s.rifa && (
-            <Button to={`/organizador/rifas/${s.rifa.rifaId}`} size="sm">
-              <Settings2 /> Gestionar
-            </Button>
+            <RowActionButton
+              icon={Settings2}
+              title="Gestionar la rifa"
+              tone="primary"
+              onClick={() => navigate(`/organizador/rifas/${s.rifa.rifaId}`)}
+            />
           )}
         </RowActions>
       ),
@@ -92,7 +98,6 @@ export function MisSolicitudesPage() {
     <>
       <PanelHero
         icon={FolderKanban}
-        sobre="Campañas"
         title="Mis"
         resalte="solicitudes"
         subtitle="Sigue cada propuesta desde la revisión hasta que se convierte en rifa."
@@ -118,7 +123,12 @@ export function MisSolicitudesPage() {
       )}
       {!consulta.isError && !sinNada && (
         <>
-          <PanelFilterBar {...filtros} searchPlaceholder="Buscar por rifa, causa o referencia" />
+          <PanelFilterBar
+            {...filtros}
+            conteos={totales}
+            csv={exportar('mis-solicitudes', columnas)}
+            searchPlaceholder="Buscar por rifa, causa o referencia"
+          />
           <DataTable
             title="Propuestas enviadas"
             subtitle="Te avisamos en cada cambio"

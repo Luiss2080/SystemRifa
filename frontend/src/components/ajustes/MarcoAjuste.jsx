@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, RotateCcw, Save } from 'lucide-react';
+import { Eye, RotateCcw, Save, Undo2 } from 'lucide-react';
 import { PanelCard } from '../panel/Hero.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
@@ -25,12 +25,11 @@ export function MarcoAjuste({ formulario, icon, title, subtitle, accent, vistaPr
       >
         <form noValidate onSubmit={guardar} className="space-y-3.5">
           {children}
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-tinta/10 pt-3.5">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 border-t border-tinta/10 pt-3.5">
             {guardado && (
               <Button
                 variant="ghost"
                 size="sm"
-                className="mr-auto"
                 disabled={ocupado}
                 onClick={() => setConfirmando(true)}
               >
@@ -67,6 +66,7 @@ export function MarcoAjuste({ formulario, icon, title, subtitle, accent, vistaPr
         title="¿Restablecer esta sección?"
         message="Se borra lo que guardaste aquí y la web vuelve a los valores iniciales."
         confirmText="Restablecer"
+        datos={[[Undo2, 'Vuelve a', 'Los valores iniciales']]}
       />
     </div>
   );

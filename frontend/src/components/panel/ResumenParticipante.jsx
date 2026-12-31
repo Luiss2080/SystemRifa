@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Gift, HeartHandshake, Ticket, Trophy } from 'lucide-react';
 import { getCatalogoRifas, getMisTickets } from '../../features/rifas/publicApi.js';
-import { formatearBs, multiplicarMontoBs, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
+import { formatearBs, multiplicarMontoBs, parteDe, sumarMontosBs, tiempoRestante } from '../../utils/format.js';
 import { ResumenLogros } from '../logros/ResumenLogros.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { PanelKpiGrid } from './Kpi.jsx';
@@ -18,15 +18,19 @@ export function ResumenParticipante() {
   const pagados = tickets.filter(({ estado }) => estado === 'VENDIDO');
   const reservados = tickets.filter(({ estado }) => estado === 'RESERVADO');
   const aporte = sumarMontosBs(pagados.map((t) => multiplicarMontoBs(t.rifa.precioTicket, 1)));
+  const tomados = pagados.length + reservados.length;
+  const cuentaRifas = (lista) => new Set(lista.map((t) => t.rifaId)).size;
+  const misRifas = cuentaRifas(tickets);
+  const enJuego = cuentaRifas(tickets.filter((t) => t.rifa.estado !== 'FINALIZADA'));
 
   return (
     <>
       <PanelKpiGrid
         items={[
-          { label: 'Números confirmados', value: pagados.length, icon: Ticket, trendText: 'Entran al sorteo' },
-          { label: 'Reservas', value: reservados.length, icon: Clock, trendText: 'Falta pagar o verificar' },
-          { label: 'Rifas en juego', value: new Set(tickets.filter((t) => t.rifa.estado !== 'FINALIZADA').map((t) => t.rifaId)).size, icon: Trophy, trendText: 'Esperan su sorteo' },
-          { label: 'Tu aporte', value: formatearBs(aporte), icon: HeartHandshake, accent: 'verde', trendText: 'A causas solidarias' },
+          { label: 'Números confirmados', value: pagados.length, icon: Ticket, trendText: `de ${tomados} números`, texto: 'Entran al sorteo', parte: parteDe(pagados.length, tomados) },
+          { label: 'Reservas', value: reservados.length, icon: Clock, trendText: `de ${tomados} números`, texto: 'Falta pagar o verificar', parte: parteDe(reservados.length, tomados) },
+          { label: 'Rifas en juego', value: enJuego, icon: Trophy, trendText: `de ${misRifas} rifas`, texto: 'Esperan su sorteo', parte: parteDe(enJuego, misRifas) },
+          { label: 'Tu aporte', value: formatearBs(aporte), icon: HeartHandshake, accent: 'verde', trendText: 'Pagos confirmados', texto: 'A causas solidarias' },
         ]}
       />
       <ResumenLogros />
@@ -58,7 +62,7 @@ export function ResumenParticipante() {
             id: r.rifaId,
             icon: Gift,
             titulo: r.premios?.[0]?.nombre ?? r.nombre,
-            detalle: `${r.ticketsDisponibles} números libres · cierra: ${tiempoRestante(r.fechaFin)}`,
+            detalle: `${r.ticketsDisponibles} números libres · cierra en ${tiempoRestante(r.fechaFin)}`,
             extra: formatearBs(r.precioTicket),
             to: `/rifas/${r.rifaId}`,
           }))}

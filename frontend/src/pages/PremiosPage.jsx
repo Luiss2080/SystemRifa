@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Coins, Crown, Gem, Gift, HeartHandshake, Search, SearchX, Ticket, Trophy } from 'lucide-react';
 import { Llamado } from '../components/paginas/Llamado.jsx';
+import { InvitacionVitrina } from '../components/premios/InvitacionVitrina.jsx';
 import { ModalPremio } from '../components/premios/ModalPremio.jsx';
 import { TarjetaPremio } from '../components/premios/TarjetaPremio.jsx';
 import { Button } from '../components/ui/Button.jsx';
@@ -19,9 +20,9 @@ import { aCentavos, sinTildes } from '../utils/format.js';
 /** Tramos de valor en bolivianos: `desde` incluido y `hasta` sin incluir. */
 const TRAMOS = [
   { id: 'todos', texto: 'Todos', icon: Gift, desde: 0, hasta: Infinity },
-  { id: 'detalle', texto: 'Hasta Bs 1,000', icon: Coins, desde: 0, hasta: 1000 },
-  { id: 'medio', texto: 'Bs 1,000 a 3,000', icon: Gem, desde: 1000, hasta: 3000 },
-  { id: 'mayor', texto: 'Más de Bs 3,000', icon: Crown, desde: 3000, hasta: Infinity },
+  { id: 'detalle', texto: 'Hasta Bs 1.000', icon: Coins, desde: 0, hasta: 1000 },
+  { id: 'medio', texto: 'Bs 1.000 a 3.000', icon: Gem, desde: 1000, hasta: 3000 },
+  { id: 'mayor', texto: 'Más de Bs 3.000', icon: Crown, desde: 3000, hasta: Infinity },
 ];
 
 const COMPARAR = {
@@ -142,6 +143,9 @@ export function PremiosPage() {
                 onAbrir={() => setAbierto(premio)}
               />
             ))}
+            {visibles.length > 0 && (
+              <InvitacionVitrina ocupados={visibles.length + (visibles.length > 2 ? 3 : 0)} />
+            )}
           </div>
         </div>
       </section>

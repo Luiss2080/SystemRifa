@@ -53,7 +53,7 @@ export function MetaComun({ causas }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex justify-between gap-2 text-sm">
-                      <strong className="truncate font-extrabold">{causa.nombre}</strong>
+                      <strong className="line-clamp-2 leading-tight font-extrabold">{causa.nombre}</strong>
                       <strong className="shrink-0 tabular-nums">{formatearBs(causa.recaudado)}</strong>
                     </span>
                     <span className="mt-2 block h-2 overflow-hidden rounded-full bg-tinta/10">

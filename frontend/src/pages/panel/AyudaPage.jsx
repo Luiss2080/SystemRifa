@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ArrowRight, BookOpen, Keyboard, LifeBuoy, PenLine, SearchX } from 'lucide-react';
+import { ArrowRight, Clock, Keyboard, LifeBuoy, ListChecks, PenLine, SearchX } from 'lucide-react';
 import { Boli } from '../../components/asistente/Boli.jsx';
 import { FormularioConsulta } from '../../components/atencion/FormularioConsulta.jsx';
 import { MisConsultas } from '../../components/atencion/MisConsultas.jsx';
@@ -8,20 +8,21 @@ import { colorPanel } from '../../components/panel/colores.js';
 import { PanelCard, PanelFilterBar, PanelHero } from '../../components/panel/PanelKit.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/Feedback.jsx';
-import { Fichas } from '../../components/ui/Fichas.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { ATAJOS, GRUPOS, GUIAS } from '../../datos/ayuda.js';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { sinTildes } from '../../utils/format.js';
+import { useEstadoUrl } from '../../hooks/useEstadoUrl.js';
 
+const INICIAL = { grupo: 'todas', texto: '' };
 const grupoDe = (guia) => GRUPOS.find(({ id }) => id === guia.grupo);
 
 /** Centro de ayuda: guías según los permisos, atajos y consultas propias. */
 export function AyudaPage() {
   const { tieneAlgunPermiso } = useAuth();
   const { hash } = useLocation();
-  const [grupo, setGrupo] = useState('todas');
-  const [texto, setTexto] = useState('');
+  const [filtros, setFiltros] = useEstadoUrl(INICIAL);
+  const { grupo, texto } = filtros;
   const [guia, setGuia] = useState(null);
   const [escribiendo, setEscribiendo] = useState(false);
 
@@ -45,7 +46,6 @@ export function AyudaPage() {
     <>
       <PanelHero
         icon={LifeBuoy}
-        sobre="Mi cuenta"
         title="Centro de"
         resalte="ayuda"
         subtitle="Guías cortas de lo que puedes hacer con tu cuenta, paso a paso."
@@ -60,19 +60,20 @@ export function AyudaPage() {
 
       <PanelFilterBar
         searchValue={texto}
-        onSearchChange={setTexto}
-        searchPlaceholder="¿Qué necesitas hacer? Reservar, pagar, sorteo…"
-        rightActions={
-          fichas.length > 1 && (
-            <Fichas
-              etiqueta="Tema de las guías"
-              fichas={[{ id: 'todas', texto: 'Todas', icon: BookOpen, cantidad: propias.length }, ...fichas]}
-              activa={grupo}
-              onChange={setGrupo}
-              className="mx-0! shadow-none"
-            />
-          )
-        }
+        onSearchChange={(valor) => setFiltros((f) => ({ ...f, texto: valor }))}
+        searchPlaceholder="Reservar, pagar, sorteo…"
+        hasActiveFilters={Boolean(texto || grupo !== 'todas')}
+        onResetFilters={() => setFiltros(INICIAL)}
+        conteos={Object.fromEntries([['todas', propias.length], ...fichas.map((g) => [g.id, g.cantidad])])}
+        selects={[
+          {
+            label: 'Tema',
+            pestana: true,
+            value: grupo,
+            onChange: (valor) => setFiltros((f) => ({ ...f, grupo: valor })),
+            options: [{ value: 'todas', label: 'Todas' }, ...fichas.map((g) => ({ value: g.id, label: g.texto }))],
+          },
+        ]}
       />
 
       {visibles.length > 0 ? (
@@ -127,6 +128,10 @@ export function AyudaPage() {
         title="Cuéntanos qué necesitas"
         description="Queda guardada en tu cuenta para que sigas su estado."
         maxWidth="max-w-2xl"
+        datos={[
+          [Clock, 'Atención', 'Por orden de llegada'],
+          [LifeBuoy, 'Su estado', 'En «Mis consultas», aquí abajo'],
+        ]}
       >
         <FormularioConsulta motivoInicial="otro" />
       </Modal>
@@ -171,6 +176,8 @@ function VentanaGuia({ guia, onClose }) {
       title={guia?.titulo}
       description={guia?.resumen}
       maxWidth="max-w-lg"
+      tone={color === 'ambar' ? 'amber' : color === 'verde' ? 'verde' : 'emerald'}
+      datos={[[ListChecks, 'Pasos', guia?.pasos.length ?? 0]]}
       footer={
         <Button size="sm" to={guia?.enlace.to}>
           {guia?.enlace.texto} <ArrowRight />

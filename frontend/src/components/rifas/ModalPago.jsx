@@ -70,6 +70,27 @@ function Formulario({ reserva, onClose }) {
       title="Completa tu pago"
       description={nombre}
       icon={CreditCard}
+      lado={
+        <>
+          <p>
+            <span className="block text-xs font-semibold">Total a pagar</span>
+            <strong className="font-titulo text-3xl leading-none font-extrabold whitespace-nowrap">{total}</strong>
+          </p>
+          <ul aria-label="Tus números" className="flex flex-wrap justify-center gap-1.5">
+            {numeros.map((n) => (
+              <li
+                key={n}
+                className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-white px-2 font-titulo font-extrabold text-tinta tabular-nums shadow-sm"
+              >
+                {n}
+              </li>
+            ))}
+          </ul>
+          <div className="w-full rounded-2xl bg-white p-3 text-tinta">
+            <TiempoReserva hasta={reservadoHasta} />
+          </div>
+        </>
+      }
       tone="verde"
       maxWidth="max-w-3xl"
       closeOnBackdrop={!ocupado}
@@ -78,7 +99,6 @@ function Formulario({ reserva, onClose }) {
           <Button
             variant="secondary"
             size="sm"
-            className="mr-auto"
             loading={liberar.isPending}
             disabled={ocupado}
             onClick={() => liberar.mutate()}
@@ -94,30 +114,6 @@ function Formulario({ reserva, onClose }) {
         </>
       }
     >
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="flex flex-col gap-3">
-          <div className="rounded-2xl border border-ambar/50 bg-ambar/12 p-3.5">
-            <TiempoReserva hasta={reservadoHasta} />
-          </div>
-          <div className="flex flex-1 flex-col rounded-2xl bg-verde/12 p-3.5">
-            <p className="text-xs font-bold text-tinta/70">Tus números</p>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {numeros.map((n) => (
-                <li
-                  key={n}
-                  className="flex h-9 min-w-9 items-center justify-center rounded-xl bg-white px-2 font-titulo font-extrabold tabular-nums shadow-sm"
-                >
-                  {n}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-auto flex items-end justify-between pt-4">
-              <span className="text-sm font-bold">Total a pagar</span>
-              <strong className="font-titulo text-2xl leading-none font-extrabold">{total}</strong>
-            </p>
-          </div>
-        </div>
-
         <form
           id="form-pago"
           onSubmit={(e) => {
@@ -149,7 +145,6 @@ function Formulario({ reserva, onClose }) {
             onChange={(e) => setReferencia(e.target.value)}
           />
         </form>
-      </div>
     </Modal>
   );
 }

@@ -14,7 +14,7 @@ export function CausaModal({ causa, onClose }) {
   const [form, setForm] = useState({
     nombre: causa?.nombre ?? '',
     descripcion: causa?.descripcion ?? '',
-    meta: causa?.meta ?? '',
+    meta: causa?.meta ? Number(causa.meta) : '',
   });
   const [ocupado, ejecutar] = useAccion([['causas-publicas'], ['reporte-causas']]);
   const cambiar = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -37,8 +37,31 @@ export function CausaModal({ causa, onClose }) {
       onClose={onClose}
       icon={HeartHandshake}
       badge="Causas"
-      title={causa ? `Editar ${causa.nombre}` : 'Nueva causa'}
-      description="Estos datos se publican en la web."
+      lado={
+        <article className={`relative isolate max-md:hidden flex min-h-52 w-full flex-col items-center justify-end overflow-hidden rounded-2xl p-4 text-center text-white ${tema.acento}`}>
+          <img
+            src={fotoCausa(tema.id)}
+            alt=""
+            className="absolute inset-0 -z-20 size-full object-cover"
+          />
+          <span
+            className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/65 to-tinta/10"
+            aria-hidden="true"
+          />
+          <span className="mb-2 rounded-full bg-(--acento) px-2.5 py-0.5 text-xs font-bold text-(--sobre-acento)">
+            {tema.texto}
+          </span>
+          <h4 className="font-extrabold">{form.nombre || 'Nombre de la causa'}</h4>
+          <p className="line-clamp-3 text-xs text-white/85">
+            {form.descripcion || 'Descripción de la causa'}
+          </p>
+          {Number(form.meta) > 0 && (
+            <p className="mt-2 text-sm font-extrabold text-ambar">Meta: {formatearBs(form.meta)}</p>
+          )}
+        </article>
+      }
+      title={causa ? 'Editar causa' : 'Nueva causa'}
+      description="Así se verá publicada en la web."
       footer={
         <>
           <Button variant="secondary" size="sm" onClick={onClose}>
@@ -50,10 +73,10 @@ export function CausaModal({ causa, onClose }) {
         </>
       }
     >
-      <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
         <form id="form-causa" onSubmit={guardar} className="space-y-3.5">
           <Input
             name="nombre"
+            icon={HeartHandshake}
             label="Nombre"
             required
             minLength={2}
@@ -84,31 +107,6 @@ export function CausaModal({ causa, onClose }) {
             onChange={cambiar}
           />
         </form>
-        <div className={`flex flex-col ${tema.acento}`}>
-          <p className="mb-1.5 text-[13px] font-bold text-tinta/85">Así se verá</p>
-          <article className="relative isolate flex min-h-56 flex-1 flex-col justify-end overflow-hidden rounded-2xl p-4 text-white">
-            <img
-              src={fotoCausa(tema.id)}
-              alt=""
-              className="absolute inset-0 -z-20 size-full object-cover"
-            />
-            <span
-              className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/65 to-tinta/10"
-              aria-hidden="true"
-            />
-            <span className="mb-2 self-start rounded-full bg-(--acento) px-2.5 py-0.5 text-xs font-bold text-(--sobre-acento)">
-              {tema.texto}
-            </span>
-            <h4 className="font-extrabold">{form.nombre || 'Nombre de la causa'}</h4>
-            <p className="line-clamp-3 text-xs text-white/85">
-              {form.descripcion || 'Descripción de la causa'}
-            </p>
-            {Number(form.meta) > 0 && (
-              <p className="mt-2 text-sm font-extrabold text-ambar">Meta: {formatearBs(form.meta)}</p>
-            )}
-          </article>
-        </div>
-      </div>
     </Modal>
   );
 }

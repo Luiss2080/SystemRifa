@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { BarChart3, TrendingUp } from 'lucide-react';
+import { BarChart3, CalendarX2, TrendingUp } from 'lucide-react';
 import { getVentasPorDiaApi } from '../../features/panel/panelApi.js';
 import { formatearBs, sumarMontosBs } from '../../utils/format.js';
 import { PanelCard } from './Hero.jsx';
@@ -67,7 +67,10 @@ export function VentasPorDia({ rifaId }) {
     maximumFractionDigits: 1,
   });
   const vacio = (
-    <p className="m-auto py-10 text-sm text-tinta/70">
+    <p className="m-auto flex flex-col items-center gap-3 py-8 text-center text-sm text-tinta/70">
+      <span className="flex size-12 animate-flotar items-center justify-center rounded-2xl bg-(--acento) text-(--sobre-acento) shadow-lg">
+        <CalendarX2 className="size-6" aria-hidden="true" />
+      </span>
       {data ? 'No hubo pagos confirmados en este período.' : 'Cargando…'}
     </p>
   );

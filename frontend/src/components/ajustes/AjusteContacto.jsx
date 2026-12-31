@@ -1,19 +1,21 @@
-import { Clock, Facebook, Headset, Instagram, Mail, MapPin, Music2, Phone } from 'lucide-react';
+import { Clock, Headset, Mail, MapPin, Phone } from 'lucide-react';
 import { CONTACTO, telefonoLegible } from '../../datos/contacto.js';
+import { PERFILES } from '../../datos/redes.js';
 import { formatoHora, textoHorario } from '../../utils/horario.js';
 import { Interruptor } from '../admin/Interruptor.jsx';
 import { LogoWhatsApp } from '../asistente/LogoWhatsApp.jsx';
 import { BrandLogo } from '../ui/BrandLogo.jsx';
 import { Input } from '../ui/Input.jsx';
+import { LogoRed } from '../ui/Redes.jsx';
 import { Select } from '../ui/Select.jsx';
 import { MarcoAjuste } from './MarcoAjuste.jsx';
 import { useFormularioAjuste } from './useFormularioAjuste.js';
 
-const REDES = [
-  ['facebook', 'Facebook', Facebook, 'https://www.facebook.com/…'],
-  ['instagram', 'Instagram', Instagram, 'https://www.instagram.com/…'],
-  ['tiktok', 'TikTok', Music2, 'https://www.tiktok.com/@…'],
-];
+/** Cada perfil con su logotipo como icono del campo. */
+const PERFILES_CAMPO = PERFILES.map((red) => ({
+  ...red,
+  Icono: ({ className }) => <LogoRed red={red} className={className} />,
+}));
 const DIAS = [
   ['semana', 'Lunes a viernes'],
   ['sabado', 'Sábados'],
@@ -34,7 +36,7 @@ export function AjusteContacto({ guardado }) {
       name={name}
       label={label}
       icon={icon}
-      value={valor[name]}
+      value={valor[name] ?? ''}
       onChange={(e) => cambiar(name, e.target.value)}
       error={errores[name]}
       {...resto}
@@ -69,9 +71,9 @@ export function AjusteContacto({ guardado }) {
         </ul>
         {errores.horario && <p className="mt-1.5 text-xs font-semibold text-rose-700">{errores.horario}</p>}
       </fieldset>
-      <div className="grid gap-3.5 sm:grid-cols-3">
-        {REDES.map(([id, nombre, icon, placeholder]) => (
-          <div key={id}>{campo(id, nombre, icon, { placeholder, maxLength: 200 })}</div>
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        {PERFILES_CAMPO.map(({ id, nombre, Icono, ejemplo }) => (
+          <div key={id}>{campo(id, nombre, Icono, { placeholder: ejemplo, maxLength: 200 })}</div>
         ))}
       </div>
     </MarcoAjuste>
@@ -121,7 +123,7 @@ function Vista({ contacto }) {
     [LogoWhatsApp, telefonoLegible(contacto.whatsapp)],
     [Clock, textoHorario(contacto.horario)],
   ];
-  const redes = REDES.filter(([id]) => contacto[id]);
+  const redes = PERFILES.filter(({ id }) => contacto[id]);
   return (
     <div className="noche flex-1 rounded-2xl p-5">
       <BrandLogo dark />
@@ -135,13 +137,13 @@ function Vista({ contacto }) {
       </ul>
       {redes.length > 0 && (
         <ul className="mt-4 flex gap-2">
-          {redes.map(([id, nombre, Icono]) => (
+          {redes.map((red) => (
             <li
-              key={id}
-              title={nombre}
-              className="flex size-9 animate-brotar items-center justify-center rounded-full bg-white/12"
+              key={red.id}
+              title={red.nombre}
+              className={`flex size-9 animate-brotar items-center justify-center rounded-full ring-1 ring-white/35 ${red.fondo}`}
             >
-              <Icono className="size-4" aria-label={nombre} />
+              <LogoRed red={red} />
             </li>
           ))}
         </ul>

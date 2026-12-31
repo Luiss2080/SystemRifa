@@ -37,7 +37,7 @@ export function EstadosNumero() {
         <div
           key={nombre}
           aria-live="polite"
-          className={`relative isolate flex min-h-56 animate-abrir flex-col justify-center overflow-hidden rounded-3xl bg-(--acento) p-6 text-(--sobre-acento) shadow-xl shadow-tinta/20 sm:p-8 ${acento}`}
+          className={`relative isolate flex min-h-56 animate-abrir flex-col items-center justify-center overflow-hidden rounded-3xl bg-(--acento) p-6 text-(--sobre-acento) shadow-xl shadow-tinta/20 sm:p-8 ${acento}`}
         >
           <Icono
             className="absolute -right-8 -bottom-10 -z-10 size-56 -rotate-12 opacity-20"

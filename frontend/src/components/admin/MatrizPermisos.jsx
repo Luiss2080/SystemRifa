@@ -16,7 +16,7 @@ function Casilla({ rol, permiso, tiene, bloqueada, disabled, onClick }) {
       title={bloqueada ? 'Administración siempre conserva este permiso' : undefined}
       disabled={disabled || bloqueada}
       onClick={onClick}
-      className={`mx-auto flex h-8 w-12 items-center justify-center rounded-lg transition duration-200 enabled:hover:scale-110 disabled:cursor-default ${tiene ? 'bg-verde text-tinta shadow-sm' : 'bg-tinta/5 text-tinta/40 enabled:hover:bg-ambar/40 enabled:hover:text-tinta'}`}
+      className={`mx-auto flex h-8 w-12 max-sm:w-9 items-center justify-center rounded-lg transition duration-200 enabled:hover:scale-110 disabled:cursor-default ${tiene ? 'bg-verde text-tinta shadow-sm' : 'bg-tinta/5 text-tinta/40 enabled:hover:bg-ambar/40 enabled:hover:text-tinta'}`}
     >
       <Icono className="size-4" strokeWidth={tiene ? 3 : 2} aria-hidden="true" />
     </button>
@@ -42,16 +42,16 @@ export function MatrizPermisos({ roles, permisos, editable }) {
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-20 bg-petroleo text-white shadow-md">
             <tr>
-              <th scope="col" className="min-w-44 px-4 py-3 text-left text-xs font-extrabold">
+              <th scope="col" className="px-4 py-3 text-left max-sm:px-2.5 text-xs font-extrabold">
                 Permiso
               </th>
               {roles.map((rol) => (
-                <th key={rol.rolId} scope="col" className="px-3 py-2.5 text-center">
-                  <span className="block text-xs font-extrabold whitespace-nowrap">
+                <th key={rol.rolId} scope="col" className="px-3 py-2.5 text-center max-sm:px-1">
+                  <span className="block text-xs font-extrabold max-sm:text-[10px] sm:whitespace-nowrap">
                     {nombreRol(rol.nombre)}
                   </span>
                   <span className="text-[11px] font-medium text-white/80 tabular-nums">
-                    {rol.permisos.length} permisos
+                    {rol.permisos.length} <span className="max-sm:sr-only">permisos</span>
                   </span>
                 </th>
               ))}
@@ -74,7 +74,7 @@ export function MatrizPermisos({ roles, permisos, editable }) {
                     key={permiso.permisoId}
                     className="border-b border-tinta/5 transition-colors hover:bg-ambar/10"
                   >
-                    <th scope="row" className="px-4 py-2 text-left font-semibold">
+                    <th scope="row" className="px-4 py-2 text-left font-semibold max-sm:px-2.5 max-sm:text-xs">
                       {nombrePermiso(permiso)}
                       {!permiso.estaActivo && (
                         <span className="ml-2 text-xs font-bold text-rose-700">Desactivado</span>
@@ -83,7 +83,7 @@ export function MatrizPermisos({ roles, permisos, editable }) {
                     {roles.map((rol) => {
                       const tiene = rol.permisos.some((p) => p.permisoId === permiso.permisoId);
                       return (
-                        <td key={rol.rolId} className="px-3 py-1.5">
+                        <td key={rol.rolId} className="px-3 py-1.5 max-sm:px-1">
                           <Casilla
                             rol={rol}
                             permiso={permiso}

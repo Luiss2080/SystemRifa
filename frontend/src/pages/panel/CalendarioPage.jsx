@@ -4,21 +4,34 @@ import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight, ListTodo } from
 import { EventosDia } from '../../components/calendario/EventosDia.jsx';
 import { diaDe, grillaMes, moverMes, nombreDia, nombreMes, TIPOS } from '../../components/calendario/fechas.js';
 import { MesCalendario } from '../../components/calendario/MesCalendario.jsx';
-import { PanelCard, PanelHero, PanelKpiGrid } from '../../components/panel/PanelKit.jsx';
+import { PanelCard, PanelFilterBar, PanelHero, PanelKpiGrid } from '../../components/panel/PanelKit.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { ErrorState } from '../../components/ui/Feedback.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { getCalendarioApi } from '../../features/panel/panelApi.js';
+import { useEstadoUrl } from '../../hooks/useEstadoUrl.js';
+import { formatearFecha, parteDe } from '../../utils/format.js';
 
 const COLOR_TIPO = { INICIO: 'verde', CIERRE: 'ambar', SORTEO: 'petroleo', RESERVA: 'rosa' };
+const MESES_VECINOS = [-3, -2, -1, 0, 1, 2, 3];
 const conMayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
+
+const CSV = [
+  { label: 'Fecha', csv: (e) => formatearFecha(e.fecha) },
+  { label: 'Tipo', csv: (e) => TIPOS[e.tipo].texto ?? TIPOS[e.tipo].plural },
+  { label: 'Rifa', csv: (e) => e.rifa?.nombre ?? e.nombre },
+  { label: 'Cantidad', csv: (e) => e.cantidad ?? 1 },
+];
 
 export function CalendarioPage() {
   const { esAdmin } = useAuth();
   const hoy = diaDe(Date.now());
-  const [mes, setMes] = useState(() => moverMes(hoy, 0));
-  const [soloTipo, setSoloTipo] = useState(null);
+  const [inicial] = useState(() => ({ mes: moverMes(hoy, 0), tipo: '' }));
+  const [elegida, setElegida] = useEstadoUrl(inicial);
+  const mes = /^\d{4}-\d{2}/.test(elegida.mes) ? elegida.mes : inicial.mes;
+  const soloTipo = elegida.tipo in TIPOS ? elegida.tipo : '';
+  const setMes = (nuevo) => setElegida((e) => ({ ...e, mes: nuevo }));
   const [elegido, setElegido] = useState(null);
   const { dias, rango } = useMemo(() => grillaMes(mes), [mes]);
 
@@ -44,12 +57,14 @@ export function CalendarioPage() {
 
   const agenda = [...porDia].filter(([dia]) => dia.slice(0, 7) === mes.slice(0, 7));
   const titulo = conMayuscula(nombreMes(mes));
+  const eventosDe = (tipo) => delMes.filter((e) => e.tipo === tipo);
+  const cuantos = (tipo) => eventosDe(tipo).reduce((n, e) => n + (e.cantidad ?? 1), 0);
+  const enTipo = (tipo) => eventosDe(tipo).length;
 
   return (
     <>
       <PanelHero
         icon={CalendarDays}
-        sobre="Campañas"
         title="Calendario"
         resalte="de rifas"
         subtitle={
@@ -59,13 +74,13 @@ export function CalendarioPage() {
         }
         actions={
           <div className="flex items-center gap-1.5 sm:gap-2 max-sm:[&_button]:px-3">
-            <Button variant="vidrio" onClick={() => setMes(moverMes(mes, -1))} aria-label="Mes anterior">
+            <Button variant="secondary" onClick={() => setMes(moverMes(mes, -1))} aria-label="Mes anterior">
               <ChevronLeft />
             </Button>
             <strong className="min-w-32 text-center max-sm:text-sm font-titulo font-extrabold" aria-live="polite">
               {titulo}
             </strong>
-            <Button variant="vidrio" onClick={() => setMes(moverMes(mes, 1))} aria-label="Mes siguiente">
+            <Button variant="secondary" onClick={() => setMes(moverMes(mes, 1))} aria-label="Mes siguiente">
               <ChevronRight />
             </Button>
             <Button variant="amber" onClick={() => setMes(moverMes(hoy, 0))} disabled={mes === moverMes(hoy, 0)}>
@@ -77,13 +92,41 @@ export function CalendarioPage() {
       <PanelKpiGrid
         items={Object.entries(TIPOS).map(([tipo, { plural, icon }]) => ({
           label: plural,
-          value: delMes
-            .filter((e) => e.tipo === tipo)
-            .reduce((n, e) => n + (e.cantidad ?? 1), 0),
+          value: cuantos(tipo),
           icon,
           accent: COLOR_TIPO[tipo],
-          trendText: tipo === 'RESERVA' ? 'Números que vencen' : 'En este mes',
+          trendText: `${enTipo(tipo)} de ${delMes.length} fechas`,
+          texto: tipo === 'RESERVA' ? 'Números que vencen en el mes' : `En ${nombreMes(mes)}`,
+          parte: parteDe(enTipo(tipo), delMes.length),
         }))}
+      />
+      <PanelFilterBar
+        descripcion="Elige el mes y el tipo de fecha. El enlace guarda la vista que elegiste."
+        hasActiveFilters={elegida !== inicial}
+        onResetFilters={() => setElegida(inicial)}
+        conteos={{ '': delMes.length, ...Object.fromEntries(Object.keys(TIPOS).map((tipo) => [tipo, eventosDe(tipo).length])) }}
+        csv={{ nombre: 'calendario', columnas: CSV, filas: soloTipo ? eventosDe(soloTipo) : delMes }}
+        selects={[
+          {
+            label: 'Tipo',
+            pestana: true,
+            value: soloTipo,
+            onChange: (tipo) => setElegida((e) => ({ ...e, tipo })),
+            options: [
+              { value: '', label: 'Todas' },
+              ...Object.entries(TIPOS).map(([value, { plural }]) => ({ value, label: plural })),
+            ],
+          },
+          {
+            label: 'Mes',
+            value: mes,
+            onChange: setMes,
+            options: MESES_VECINOS.map((n) => moverMes(mes, n)).map((value) => ({
+              value,
+              label: conMayuscula(nombreMes(value)),
+            })),
+          },
+        ]}
       />
       <div className="grid gap-3 lg:grid-cols-[2.2fr_1fr]">
         <PanelCard
@@ -101,19 +144,6 @@ export function CalendarioPage() {
           subtitle="Hora de Bolivia"
           accent="verde"
         >
-          <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label="Ver solo un tipo">
-            {Object.entries(TIPOS).map(([tipo, { plural, punto }]) => (
-              <button
-                key={tipo}
-                type="button"
-                aria-pressed={soloTipo === tipo}
-                onClick={() => setSoloTipo(soloTipo === tipo ? null : tipo)}
-                className="flex items-center gap-1.5 rounded-full border border-tinta/15 px-2.5 py-1 text-xs font-bold transition hover:border-tinta/40 aria-pressed:bg-tinta aria-pressed:text-white"
-              >
-                <span className={`size-2 rounded-full ${punto}`} /> {plural}
-              </button>
-            ))}
-          </div>
           {agenda.length > 0 ? (
             <div className="space-y-4 lg:max-h-[33rem] lg:overflow-y-auto lg:pr-1">
               {agenda.map(([dia, eventos]) => (
@@ -144,6 +174,9 @@ export function CalendarioPage() {
           badge="Calendario"
           icon={CalendarDays}
           maxWidth="max-w-lg"
+          datos={Object.entries(TIPOS)
+            .map(([tipo, { plural, icon }]) => [icon, plural, (porDia.get(elegido) ?? []).filter((e) => e.tipo === tipo).length])
+            .filter(([, , cantidad]) => cantidad > 0)}
         >
           <EventosDia eventos={porDia.get(elegido) ?? []} />
         </Modal>

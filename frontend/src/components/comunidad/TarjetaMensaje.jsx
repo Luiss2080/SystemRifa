@@ -13,7 +13,7 @@ export function TarjetaMensaje({ mensaje, turno = 0, conCausa = false, className
   const { alias, texto, causa, creadoEn } = mensaje;
   return (
     <figure
-      className={`group relative isolate flex flex-col overflow-hidden rounded-2xl p-4 shadow-lg shadow-tinta/15 transition duration-300 hover:z-10 hover:scale-[1.03] hover:rotate-0 hover:shadow-2xl ${COLORES[turno % 3]} ${className}`}
+      className={`group relative isolate flex flex-col overflow-hidden rounded-2xl p-4 text-center shadow-lg shadow-tinta/15 transition duration-300 hover:z-10 hover:scale-[1.03] hover:rotate-0 hover:shadow-2xl ${COLORES[turno % 3]} ${className}`}
     >
       <Quote
         aria-hidden="true"
@@ -22,7 +22,7 @@ export function TarjetaMensaje({ mensaje, turno = 0, conCausa = false, className
       <blockquote className="flex-1 text-sm leading-relaxed font-semibold text-pretty break-words whitespace-pre-line">
         {texto}
       </blockquote>
-      <figcaption className="mt-3 flex items-center gap-2.5 border-t border-dashed border-current/30 pt-3">
+      <figcaption className="mt-3 flex items-center justify-center gap-2.5 border-t border-dashed border-current/30 pt-3">
         <Avatar nombre={alias} className="ring-2 ring-white" />
         <span className="min-w-0 text-xs">
           <strong className="block truncate font-extrabold">@{alias}</strong>

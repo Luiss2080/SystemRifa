@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, CheckCircle2, Columns3, Gift, Hourglass, PackageCheck, SlidersHorizontal, Table2, Trophy, UserRound, Wallet } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Columns3, Eye, Gift, Hourglass, PackageCheck, SlidersHorizontal, Table2, Trophy, UserRound, Wallet } from 'lucide-react';
 import { TableroEntregas } from '../../components/admin/TableroEntregas.jsx';
 import { EntregaModal } from '../../components/organizador/EntregaModal.jsx';
 import { CambioVista } from '../../components/panel/CambioVista.jsx';
@@ -11,7 +11,10 @@ import { DataTable } from '../../components/ui/DataTable.jsx';
 import { EmptyState, ErrorState, FullPageSpinner } from '../../components/ui/Feedback.jsx';
 import { getEntregasApi } from '../../features/panel/panelApi.js';
 import { useFiltros } from '../../hooks/useFiltros.js';
-import { formatearBs, formatearFecha, sumarMontosBs } from '../../utils/format.js';
+import { formatearBs, formatearFecha, formatearMonto, parteDe, sumarMontosBs } from '../../utils/format.js';
+import { Identidad } from '../../components/ui/Identidad.jsx';
+import { dibujoPremio } from '../../datos/premios.js';
+import { FichaEntrega } from '../../components/admin/FichaEntrega.jsx';
 
 const VISTAS = [
   { id: 'tablero', texto: 'Tablero', icon: Columns3 },
@@ -50,17 +53,14 @@ const COLUMNAS = [
     key: 'premio',
     label: 'Premio',
     icon: Gift,
-    render: (p) => (
-      <>
-        <p className="font-extrabold">{p.nombre}</p>
-        <p className="text-xs text-tinta/65">{p.rifa.nombre}</p>
-      </>
-    ),
+    csv: (p) => `${p.nombre} (${p.rifa.nombre})`,
+    render: (p) => <Identidad icono={dibujoPremio(p.nombre)} titulo={p.nombre} apoyo={p.rifa.nombre} />,
   },
   {
     key: 'numero',
     label: 'Número',
     icon: Trophy,
+    csv: (p) => p.numeroTicketGanador,
     render: (p) => (
       <strong className="rounded-full bg-ambar px-3 py-1 tabular-nums">
         {p.numeroTicketGanador}
@@ -71,6 +71,7 @@ const COLUMNAS = [
     key: 'ganador',
     label: 'Ganó',
     icon: UserRound,
+    csv: (p) => p.ganador?.nombre,
     render: (p) => (
       <>
         <p className="font-bold whitespace-nowrap">{p.ganador?.nombre}</p>
@@ -84,13 +85,15 @@ const COLUMNAS = [
     key: 'valor',
     label: 'Valor',
     icon: Wallet,
+    csv: (p) => (p.valor ? formatearMonto(p.valor) : 'Sin valor'),
     cellClassName: 'whitespace-nowrap tabular-nums',
-    render: (p) => (p.valor ? formatearBs(p.valor) : '—'),
+    render: (p) => (p.valor ? formatearBs(p.valor) : 'Sin valor'),
   },
   {
     key: 'sorteo',
     label: 'Sorteo',
     icon: CalendarClock,
+    csv: (p) => formatearFecha(p.fechaSorteo),
     cellClassName: 'whitespace-nowrap text-xs',
     render: (p) => formatearFecha(p.fechaSorteo),
   },
@@ -98,6 +101,7 @@ const COLUMNAS = [
     key: 'estado',
     label: 'Entrega',
     icon: CheckCircle2,
+    csv: (p) => (p.reclamado ? 'Entregado' : 'Pendiente'),
     render: (p) =>
       p.reclamado ? <Badge color="emerald">Entregado</Badge> : <Badge color="amber">Pendiente</Badge>,
   },
@@ -106,6 +110,7 @@ const COLUMNAS = [
 export function AdminEntregasPage() {
   const [vista, setVista] = useState('tablero');
   const [premio, setPremio] = useState(null);
+  const [viendo, setViendo] = useState(null);
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['gestion', 'entregas'],
     queryFn: getEntregasApi,
@@ -118,30 +123,28 @@ export function AdminEntregasPage() {
 
   const pendientes = todos.filter((p) => !p.reclamado);
   const entregados = todos.length - pendientes.length;
+  const porEntregar = Number(sumarMontosBs(pendientes.map((p) => p.valor)));
+  const valorTotal = Number(sumarMontosBs(todos.map((p) => p.valor)));
+  const rifasDe = (lista) => new Set(lista.map((p) => p.rifa.rifaId)).size;
+  const cerradas = rifasDe(todos) - rifasDe(pendientes);
   const columnas = [
     ...COLUMNAS,
     {
       key: 'acciones',
       label: 'Acciones',
       icon: SlidersHorizontal,
-      render: (p) =>
-        p.reclamado ? (
-          <span
-            className="mx-auto block max-w-52 truncate text-xs text-tinta/70"
-            title={p.datosEntrega ?? undefined}
-          >
-            {p.datosEntrega || 'Sin datos anotados'}
-          </span>
-        ) : (
-          <RowActions>
-            <RowActionButton
-              icon={PackageCheck}
-              label="Registrar entrega"
-              tone="primary"
-              onClick={() => setPremio(p)}
-            />
-          </RowActions>
-        ),
+      render: (p) => (
+        <RowActions>
+          <RowActionButton icon={Eye} title={`Ver ${p.nombre}`} tone="view" onClick={() => setViendo(p)} />
+          <RowActionButton
+            icon={PackageCheck}
+            title={p.reclamado ? 'Ya se entregó' : 'Registrar entrega'}
+            tone="primary"
+            disabled={p.reclamado}
+            onClick={() => setPremio(p)}
+          />
+        </RowActions>
+      ),
     },
   ];
 
@@ -149,7 +152,6 @@ export function AdminEntregasPage() {
     <>
       <PanelHero
         icon={PackageCheck}
-        sobre="Campañas"
         title="Entrega"
         resalte="de premios"
         subtitle="A quién le toca cada premio y qué falta entregar."
@@ -161,34 +163,10 @@ export function AdminEntregasPage() {
       />
       <PanelKpiGrid
         items={[
-          {
-            label: 'Por entregar',
-            value: pendientes.length,
-            icon: Hourglass,
-            accent: 'ambar',
-            trendText: pendientes.length ? 'Coordina con quien ganó' : 'Todo al día',
-          },
-          {
-            label: 'Entregados',
-            value: entregados,
-            parte: todos.length ? entregados / todos.length : 0,
-            accent: 'verde',
-            trendText: `de ${todos.length} sorteados`,
-          },
-          {
-            label: 'Valor por entregar',
-            value: formatearBs(sumarMontosBs(pendientes.map((p) => p.valor))),
-            icon: Wallet,
-            accent: 'petroleo',
-            trendText: 'Según el valor cargado',
-          },
-          {
-            label: 'Rifas sorteadas',
-            value: new Set(todos.map((p) => p.rifa.rifaId)).size,
-            icon: Trophy,
-            accent: 'verde',
-            trendText: 'Con premios asignados',
-          },
+          { label: 'Por entregar', value: pendientes.length, icon: Hourglass, accent: pendientes.length ? 'ambar' : 'verde', trendText: `de ${todos.length} sorteados`, texto: pendientes.length ? 'Coordina con quien ganó' : 'Todo al día', parte: parteDe(pendientes.length, todos.length) },
+          { label: 'Entregados', value: entregados, icon: PackageCheck, accent: 'verde', trendText: `de ${todos.length} sorteados`, texto: 'Con entrega registrada', parte: parteDe(entregados, todos.length) },
+          { label: 'Valor por entregar', value: formatearBs(porEntregar), icon: Wallet, accent: 'petroleo', trendText: `de ${formatearBs(valorTotal)}`, texto: 'Según el valor cargado', parte: parteDe(porEntregar, valorTotal) },
+          { label: 'Rifas completas', value: cerradas, icon: Trophy, accent: 'verde', trendText: `de ${rifasDe(todos)} sorteadas`, texto: 'Con todo entregado', parte: parteDe(cerradas, rifasDe(todos)) },
         ]}
       />
       {todos.length === 0 ? (
@@ -200,6 +178,7 @@ export function AdminEntregasPage() {
       ) : (
         <PanelFilterBar
           {...barra}
+          csv={{ nombre: 'entregas', columnas: COLUMNAS, filas: visibles }}
           searchPlaceholder="Premio, rifa, persona o número"
           rightActions={<CambioVista vistas={VISTAS} activa={vista} onChange={setVista} />}
         />
@@ -219,6 +198,16 @@ export function AdminEntregasPage() {
           itemLabel={visibles.length === 1 ? 'premio' : 'premios'}
           emptyTitle="No hay premios con estos filtros"
           emptyDescription="Cambia los filtros o quita la búsqueda."
+        />
+      )}
+      {viendo && (
+        <FichaEntrega
+          premio={viendo}
+          onClose={() => setViendo(null)}
+          onEntregar={() => {
+            setPremio(viendo);
+            setViendo(null);
+          }}
         />
       )}
       {premio && (
