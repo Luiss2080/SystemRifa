@@ -19,7 +19,7 @@ export function TalonRifa({ grupo, onPagar, onLiberar, onBoleto }) {
           <Icono className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-extrabold">{rifa.nombre}</h2>
+          <h2 className="line-clamp-2 leading-tight font-extrabold">{rifa.nombre}</h2>
           <p className="text-xs font-semibold">{texto}</p>
         </div>
         <strong className="shrink-0 font-titulo text-lg font-extrabold tabular-nums">
