@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, LogOut, PanelLeft } from 'lucide-react';
 import { colorPanel } from '../../components/panel/colores.js';
 import { Avatar } from '../../components/ui/Avatar.jsx';
@@ -10,6 +10,19 @@ import { Redes } from '../../components/ui/Redes.jsx';
 export function MenuLateral({ secciones, contadores, persona, corto, onPlegar, abierto, onSalir }) {
   const [cerradas, setCerradas] = useState([]);
   const soloAncho = corto ? 'lg:hidden' : '';
+  const lista = useRef(null);
+  const { pathname } = useLocation();
+
+  // El módulo abierto queda siempre a la vista, aunque la categoría esté más abajo.
+  useEffect(() => {
+    const activo = lista.current?.querySelector('[aria-current=page]');
+    if (!activo) return;
+    const caja = lista.current.getBoundingClientRect();
+    const { top, bottom } = activo.getBoundingClientRect();
+    if (top < caja.top || bottom > caja.bottom) {
+      lista.current.scrollTop += (top + bottom) / 2 - (caja.top + caja.bottom) / 2;
+    }
+  }, [pathname, abierto, corto]);
 
   function alternar(id) {
     setCerradas((lista) => (lista.includes(id) ? lista.filter((x) => x !== id) : [...lista, id]));
@@ -43,7 +56,7 @@ export function MenuLateral({ secciones, contadores, persona, corto, onPlegar, a
         </button>
       </div>
 
-      <nav aria-label="Panel" className="flex-1 space-y-2 overflow-y-auto [scrollbar-width:none]">
+      <nav ref={lista} aria-label="Panel" className="flex-1 space-y-2 overflow-y-auto [scrollbar-width:none]">
         {secciones.map(({ id, titulo, subtitulo, icono: Icono, color, modulos }) => {
           const tono = colorPanel(color);
           const cerrada = cerradas.includes(id) && !corto;
