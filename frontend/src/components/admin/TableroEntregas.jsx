@@ -57,7 +57,7 @@ function Entrega({ premio, color, onEntregar }) {
           <p className="leading-tight font-extrabold">{premio.nombre}</p>
           <Link
             to={`/organizador/rifas/${rifa.rifaId}`}
-            className="block truncate text-xs text-tinta/70 underline-offset-2 hover:underline"
+            className="line-clamp-2 text-xs text-tinta/70 underline-offset-2 hover:underline"
           >
             {rifa.nombre}
           </Link>
