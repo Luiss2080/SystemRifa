@@ -4,8 +4,15 @@ import { EmptyState } from './Feedback.jsx';
 import { PaginationCard } from './Paginacion.jsx';
 import { TableSkeleton } from './Skeleton.jsx';
 
+/** Claves que ocupan toda la fila en el celular: los extremos, las `ancha` y la que quedaría sin pareja. */
+function clavesAnchas(columnas) {
+  const medias = columnas.slice(1, -1).filter(({ ancha }) => !ancha);
+  const sola = medias.length % 2 ? medias.at(-1) : null;
+  return new Set(columnas.filter((c) => c === sola || !medias.includes(c)).map(({ key }) => key));
+}
+
 /**
- * Tabla con encabezados centrados con icono. Cada columna es `{ key, label, icon, render }`.
+ * Tabla con encabezados centrados con icono. Cada columna es `{ key, label, icon, render, ancha }`.
  * En el celular cada fila es una tarjeta, así no se corta ninguna columna.
  * Pagina en el servidor con `onPageChange` o aquí mismo con `clientPageSize`.
  */
@@ -45,6 +52,7 @@ export function DataTable({
   const cantidad = local ? data.length : total || data.length;
   const porPagina = local ? tamanoLocal : pageSize;
   const filas = local ? data.slice((actual - 1) * porPagina, actual * porPagina) : data;
+  const anchas = clavesAnchas(columns);
   const desde = cantidad === 0 ? 0 : (actual - 1) * porPagina + 1;
 
   return (
@@ -106,7 +114,7 @@ export function DataTable({
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={`px-3 py-2.5 max-md:flex max-md:min-w-0 max-md:flex-col max-md:items-center max-md:justify-center max-md:first:col-span-2 max-md:last:col-span-2 ${col.cellClassName || ''}`}
+                      className={`px-3 py-2.5 max-md:flex max-md:min-w-0 max-md:flex-col max-md:items-center max-md:justify-center max-md:px-2 max-md:wrap-anywhere max-md:[&>*]:max-w-full ${anchas.has(col.key) ? 'max-md:col-span-2' : ''} ${col.cellClassName || ''}`}
                     >
                       <span className="mb-1 flex items-center gap-1 text-[11px] font-bold text-tinta/65 md:hidden">
                         {col.icon && <col.icon className="size-3.5 text-(--acento-texto)" aria-hidden="true" />}
