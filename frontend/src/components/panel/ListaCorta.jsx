@@ -27,8 +27,8 @@ export function ListaCorta({ filas, vacio, enlace, ...tarjeta }) {
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-extrabold">{titulo}</span>
-                  <span className="block truncate text-xs text-tinta/70">{detalle}</span>
+                  <span className="line-clamp-2 text-sm leading-tight font-extrabold">{titulo}</span>
+                  <span className="line-clamp-2 text-xs text-tinta/70">{detalle}</span>
                 </span>
                 <span className="shrink-0 text-sm font-extrabold tabular-nums">{extra}</span>
               </Link>

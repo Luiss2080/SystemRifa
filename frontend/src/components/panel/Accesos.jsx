@@ -29,8 +29,8 @@ export function Accesos({ secciones, contadores }) {
                   <Icono className="size-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-extrabold">{texto}</span>
-                  <span className="block truncate text-xs text-tinta/65 max-sm:hidden">{detalle}</span>
+                  <span className="block text-[13px] leading-tight font-extrabold">{texto}</span>
+                  <span className="line-clamp-2 text-xs leading-tight text-tinta/70 max-sm:hidden">{detalle}</span>
                 </span>
                 {cifra ? (
                   <span className="rounded-full bg-ambar px-2 py-0.5 text-[11px] font-extrabold tabular-nums">
