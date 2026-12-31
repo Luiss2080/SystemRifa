@@ -55,10 +55,10 @@ async function contarEventos() {
 /** Lo más útil del detalle en una línea. */
 function resumir({ detalle }) {
   if (!detalle) return '—';
-  const { motivo, observacion, numeros, monto, a, numeroTicket, ganadores } = detalle;
+  const { motivo, observacion, numeros, monto, a, estadoNuevo, numeroTicket, ganadores } = detalle;
   if (motivo || observacion) return motivo || observacion;
   if (monto) return `${formatearBs(monto)}${numeros ? `, números ${[numeros].flat().join(', ')}` : ''}`;
-  if (a) return `Pasó a «${legible(a)}»`;
+  if (a || estadoNuevo) return `Pasó a «${legible(a || estadoNuevo)}»`;
   if (numeroTicket) return `Número ${numeroTicket}`;
   if (ganadores) return `Ganó el ${ganadores.map((g) => g.numeroTicket).join(', ')}`;
   return '—';
