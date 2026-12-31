@@ -126,7 +126,7 @@ export function MisTicketsPage() {
         />
       ) : (
         <>
-          <div className="escalonado grid gap-3 lg:grid-cols-2">
+          <div className="escalonado grid gap-3 lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-2">
             {enPagina.map((grupo) => (
               <TalonRifa
                 key={grupo.id}

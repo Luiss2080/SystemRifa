@@ -47,7 +47,9 @@ export function TalonRifa({ grupo, onPagar, onLiberar, onBoleto }) {
             <CalendarClock className="size-4 text-(--acento-texto)" aria-hidden="true" />
             {sorteada
               ? 'Rifa sorteada o cerrada'
-              : `Cierra: ${tiempoRestante(rifa.fechaFin)}`}
+              : tiempoRestante(rifa.fechaFin) === 'Cerrada'
+                ? 'Cerrada, espera el sorteo'
+                : `Cierra en ${tiempoRestante(rifa.fechaFin)}`}
           </p>
           <div className="flex flex-wrap gap-2">
             {situacion !== 'anulado' && (
