@@ -8,7 +8,7 @@ import {
   getReporteResumenApi,
   getSolicitudesAdminApi,
 } from '../../features/panel/panelApi.js';
-import { formatearBs, formatearFechaCorta } from '../../utils/format.js';
+import { formatearBs, formatearFechaCorta, parteDe } from '../../utils/format.js';
 import { BarrasDinero, Dona } from './Graficos.jsx';
 import { PanelCard } from './Hero.jsx';
 import { PanelKpiGrid } from './Kpi.jsx';
@@ -34,6 +34,10 @@ export function ResumenAdmin() {
     queryFn: () => getConsultasApi({ page: 1, limit: FILAS, estado: 'NUEVA' }),
   });
 
+  const confirmado = Number(resumen?.recaudacionTotalConfirmada ?? 0);
+  const pendiente = Number(resumen?.recaudacionTotalPendiente ?? 0);
+  const activas = resumen?.usuarios.activos ?? 0;
+  const registradas = resumen?.usuarios.totales ?? 0;
   const rifas = resumen?.rifasPorEstado ?? {};
   const recaudado = (causas?.items ?? [])
     .map(({ nombre, recaudadoConfirmado }) => ({ nombre, valor: Number(recaudadoConfirmado) }))
@@ -45,10 +49,10 @@ export function ResumenAdmin() {
     <>
       <PanelKpiGrid
         items={[
-          { label: 'Recaudado', value: formatearBs(resumen?.recaudacionTotalConfirmada), icon: Wallet, trendText: 'Pagos confirmados' },
-          { label: 'Por verificar', value: formatearBs(resumen?.recaudacionTotalPendiente), icon: CreditCard, trendText: `Pagos en espera: ${pagos?.pagination.total ?? 0}` },
-          { label: 'Números vendidos', value: resumen?.ticketsVendidos ?? 0, icon: Ticket, trendText: 'En todas las rifas' },
-          { label: 'Cuentas activas', value: resumen?.usuarios.activos ?? 0, icon: Users, accent: 'verde', trendText: `${resumen?.usuarios.totales ?? 0} registradas` },
+          { label: 'Recaudado', value: formatearBs(confirmado), icon: Wallet, trendText: `de ${formatearBs(confirmado + pendiente)}`, texto: 'Pagos confirmados', parte: parteDe(confirmado, confirmado + pendiente) },
+          { label: 'Por verificar', value: formatearBs(pendiente), icon: CreditCard, trendText: `Pagos en espera: ${pagos?.pagination.total ?? 0}`, texto: 'Parte de lo enviado', parte: parteDe(pendiente, confirmado + pendiente) },
+          { label: 'Números vendidos', value: resumen?.ticketsVendidos ?? 0, icon: Ticket, trendText: 'En todas las rifas', texto: 'Con pago confirmado' },
+          { label: 'Cuentas activas', value: activas, icon: Users, accent: 'verde', trendText: `de ${registradas} registradas`, texto: 'Pueden ingresar', parte: parteDe(activas, registradas) },
         ]}
       />
       <div className="grid gap-3 xl:grid-cols-[1.5fr_1fr]">
