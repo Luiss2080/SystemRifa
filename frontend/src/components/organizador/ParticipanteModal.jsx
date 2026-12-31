@@ -1,4 +1,4 @@
-import { Gift, Lock, Mail, Phone, UserRound } from 'lucide-react';
+import { Banknote, Gift, Hourglass, Lock, Mail, Phone, Ticket, UserRound } from 'lucide-react';
 import { formatearBs } from '../../utils/format.js';
 import { Badge } from '../ui/Badge.jsx';
 import { Modal } from '../ui/Modal.jsx';
@@ -22,7 +22,12 @@ export function ParticipanteModal({ persona, onClose }) {
       open
       onClose={onClose}
       title={`@${persona.alias}`}
-      description={`Aporte confirmado: ${formatearBs(persona.aporte)}`}
+      datos={[
+        [Banknote, 'Aporte confirmado', formatearBs(persona.aporte)],
+        [Ticket, 'Números pagados', rifas.reduce((n, r) => n + r.vendidos.length, 0)],
+        [Hourglass, 'Reservados', rifas.reduce((n, r) => n + r.reservados.length, 0)],
+        [Gift, 'Premios ganados', premios.length],
+      ]}
       badge="Participante"
       icon={UserRound}
       tone="verde"
