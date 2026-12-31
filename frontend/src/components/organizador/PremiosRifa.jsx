@@ -66,7 +66,7 @@ export function PremiosRifa({ rifa, puedeEditar }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm leading-tight font-extrabold">{premio.nombre}</p>
-                  <p className="line-clamp-1 text-xs text-tinta/70">
+                  <p className="line-clamp-1 text-xs max-sm:line-clamp-3 text-tinta/70">
                     {[premio.valor && formatearBs(premio.valor), premio.descripcion]
                       .filter(Boolean)
                       .join(' · ')}
