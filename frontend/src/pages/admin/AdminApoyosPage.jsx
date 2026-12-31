@@ -91,7 +91,7 @@ export function AdminApoyosPage() {
       ancha: true,
       icon: User,
       csv: (m) => `@${m.alias}`,
-      render: (m) => <Identidad persona={m.alias} titulo={`@${m.alias}`} ancho="sm" />,
+      render: (m) => <Identidad persona={m.alias} titulo={`@${m.alias}`} />,
     },
     { key: 'causa', label: 'Causa', icon: HeartHandshake, csv: (m) => m.causa.nombre, render: (m) => m.causa.nombre },
     {
