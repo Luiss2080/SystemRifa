@@ -15,6 +15,7 @@ export function Select({
   onValueChange,
   className = '',
   size = 'md',
+  icon: Icono,
   ...props
 }) {
   const propio = useId();
@@ -36,11 +37,17 @@ export function Select({
       className={className}
     >
       <div className="relative">
+        {Icono && (
+          <Icono
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-(--acento-texto)"
+            aria-hidden="true"
+          />
+        )}
         <select
           id={campoId}
           value={value ?? ''}
           onChange={alCambiar}
-          className={`cursor-pointer appearance-none truncate pr-9 pl-3.5 font-semibold ${size === 'sm' ? 'h-9 text-xs' : 'h-11'} ${estiloCampo(error)}`}
+          className={`cursor-pointer appearance-none truncate pr-9 font-semibold ${Icono ? 'pl-10' : 'pl-3.5'} ${size === 'sm' ? 'h-9 text-xs' : 'h-11'} ${estiloCampo(error)}`}
           {...props}
         >
           {placeholder && <option value="">{placeholder}</option>}
