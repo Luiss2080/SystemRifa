@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlarmClock, CalendarCheck, Gift, Heart, SearchX, Store } from 'lucide-react';
 import { Comparador } from '../components/comunidad/Comparador.jsx';
@@ -10,64 +9,68 @@ import { EmptyState, ErrorState } from '../components/ui/Feedback.jsx';
 import { PaginationCard } from '../components/ui/Paginacion.jsx';
 import { CardGridSkeleton } from '../components/ui/Skeleton.jsx';
 import { useFavoritas } from '../hooks/useFavoritas.js';
-import { aCentavos, formatearBs, sinTildes, sumarMontosBs, tiempoRestante } from '../utils/format.js';
+import { aCentavos, formatearBs, formatearFechaCorta, formatearMonto, parteDe, sumarMontosBs, tiempoRestante } from '../utils/format.js';
+import { useFiltros } from '../hooks/useFiltros.js';
+import { usePaginas } from '../hooks/usePaginas.js';
 
 const POR_PAGINA = 9;
 const PRONTO_MS = 72 * 3_600_000;
-const VACIOS = { texto: '', situacion: '', orden: 'recientes' };
 
 const faltan = (r) => new Date(r.fechaFin) - Date.now();
 const abierta = (r) => r.estado !== 'FINALIZADA' && faltan(r) > 0;
 const pronto = (r) => abierta(r) && faltan(r) <= PRONTO_MS;
 
-const SITUACIONES = {
-  abiertas: ['Abiertas', abierta],
-  pronto: ['Cierran pronto', pronto],
-  cerradas: ['Cerradas', (r) => !abierta(r)],
-};
-const ORDENES = {
-  recientes: ['Guardadas hace poco', null],
-  cierre: ['Cierre más cercano', (a, b) => new Date(a.fechaFin) - new Date(b.fechaFin)],
-  precio: ['Menor precio', (a, b) => aCentavos(a.precioTicket) - aCentavos(b.precioTicket)],
-};
-const opciones = (mapa) => Object.entries(mapa).map(([value, [label]]) => ({ value, label }));
+const FILTROS = [
+  {
+    label: 'Situación',
+    options: [
+      { value: '', label: 'Todas' },
+      { value: 'abiertas', label: 'Abiertas' },
+      { value: 'pronto', label: 'Cierran pronto' },
+      { value: 'cerradas', label: 'Cerradas' },
+    ],
+    cumple: (r, v) => ({ abiertas: abierta(r), pronto: pronto(r), cerradas: !abierta(r) })[v],
+  },
+];
+const porCierre = (a, b) => new Date(a.fechaFin) - new Date(b.fechaFin);
+const ORDENES = [
+  { value: 'recientes', label: 'Guardadas hace poco' },
+  { value: 'cierre', label: 'Cierre más cercano', comparar: porCierre },
+  {
+    value: 'precio',
+    label: 'Menor precio',
+    comparar: (a, b) => aCentavos(a.precioTicket) - aCentavos(b.precioTicket),
+  },
+];
+const campos = (r) => [r.nombre, r.causa?.nombre, ...(r.premios ?? []).map((p) => p.nombre)];
+const CSV = [
+  { label: 'Rifa', csv: (r) => r.nombre },
+  { label: 'Causa', csv: (r) => r.causa?.nombre },
+  { label: 'Precio (Bs)', csv: (r) => formatearMonto(r.precioTicket) },
+  { label: 'Cierre', csv: (r) => formatearFechaCorta(r.fechaFin) },
+  { label: 'Situación', csv: (r) => (abierta(r) ? 'Abierta' : 'Cerrada') },
+];
 
 export function MisFavoritasPage() {
   const { consulta, items } = useFavoritas();
   const comparador = useComparador();
-  const [filtros, setFiltros] = useState(VACIOS);
-  const [pagina, setPagina] = useState(1);
-  const filtrar = (cambio) => {
-    setFiltros({ ...filtros, ...cambio });
-    setPagina(1);
-  };
+  const { visibles, barra } = useFiltros(items, { campos, filtros: FILTROS, ordenes: ORDENES });
+  const { enPagina, esUltima, paginacion } = usePaginas(visibles, POR_PAGINA);
 
   if (consulta.isPending) return <CardGridSkeleton count={3} />;
   if (consulta.isError) return <ErrorState onRetry={consulta.refetch} />;
 
   const abiertas = items.filter(abierta);
-  const urgentes = items.filter(pronto).sort(ORDENES.cierre[1]);
-  const enJuego = sumarMontosBs(abiertas.flatMap((r) => (r.premios ?? []).map((p) => p.valor)));
+  const urgentes = items.filter(pronto).sort(porCierre);
 
-  const texto = sinTildes(filtros.texto);
-  const enSituacion = SITUACIONES[filtros.situacion]?.[1] ?? (() => true);
-  const visibles = items.filter(
-    (r) =>
-      enSituacion(r) &&
-      sinTildes([r.nombre, r.causa?.nombre, ...(r.premios ?? []).map((p) => p.nombre)].join(' ')).includes(texto)
-  );
-  const comparar = ORDENES[filtros.orden][1];
-  if (comparar) visibles.sort(comparar);
-  const paginas = Math.max(1, Math.ceil(visibles.length / POR_PAGINA));
-  const actual = Math.min(pagina, paginas);
-  const inicio = (actual - 1) * POR_PAGINA;
-  const enPagina = visibles.slice(inicio, inicio + POR_PAGINA);
+  const sumaPremios = (lista) => Number(sumarMontosBs(lista.flatMap((r) => (r.premios ?? []).map((p) => p.valor))));
+  const enJuego = sumaPremios(abiertas);
+  const enTotal = sumaPremios(items);
 
   return (
     <>
       <PanelHero
         icon={Heart}
-        sobre="Participar"
         title="Tus rifas"
         resalte="favoritas"
         subtitle="Las que guardaste con el corazón, para no perderlas de vista."
@@ -79,10 +82,10 @@ export function MisFavoritasPage() {
       />
       <PanelKpiGrid
         items={[
-          { label: 'Guardadas', value: items.length, icon: Heart, trendText: 'En tu lista' },
-          { label: 'Cierran pronto', value: urgentes.length, icon: AlarmClock, trendText: 'En menos de 3 días' },
-          { label: 'Abiertas', value: abiertas.length, icon: CalendarCheck, trendText: 'Puedes participar' },
-          { label: 'En premios', value: formatearBs(enJuego), icon: Gift, trendText: 'De tus rifas abiertas' },
+          { label: 'Guardadas', value: items.length, icon: Heart, trendText: 'En tu lista', texto: 'Con el corazón encendido' },
+          { label: 'Cierran pronto', value: urgentes.length, icon: AlarmClock, trendText: `de ${abiertas.length} abiertas`, texto: 'En menos de 3 días', parte: parteDe(urgentes.length, abiertas.length) },
+          { label: 'Abiertas', value: abiertas.length, icon: CalendarCheck, trendText: `de ${items.length} guardadas`, texto: 'Puedes participar', parte: parteDe(abiertas.length, items.length) },
+          { label: 'En premios', value: formatearBs(enJuego), icon: Gift, trendText: `de ${formatearBs(enTotal)}`, texto: 'De tus rifas abiertas', parte: parteDe(enJuego, enTotal) },
         ]}
       />
       {urgentes.length > 0 && (
@@ -107,28 +110,9 @@ export function MisFavoritasPage() {
         </div>
       )}
       <PanelFilterBar
-        searchValue={filtros.texto}
-        onSearchChange={(valor) => filtrar({ texto: valor })}
+        {...barra}
+        csv={{ nombre: 'mis-favoritas', columnas: CSV, filas: visibles }}
         searchPlaceholder="Rifa, premio o causa"
-        hasActiveFilters={filtros !== VACIOS}
-        onResetFilters={() => {
-          setFiltros(VACIOS);
-          setPagina(1);
-        }}
-        selects={[
-          {
-            label: 'Situación',
-            value: filtros.situacion,
-            onChange: (situacion) => filtrar({ situacion }),
-            options: [{ value: '', label: 'Todas' }, ...opciones(SITUACIONES)],
-          },
-          {
-            label: 'Ordenar por',
-            value: filtros.orden,
-            onChange: (orden) => filtrar({ orden }),
-            options: opciones(ORDENES),
-          },
-        ]}
       />
       {enPagina.length === 0 ? (
         <EmptyState
@@ -152,7 +136,7 @@ export function MisFavoritasPage() {
               comparada={comparador.estaElegida(rifa.rifaId)}
             />
           ))}
-          {actual === paginas && enPagina.length % 3 !== 0 && (
+          {esUltima && enPagina.length % 3 !== 0 && (
             <Link
               to="/explorar"
               className="group flex min-h-52 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-(--acento)/50 bg-white/60 p-6 text-center transition hover:border-(--acento) hover:bg-white"
@@ -169,17 +153,8 @@ export function MisFavoritasPage() {
           )}
         </div>
       )}
-      {paginas > 1 && (
-        <PaginationCard
-          page={actual}
-          totalPages={paginas}
-          total={visibles.length}
-          showingFrom={inicio + 1}
-          showingTo={inicio + enPagina.length}
-          onPageChange={setPagina}
-          itemLabel="rifas"
-          className="rounded-2xl border"
-        />
+      {enPagina.length > 0 && (
+        <PaginationCard {...paginacion} itemLabel="rifas" className="rounded-2xl border" />
       )}
       <Comparador
         rifas={comparador.elegidas}
