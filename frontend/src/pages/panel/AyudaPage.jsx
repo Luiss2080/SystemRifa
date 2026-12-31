@@ -61,7 +61,7 @@ export function AyudaPage() {
       <PanelFilterBar
         searchValue={texto}
         onSearchChange={(valor) => setFiltros((f) => ({ ...f, texto: valor }))}
-        searchPlaceholder="¿Qué necesitas hacer? Reservar, pagar, sorteo…"
+        searchPlaceholder="Reservar, pagar, sorteo…"
         hasActiveFilters={Boolean(texto || grupo !== 'todas')}
         onResetFilters={() => setFiltros(INICIAL)}
         conteos={Object.fromEntries([['todas', propias.length], ...fichas.map((g) => [g.id, g.cantidad])])}

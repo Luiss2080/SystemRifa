@@ -63,7 +63,7 @@ export function BarraSuperior({ modulo, secciones, contadores, persona, onAbrirM
               Panel de control
             </p>
             <p
-              className={`w-fit max-w-full truncate rounded-full px-2.5 py-0.5 text-[11px] font-bold max-sm:text-sm ${color.suave}`}
+              className={`w-fit max-w-full truncate rounded-full px-2.5 py-0.5 text-[11px] font-bold max-sm:px-2 max-sm:text-xs ${color.suave}`}
             >
               {modulo.texto}
             </p>
