@@ -88,6 +88,7 @@ export function AdminApoyosPage() {
     {
       key: 'alias',
       label: 'Alias',
+      ancha: true,
       icon: User,
       csv: (m) => `@${m.alias}`,
       render: (m) => <Identidad persona={m.alias} titulo={`@${m.alias}`} ancho="sm" />,

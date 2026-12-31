@@ -52,6 +52,7 @@ const COLUMNAS = [
   {
     key: 'organizador',
     label: 'Organiza',
+    ancha: true,
     icon: UserRound,
     render: (r) => (
       <>

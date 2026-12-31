@@ -99,6 +99,7 @@ export function AdminUsuariosPage() {
     {
       key: 'contacto',
       label: 'Contacto',
+      ancha: true,
       icon: Mail,
       csv: (u) => `${u.email} ${u.telefono ?? ''}`.trim(),
       render: (u) => (
