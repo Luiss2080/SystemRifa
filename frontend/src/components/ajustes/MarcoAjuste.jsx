@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, RotateCcw, Save } from 'lucide-react';
+import { Eye, RotateCcw, Save, Undo2 } from 'lucide-react';
 import { PanelCard } from '../panel/Hero.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
@@ -67,6 +67,7 @@ export function MarcoAjuste({ formulario, icon, title, subtitle, accent, vistaPr
         title="¿Restablecer esta sección?"
         message="Se borra lo que guardaste aquí y la web vuelve a los valores iniciales."
         confirmText="Restablecer"
+        datos={[[Undo2, 'Vuelve a', 'Los valores iniciales']]}
       />
     </div>
   );
