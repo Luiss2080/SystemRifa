@@ -6,7 +6,6 @@ import { formatearFecha } from '../../utils/format.js';
 import { Badge } from '../ui/Badge.jsx';
 import { DataTable } from '../ui/DataTable.jsx';
 import { ErrorState } from '../ui/Feedback.jsx';
-import { Select } from '../ui/Select.jsx';
 import { legible, nombrePermiso, nombreRol, OPERACIONES } from './etiquetas.js';
 
 const POR_PAGINA = 10;
@@ -16,6 +15,7 @@ const COLUMNAS = [
   {
     key: 'operacion',
     label: 'Cambio',
+    ancha: true,
     icon: Activity,
     render: (r) => {
       const [texto, color] = OPERACIONES[r.operacion] || [legible(r.operacion), 'slate'];
@@ -44,11 +44,10 @@ const COLUMNAS = [
   },
 ];
 
-/** Cambios de roles y permisos, del más reciente al más antiguo. */
-export function HistorialPermisos() {
+/** Cambios de roles y permisos, del más reciente al más antiguo. `operacion` deja solo un tipo de cambio. */
+export function HistorialPermisos({ operacion }) {
   const [page, setPage] = useState(1);
   const [porPagina, setPorPagina] = useState(POR_PAGINA);
-  const [operacion, setOperacion] = useState('');
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['admin-historial-permisos', { page, operacion, porPagina }],
     queryFn: () =>
@@ -63,21 +62,6 @@ export function HistorialPermisos() {
       title="Historial de accesos"
       subtitle="Quién dio o quitó cada permiso"
       icon={History}
-      actions={
-        <Select
-          size="sm"
-          aria-label="Tipo de cambio"
-          value={operacion}
-          onValueChange={(valor) => {
-            setOperacion(valor);
-            setPage(1);
-          }}
-          options={[
-            { value: '', label: 'Todos los cambios' },
-            ...Object.entries(OPERACIONES).map(([value, [label]]) => ({ value, label })),
-          ]}
-        />
-      }
       columns={COLUMNAS}
       data={data?.items}
       loading={isPending}

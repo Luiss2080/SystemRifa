@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, FileText, Grid3x3, KeyRound, Layers, Plus, Power, Settings2, ShieldCheck, Trash2, Users } from 'lucide-react';
-import { agruparPorRecurso, esPermisoEsencial, nombrePermiso, nombreRecurso, nombreRol, ROLES_SISTEMA } from '../../components/admin/etiquetas.js';
+import { agruparPorRecurso, esPermisoEsencial, nombrePermiso, nombreRecurso, nombreRol, ROLES_SISTEMA, OPERACIONES } from '../../components/admin/etiquetas.js';
 import { HistorialPermisos } from '../../components/admin/HistorialPermisos.jsx';
 import { Interruptor } from '../../components/admin/Interruptor.jsx';
 import { MatrizPermisos } from '../../components/admin/MatrizPermisos.jsx';
@@ -40,12 +40,16 @@ const VISTAS = [
   { value: 'permisos', label: 'Permisos' },
   { value: 'historial', label: 'Historial' },
 ];
+const TIPOS_CAMBIO = [
+  { value: '', label: 'Todos los cambios' },
+  ...Object.entries(OPERACIONES).map(([value, [label]]) => ({ value, label })),
+];
 
 export function AdminRolesPage() {
   const { tienePermiso } = useAuth();
   const puedeRoles = tienePermiso('roles', 'administrar');
   const puedePermisos = tienePermiso('permisos', 'administrar');
-  const [inicial] = useState({ vista: puedeRoles ? 'matriz' : 'permisos', texto: '', modulo: '' });
+  const [inicial] = useState({ vista: puedeRoles ? 'matriz' : 'permisos', texto: '', modulo: '', operacion: '' });
   const [elegido, setElegido] = useEstadoUrl(inicial);
   const { texto, modulo } = elegido;
   const vistas = VISTAS.filter(({ value }) => (['matriz', 'roles'].includes(value) ? puedeRoles : puedePermisos));
@@ -179,6 +183,16 @@ export function AdminRolesPage() {
     },
   ];
 
+  const porModulo = {
+    label: 'Módulo',
+    campo: 'modulo',
+    options: [{ value: '', label: 'Todos' }, ...modulos.map(([r]) => ({ value: r, label: nombreRecurso(r) }))],
+  };
+  const campos = {
+    matriz: porModulo,
+    permisos: porModulo,
+    historial: { label: 'Tipo de cambio', campo: 'operacion', options: TIPOS_CAMBIO },
+  };
   const csv = {
     roles: { nombre: 'roles', columnas: columnasRoles, filas: rolesVisibles },
     historial: undefined,
@@ -212,29 +226,17 @@ export function AdminRolesPage() {
         searchValue={vista === 'historial' ? undefined : texto}
         onSearchChange={vista === 'historial' ? undefined : elegir('texto')}
         searchPlaceholder={vista === 'roles' ? 'Buscar rol…' : 'Buscar permiso…'}
-        hasActiveFilters={Boolean(texto || modulo)}
-        onResetFilters={() => setElegido((e) => ({ ...e, texto: '', modulo: '' }))}
+        hasActiveFilters={Boolean(texto || modulo || elegido.operacion)}
+        onResetFilters={() => setElegido((e) => ({ ...e, texto: '', modulo: '', operacion: '' }))}
         conteos={{ matriz: permisosVisibles.length, roles: rolesVisibles.length, permisos: permisosVisibles.length }}
         csv={exportable}
         selects={[
           { label: 'Vista', pestana: true, value: vista, onChange: elegir('vista'), options: vistas },
-          ...(vista === 'roles' || vista === 'historial'
-            ? []
-            : [
-                {
-                  label: 'Módulo',
-                  value: modulo,
-                  onChange: elegir('modulo'),
-                  options: [
-                    { value: '', label: 'Todos' },
-                    ...agruparPorRecurso(permisos).map(([r]) => ({ value: r, label: nombreRecurso(r) })),
-                  ],
-                },
-              ]),
+          ...(campos[vista] ? [{ ...campos[vista], value: elegido[campos[vista].campo], onChange: elegir(campos[vista].campo) }] : []),
         ]}
       />
 
-      {vista === 'historial' && <HistorialPermisos />}
+      {vista === 'historial' && <HistorialPermisos key={elegido.operacion} operacion={elegido.operacion} />}
       {vista !== 'historial' && cargando && <TableSkeleton rows={8} />}
       {vista !== 'historial' && consulta.isError && <ErrorState onRetry={consulta.refetch} />}
       {!cargando && !consulta.isError && vista === 'matriz' && (
