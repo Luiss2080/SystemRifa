@@ -24,7 +24,7 @@ const FILTROS = [
     label: 'Situación',
     options: [
       { value: '', label: 'Todas' },
-      ...Object.entries(SITUACIONES).map(([value, { texto }]) => ({ value, label: texto })),
+      ...Object.entries(SITUACIONES).map(([value, { texto }]) => ({ value, label: texto.replace(/^Números /, '').replace(/^./, (l) => l.toUpperCase()) })),
     ],
     cumple: (g, v) => g.situacion === v,
   },
