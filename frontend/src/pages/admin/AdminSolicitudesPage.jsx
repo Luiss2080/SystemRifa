@@ -33,6 +33,7 @@ import {
 import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { ErrorState } from '../../components/ui/Feedback.jsx';
+import { Identidad } from '../../components/ui/Identidad.jsx';
 import { getSolicitudesAdminApi } from '../../features/panel/panelApi.js';
 import { useListado, useTotales } from '../../hooks/useListado.js';
 import { nombrePersona } from '../../utils/format.js';
@@ -42,7 +43,7 @@ const CLAVE = 'admin-solicitudes';
 export function AdminSolicitudesPage() {
   const navigate = useNavigate();
   const [ventana, setVentana] = useState({});
-  const { consulta, filas, total, filtros, paginacion } = useListado({
+  const { consulta, filas, total, filtros, paginacion, exportar } = useListado({
     clave: CLAVE,
     consultar: getSolicitudesAdminApi,
     campos: camposSolicitud,
@@ -60,12 +61,8 @@ export function AdminSolicitudesPage() {
       key: 'solicitante',
       label: 'Solicitante',
       icon: User,
-      render: (s) => (
-        <>
-          <p className="font-semibold">{nombrePersona(s.usuario)}</p>
-          <p className="text-xs text-tinta/65">@{s.usuario?.alias}</p>
-        </>
-      ),
+      csv: (s) => nombrePersona(s.usuario),
+      render: (s) => <Identidad persona={nombrePersona(s.usuario)} apoyo={`@${s.usuario?.alias}`} ancho="sm" />,
     },
     ...columnasSolicitud,
     {
@@ -113,7 +110,6 @@ export function AdminSolicitudesPage() {
     <>
       <PanelHero
         icon={ClipboardList}
-        sobre="Operaciones"
         title="Solicitudes de"
         resalte="rifas"
         subtitle="Revisa la propuesta, confirma el pago de publicación y aprueba para crear la rifa."
@@ -124,7 +120,12 @@ export function AdminSolicitudesPage() {
         }
       />
       <PanelKpiGrid items={cifrasSolicitudes(totales)} />
-      <PanelFilterBar {...filtros} searchPlaceholder="Buscar por rifa, persona o referencia" />
+      <PanelFilterBar
+        {...filtros}
+        conteos={totales}
+        csv={exportar('solicitudes', columnas)}
+        searchPlaceholder="Buscar por rifa, persona o referencia"
+      />
       {consulta.isError ? (
         <ErrorState onRetry={consulta.refetch} />
       ) : (
