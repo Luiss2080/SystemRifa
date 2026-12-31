@@ -26,6 +26,16 @@ export function NovedadModal({ id, onClose }) {
       onClose={onClose}
       icon={icono}
       tone={TONOS[novedad?.tipo]}
+      datos={
+        novedad
+          ? [
+              [CalendarDays, 'Publicada', formatearFechaCorta(novedad.creadoEn)],
+              [UserRound, 'Publica', novedad.publicadoPor],
+              ...(novedad.causa ? [[HeartHandshake, 'Causa', novedad.causa.nombre]] : []),
+              ...(novedad.rifa ? [[Gift, 'Rifa', novedad.rifa.nombre]] : []),
+            ]
+          : []
+      }
       badge={novedad ? texto : 'Novedad'}
       title={novedad?.titulo ?? (isError ? 'No disponible' : 'Cargando…')}
       footer={
@@ -48,23 +58,10 @@ export function NovedadModal({ id, onClose }) {
       {isError && <ErrorState onRetry={refetch} />}
       {!novedad && !isError && <CardGridSkeleton count={1} className="" />}
       {novedad && (
-        <div className={`grid gap-5 md:grid-cols-2 ${acento}`}>
-          <FotoNovedad novedad={novedad} className="min-h-64 rounded-2xl md:min-h-80" />
+        <div className={`space-y-4 ${acento}`}>
+          <FotoNovedad novedad={novedad} className="aspect-[16/8] rounded-2xl" />
           <div>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-tinta/70 [&_svg]:size-3.5 [&>li]:flex [&>li]:items-center [&>li]:gap-1.5">
-              <li>
-                <CalendarDays aria-hidden="true" /> {formatearFechaCorta(novedad.creadoEn)}
-              </li>
-              <li>
-                <UserRound aria-hidden="true" /> {novedad.publicadoPor}
-              </li>
-              {novedad.causa && (
-                <li>
-                  <HeartHandshake aria-hidden="true" /> {novedad.causa.nombre}
-                </li>
-              )}
-            </ul>
-            <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-tinta/85">
+            <p className="text-sm leading-relaxed whitespace-pre-line text-tinta/85">
               {novedad.contenido}
             </p>
             {novedad.montoUsado && (
