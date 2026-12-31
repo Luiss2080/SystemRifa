@@ -54,7 +54,7 @@ export function PanelHero({ icon: Icono, sobre, title, resalte, subtitle, action
       <Onda />
       <nav aria-label="Miga" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-tinta/70">
         <Link to="/panel" className="flex items-center gap-1.5 transition hover:text-(--acento-texto)">
-          <House className="size-3.5 text-(--acento-texto)" aria-hidden="true" /> Sistema
+          <House className="size-3.5 text-(--acento-texto)" aria-hidden="true" /> Panel
         </Link>
         {miga.map((parte, i) => (
           <span key={parte} className="flex items-center gap-1.5">
