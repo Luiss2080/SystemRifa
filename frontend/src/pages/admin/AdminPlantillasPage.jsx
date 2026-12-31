@@ -61,11 +61,12 @@ export function AdminPlantillasPage() {
     {
       key: 'texto',
       label: 'Título y mensaje',
+      ancha: true,
       icon: MessageSquareText,
       csv: (p) => `${p.plantillaTitulo}: ${p.plantillaMensaje}`,
       render: (p) => (
-        <span className="mx-auto block w-80 text-left">
-          <strong className="block truncate">{p.plantillaTitulo}</strong>
+        <span className="mx-auto block w-80 text-left max-md:text-center">
+          <strong className="block md:truncate">{p.plantillaTitulo}</strong>
           <span className="line-clamp-2 text-xs text-tinta/70">{p.plantillaMensaje}</span>
         </span>
       ),
