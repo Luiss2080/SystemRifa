@@ -6,12 +6,19 @@ import { LogoWhatsApp } from '../asistente/LogoWhatsApp.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Modal } from '../ui/Modal.jsx';
+import { StepIndicator } from '../ui/Stepper.jsx';
 
 const EXPLICACION = {
   PENDIENTE: 'Administración está revisando tu comprobante. Tus números siguen reservados.',
   CONFIRMADO: 'Tu pago fue verificado y tus números entran al sorteo.',
   RECHAZADO: 'El pago no pudo verificarse y los números quedaron libres. El motivo está en tus avisos.',
 };
+
+const pasosDe = (estado) => [
+  { label: 'Enviado' },
+  { label: 'En revisión' },
+  { label: estado === 'RECHAZADO' ? 'Rechazado' : 'Confirmado' },
+];
 
 /** Detalle de un pago enviado. */
 export function ModalDetallePago({ pago, onClose }) {
@@ -37,7 +44,7 @@ export function ModalDetallePago({ pago, onClose }) {
           <Badge estado={estado} />
         </span>
       }
-      maxWidth="max-w-xl"
+      maxWidth="max-w-2xl"
       footer={
         <>
           <Button
@@ -56,6 +63,9 @@ export function ModalDetallePago({ pago, onClose }) {
       }
     >
       <div className="space-y-4 text-center">
+        <div className="text-left">
+          <StepIndicator steps={pasosDe(estado)} currentStep={estado === 'PENDIENTE' ? 1 : 3} />
+        </div>
         <p className="rounded-2xl bg-petroleo/10 p-4 text-sm text-balance">{EXPLICACION[estado]}</p>
         {tickets.length > 0 && (
           <div>
