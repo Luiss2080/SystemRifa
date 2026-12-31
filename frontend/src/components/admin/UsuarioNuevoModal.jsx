@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AtSign, Lock, Mail, Phone, UserPlus, UserRound } from 'lucide-react';
+import { AtSign, Lock, Mail, Phone, ShieldCheck, UserPlus, UserRound } from 'lucide-react';
 import { registroRequest } from '../../features/auth/authApi.js';
 import { Button } from '../ui/Button.jsx';
 import { Input } from '../ui/Input.jsx';
@@ -46,8 +46,13 @@ export function UsuarioNuevoModal({ onClose }) {
       icon={UserPlus}
       badge="Usuarios"
       title="Nueva cuenta"
-      description="Empieza como participante. Después puedes darle otros roles."
+      description="Después puedes darle otros roles."
       maxWidth="max-w-3xl"
+      datos={[
+        [UserRound, 'Persona', `${form.nombres} ${form.apellidos}`.trim() || 'Sin nombre todavía'],
+        [AtSign, 'Se verá como', form.alias ? `@${form.alias}` : 'Escribe el alias'],
+        [ShieldCheck, 'Rol inicial', 'Participante'],
+      ]}
       footer={
         <>
           <Button variant="secondary" size="sm" onClick={onClose}>
