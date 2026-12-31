@@ -1,5 +1,5 @@
 /** Lista de datos con icono dentro de una ventana. Cada dato es `[icono, nombre, valor]`. */
-export function Datos({ datos, className = 'sm:grid-cols-2' }) {
+export function Datos({ datos, className = 'sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2' }) {
   return (
     <dl className={`escalonado grid content-start gap-2.5 ${className}`}>
       {datos.map(([Icono, nombre, valor]) => (
