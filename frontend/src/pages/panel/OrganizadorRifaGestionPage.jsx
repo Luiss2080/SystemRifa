@@ -102,7 +102,7 @@ export function OrganizadorRifaGestionPage() {
       parte: parteDe(conteos.RESERVADO, rifa.cantidadTickets),
     },
     {
-      label: finalizada ? 'Premios' : 'Cierre en',
+      label: finalizada ? 'Premios' : 'Cierre',
       value: finalizada ? rifa.premios.length : tiempoRestante(rifa.fechaFin),
       icon: finalizada ? Trophy : CalendarClock,
       accent: 'verde',
