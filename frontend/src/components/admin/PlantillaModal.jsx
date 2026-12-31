@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Eye, Mail, Plus } from 'lucide-react';
+import { Mail, Plus } from 'lucide-react';
 import {
   actualizarTipoNotificacionApi,
   crearTipoNotificacionApi,
@@ -90,12 +90,21 @@ export function PlantillaModal({ tipo, onClose }) {
       onClose={onClose}
       icon={Mail}
       badge="Plantillas"
+      lado={
+        <VistaPlantilla
+          codigo={form.codigo}
+          titulo={form.plantillaTitulo}
+          mensaje={form.plantillaMensaje}
+          variables={variables}
+          className="w-full text-tinta"
+        />
+      }
       title={tipo ? evento(tipo.codigo).nombre : 'Nueva plantilla'}
-      description="Texto del aviso que recibe cada cuenta."
+      description="Así llega el aviso a cada cuenta."
       maxWidth="max-w-4xl"
       footer={
         <>
-          <span className="mr-auto flex items-center gap-2 text-xs font-bold">
+          <span className="flex items-center gap-2 text-xs font-bold">
             <Interruptor
               activo={form.estaActivo}
               etiqueta="Enviar este aviso"
@@ -112,7 +121,6 @@ export function PlantillaModal({ tipo, onClose }) {
         </>
       }
     >
-      <div className="grid gap-5 md:grid-cols-2">
         <form id="form-plantilla" onSubmit={guardar} className="space-y-3.5">
           {!tipo && (
             <Input
@@ -149,19 +157,6 @@ export function PlantillaModal({ tipo, onClose }) {
             </div>
           </div>
         </form>
-        <div className="flex flex-col">
-          <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-bold text-tinta/85">
-            <Eye className="size-4" /> Vista previa
-          </p>
-          <VistaPlantilla
-            codigo={form.codigo}
-            titulo={form.plantillaTitulo}
-            mensaje={form.plantillaMensaje}
-            variables={variables}
-            className="flex-1"
-          />
-        </div>
-      </div>
     </Modal>
   );
 }
