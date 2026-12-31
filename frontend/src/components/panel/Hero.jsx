@@ -12,7 +12,7 @@ function Onda() {
       viewBox="0 0 400 60"
       preserveAspectRatio="none"
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 right-0 -z-10 h-13 w-[55%] max-w-md animate-linea max-sm:h-7 max-sm:w-[40%]"
+      className="pointer-events-none absolute top-0 right-0 -z-10 h-13 w-[55%] max-w-md animate-linea max-sm:h-4 max-sm:w-[45%]"
     >
       <defs>
         <linearGradient id="onda-panel">
@@ -88,7 +88,7 @@ export function PanelHero({ icon: Icono, sobre, title, resalte, subtitle, action
             {subtitle && <p className="mt-0.5 max-w-3xl text-sm text-tinta/70">{subtitle}</p>}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-center print:hidden">
           {children}
           <Actualizar />
           {actions}
