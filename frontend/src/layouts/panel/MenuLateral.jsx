@@ -4,6 +4,7 @@ import { ChevronDown, LogOut, PanelLeft } from 'lucide-react';
 import { colorPanel } from '../../components/panel/colores.js';
 import { Avatar } from '../../components/ui/Avatar.jsx';
 import { BrandMark } from '../../components/ui/BrandLogo.jsx';
+import { Redes } from '../../components/ui/Redes.jsx';
 
 /** Menú del panel por categorías. En pantallas grandes se pliega a solo iconos. */
 export function MenuLateral({ secciones, contadores, persona, corto, onPlegar, abierto, onSalir }) {
@@ -17,7 +18,7 @@ export function MenuLateral({ secciones, contadores, persona, corto, onPlegar, a
   return (
     <aside
       data-guia="menu"
-      className={`fixed inset-y-0 left-0 z-40 flex w-66 flex-col gap-2 border-r border-tinta/10 bg-nube p-2.5 transition-[translate,width,visibility] duration-300 lg:visible lg:translate-x-0 ${corto ? 'lg:w-18' : ''} ${abierto ? 'translate-x-0' : 'invisible -translate-x-full'}`}
+      className={`fixed inset-y-0 left-0 z-40 flex w-66 flex-col gap-2 border-r border-tinta/10 bg-nube p-2.5 print:hidden transition-[translate,width,visibility] duration-300 lg:visible lg:translate-x-0 ${corto ? 'lg:w-18' : ''} ${abierto ? 'translate-x-0' : 'invisible -translate-x-full'}`}
     >
       <div
         className={`flex shrink-0 items-center gap-2.5 rounded-2xl bg-linear-to-br from-tinta to-petroleo p-2.5 text-white shadow-lg shadow-tinta/20 ${corto ? 'lg:flex-col' : ''}`}
@@ -78,7 +79,7 @@ export function MenuLateral({ secciones, contadores, persona, corto, onPlegar, a
               >
                 <ul
                   inert={cerrada}
-                  className={`min-h-0 space-y-0.5 overflow-hidden ${corto ? 'max-lg:mt-1 max-lg:pl-4' : 'mt-1 pl-4'}`}
+                  className={`relative min-h-0 space-y-0.5 overflow-hidden before:absolute before:inset-y-1 before:left-3.5 before:border-l-2 before:border-dotted before:border-(--acento)/60 ${corto ? 'max-lg:mt-1 max-lg:pl-6 lg:before:hidden' : 'mt-1 pl-6'}`}
                 >
                   {modulos.map((modulo) => (
                     <Enlace
@@ -95,15 +96,23 @@ export function MenuLateral({ secciones, contadores, persona, corto, onPlegar, a
         })}
       </nav>
 
+      <Redes tamano="xs" className={`shrink-0 ${soloAncho}`} />
+
       <Link
         to="/perfil"
         title={persona.nombre}
         className="flex shrink-0 items-center gap-2.5 rounded-2xl border border-tinta/10 bg-white p-2 shadow-xs transition hover:border-petroleo/50"
       >
-        <Avatar nombre={persona.nombre} />
+        <span className="relative">
+          <Avatar nombre={persona.nombre} />
+          <span
+            title="En línea"
+            className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-white bg-verde"
+          />
+        </span>
         <span className={`min-w-0 ${soloAncho}`}>
           <span className="block truncate text-xs font-bold">{persona.nombre}</span>
-          <span className="block truncate text-[11px] text-tinta/65">@{persona.alias}</span>
+          <span className="block truncate text-[11px] text-tinta/65">@{persona.alias} · En línea</span>
         </span>
       </Link>
       <button
@@ -126,9 +135,13 @@ function Enlace({ texto, to, icono: Icono, cifra, urgente, corto }) {
         to={to}
         end={to !== '/organizador/rifas'}
         title={texto}
-        className="group/enlace relative flex items-center gap-2 rounded-xl px-1.5 py-1 text-[13px] font-semibold text-tinta/75 transition hover:bg-(--acento)/10 hover:text-tinta aria-[current=page]:bg-(--acento)/20 aria-[current=page]:font-extrabold aria-[current=page]:text-tinta aria-[current=page]:shadow-[inset_3px_0_0_var(--acento)]"
+        className="group/enlace relative flex items-center gap-1.5 rounded-xl px-1 py-1 text-[13px] font-semibold text-tinta/75 transition hover:bg-(--acento)/10 hover:text-tinta aria-[current=page]:bg-(--acento)/20 aria-[current=page]:font-extrabold aria-[current=page]:text-tinta border border-transparent aria-[current=page]:border-(--acento)/50"
       >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg transition duration-300 group-hover/enlace:scale-110 group-hover/enlace:-rotate-6 group-aria-[current=page]/enlace:bg-(--acento) group-aria-[current=page]/enlace:text-(--sobre-acento)">
+        <span
+          aria-hidden="true"
+          className={`absolute top-1/2 -left-3.5 size-2 -translate-y-1/2 rounded-full border-2 border-(--acento) bg-white transition group-aria-[current=page]/enlace:bg-(--acento) group-aria-[current=page]/enlace:ring-4 group-aria-[current=page]/enlace:ring-(--acento)/25 ${corto ? 'lg:hidden' : ''}`}
+        />
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-tinta/10 bg-white text-(--acento-texto) shadow-xs transition duration-300 group-hover/enlace:scale-110 group-hover/enlace:-rotate-6 group-aria-[current=page]/enlace:bg-(--acento) group-aria-[current=page]/enlace:text-(--sobre-acento)">
           <Icono className="size-4" aria-hidden="true" />
         </span>
         <span className={`flex-1 truncate ${corto ? 'lg:hidden' : ''}`}>{texto}</span>
