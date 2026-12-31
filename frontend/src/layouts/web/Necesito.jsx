@@ -3,10 +3,10 @@ import { LogoWhatsApp } from '../../components/asistente/LogoWhatsApp.jsx';
 import { useAjustes } from '../../hooks/useAjustes.js';
 
 const EJEMPLOS = [
-  'publicar una rifa para mi causa',
+  'publicar una rifa',
   'ayuda con mi pago',
   'saber si mi número ganó',
-  'coordinar la entrega de un premio',
+  'coordinar mi premio',
 ];
 const CAMBIO_MS = 2800;
 
