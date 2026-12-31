@@ -9,7 +9,7 @@ import { ErrorState } from '../ui/Feedback.jsx';
 import { Select } from '../ui/Select.jsx';
 import { legible, nombrePermiso, nombreRol, OPERACIONES } from './etiquetas.js';
 
-const POR_PAGINA = 12;
+const POR_PAGINA = 10;
 
 const COLUMNAS = [
   { key: 'fecha', label: 'Fecha', icon: CalendarClock, render: (r) => formatearFecha(r.fecha) },
@@ -47,11 +47,12 @@ const COLUMNAS = [
 /** Cambios de roles y permisos, del más reciente al más antiguo. */
 export function HistorialPermisos() {
   const [page, setPage] = useState(1);
+  const [porPagina, setPorPagina] = useState(POR_PAGINA);
   const [operacion, setOperacion] = useState('');
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ['admin-historial-permisos', { page, operacion }],
+    queryKey: ['admin-historial-permisos', { page, operacion, porPagina }],
     queryFn: () =>
-      getHistorialPermisosApi({ page, limit: POR_PAGINA, ...(operacion && { operacion }) }),
+      getHistorialPermisosApi({ page, limit: porPagina, ...(operacion && { operacion }) }),
     placeholderData: keepPreviousData,
   });
 
@@ -84,7 +85,11 @@ export function HistorialPermisos() {
       page={page}
       totalPages={data?.pagination.totalPages}
       total={data?.pagination.total}
-      pageSize={POR_PAGINA}
+      pageSize={porPagina}
+      onPageSizeChange={(cantidad) => {
+        setPorPagina(cantidad);
+        setPage(1);
+      }}
       onPageChange={setPage}
       itemLabel="cambios"
       emptyTitle="Sin cambios registrados"
