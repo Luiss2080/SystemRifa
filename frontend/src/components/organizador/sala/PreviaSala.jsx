@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { History, Play, Trophy } from 'lucide-react';
+import { History, Play, Ticket, Trophy } from 'lucide-react';
 import { useFalta } from '../../../hooks/useFalta.js';
 import { formatearFecha } from '../../../utils/format.js';
 import { CuentaRegresiva } from '../../rifas/CuentaRegresiva.jsx';
@@ -76,6 +76,7 @@ export function PreviaSala({ rifa, numeros, sorteo, ocupado, puedeAdelantar, onS
         badge="Sorteo en vivo"
         variant="primary"
         confirmText="Sortear ahora"
+        datos={[[Ticket, 'Números pagados', cantidad]]}
         loading={ocupado}
         disabled={adelantado && !observacion.trim()}
         message={

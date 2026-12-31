@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { PartyPopper, Trophy } from 'lucide-react';
+import { CalendarClock, PartyPopper, Ticket, Trophy } from 'lucide-react';
 import { dibujoPremio } from '../../datos/premios.js';
 import { realizarSorteoApi } from '../../features/panel/panelApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
+import { formatearFecha } from '../../utils/format.js';
 import { Bolillo, Chispas } from '../ui/Adornos.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Textarea } from '../ui/Input.jsx';
@@ -82,6 +83,11 @@ export function SorteoModal({ rifa, vendidos, onClose }) {
       badge="Sorteo"
       icon={terminado ? PartyPopper : Trophy}
       tone="amber"
+      datos={[
+        [Ticket, 'Números pagados', cantidad],
+        [Trophy, 'Premios en juego', rifa.premios?.length ?? '—'],
+        [CalendarClock, 'Cierre', formatearFecha(rifa.fechaFin)],
+      ]}
       maxWidth="max-w-xl"
       closeOnBackdrop={!enCurso}
       footer={enCurso ? null : terminado ? botonesFinal : botonesConfirmar}
@@ -89,9 +95,6 @@ export function SorteoModal({ rifa, vendidos, onClose }) {
       {!enCurso && !terminado && (
         <div className="space-y-4">
           <p className="rounded-2xl bg-ambar/20 p-3 text-sm">
-            {cantidad === 1
-              ? 'Participa 1 número pagado.'
-              : `Participan ${cantidad} números pagados.`}{' '}
             El sorteo cierra la rifa y <strong>no se puede repetir</strong>.
           </p>
           <Textarea
