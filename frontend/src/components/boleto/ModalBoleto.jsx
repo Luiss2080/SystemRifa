@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Download, Printer, ScanSearch, TicketCheck } from 'lucide-react';
+import { CalendarClock, Download, Hash, Printer, ScanSearch, TicketCheck, Wallet } from 'lucide-react';
 import { dibujoPremio } from '../../datos/premios.js';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { getDetalleRifa } from '../../features/rifas/publicApi.js';
@@ -64,6 +64,11 @@ export function ModalBoleto({ grupo, onClose }) {
       description={SITUACIONES[situacion].texto}
       icon={TicketCheck}
       tone="verde"
+      datos={[
+        [Hash, 'Número', numero],
+        [Wallet, 'Precio', formatearBs(rifa.precioTicket)],
+        [CalendarClock, 'Cierre', formatearFecha(rifa.fechaFin)],
+      ]}
       maxWidth="max-w-3xl"
       footer={
         <>
