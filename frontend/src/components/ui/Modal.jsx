@@ -74,7 +74,7 @@ function Ventana({
     >
       <div className="relative grid max-h-[calc(100dvh-2rem)] max-md:grid-rows-[auto_minmax(0,1fr)] md:min-h-96 md:grid-cols-[minmax(15rem,0.62fr)_minmax(0,1.38fr)]">
         <header
-          className={`relative isolate flex flex-col items-center justify-center gap-3 overflow-y-auto bg-linear-to-br px-5 py-4 text-center [scrollbar-width:none] max-md:max-h-[38dvh] md:px-6 md:py-8 ${tono.lado}`}
+          className={`relative isolate flex flex-col items-center justify-center gap-3 overflow-y-auto bg-linear-to-br px-5 py-4 text-center [scrollbar-width:none] max-md:max-h-[48dvh] md:px-6 md:py-8 ${tono.lado}`}
         >
           <span className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
             <Icono className="absolute -bottom-10 -left-10 size-52 rotate-12 opacity-10 max-md:hidden" strokeWidth={1.2} />
@@ -131,12 +131,12 @@ function DatosLado({ datos }) {
       {datos.map(([Icono, nombre, valor]) => (
         <div
           key={nombre}
-          className="flex items-center gap-2.5 rounded-2xl border border-current/15 bg-white/15 px-3 py-2 text-left"
+          className="flex items-center gap-2.5 rounded-2xl border border-current/15 bg-white/15 px-3 py-2 text-left max-md:gap-2 max-md:px-2 max-md:last:odd:col-span-2 max-md:last:odd:justify-center"
         >
           <Icono className="size-4 shrink-0" aria-hidden="true" />
           <span className="min-w-0">
             <dt className="text-[11px] leading-tight font-semibold opacity-90">{nombre}</dt>
-            <dd className="text-sm leading-tight font-extrabold wrap-anywhere">{valor}</dd>
+            <dd className="text-sm leading-tight font-extrabold wrap-anywhere max-md:text-xs max-md:tracking-tight">{valor}</dd>
           </span>
         </div>
       ))}
