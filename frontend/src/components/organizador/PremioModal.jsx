@@ -14,7 +14,7 @@ export function PremioModal({ rifaId, premio, onClose }) {
   const [form, setForm] = useState({
     nombre: premio?.nombre ?? '',
     descripcion: premio?.descripcion ?? '',
-    valor: premio?.valor ?? '',
+    valor: premio?.valor ? Number(premio.valor) : '',
   });
   const [ocupado, ejecutar] = useAccion(clavesRifa(rifaId));
   const cambiar = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }));
