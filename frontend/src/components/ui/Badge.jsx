@@ -32,6 +32,10 @@ const ESTADOS = {
   RESUELTA: ['emerald', 'Resuelta'],
 };
 
+/** Nombre legible de un estado, por ejemplo para un archivo exportado. */
+// eslint-disable-next-line react-refresh/only-export-components
+export const textoEstado = (estado) => ESTADOS[estado]?.[1] ?? estado;
+
 /** Insignia de estado. Sin contenido propio escribe el nombre legible del estado. */
 export function Badge({ children, color, estado, className = '' }) {
   const [colorEstado, texto] = ESTADOS[estado] || [];

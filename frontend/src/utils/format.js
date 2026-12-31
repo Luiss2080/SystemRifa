@@ -135,3 +135,9 @@ export function nombrePersona(usuario) {
   if (!usuario) return 'Sin datos';
   return [usuario.nombres, usuario.apellidos].filter(Boolean).join(' ') || `@${usuario.alias}`;
 }
+
+/** Parte de un total, de 0 a 1. Sin total la parte es 0, nunca un valor inventado. */
+export function parteDe(valor, total) {
+  const todo = Number(total);
+  return todo > 0 ? Math.min(1, Math.max(0, Number(valor) / todo)) : 0;
+}
