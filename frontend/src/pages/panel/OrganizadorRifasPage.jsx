@@ -1,18 +1,7 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  AlertTriangle,
-  Banknote,
-  CalendarClock,
-  CheckCircle2,
-  ExternalLink,
-  FilePlus2,
-  Gift,
-  Settings2,
-  SlidersHorizontal,
-  Ticket,
-  Trophy,
-} from 'lucide-react';
+import { AlertTriangle, Banknote, CalendarClock, CheckCircle2, ExternalLink, Eye, FilePlus2, Gift, Settings2, SlidersHorizontal, Ticket, Trophy } from 'lucide-react';
 import { AvanceVenta } from '../../components/organizador/AvanceVenta.jsx';
 import {
   PanelFilterBar,
@@ -21,16 +10,18 @@ import {
   RowActionButton,
   RowActions,
 } from '../../components/panel/PanelKit.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
+import { Badge, textoEstado } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { EmptyState, ErrorState } from '../../components/ui/Feedback.jsx';
 import { getMisRifasApi } from '../../features/panel/panelApi.js';
-import { useListado } from '../../hooks/useListado.js';
-import { formatearBs, formatearEntero, formatearFechaCorta, tiempoRestante } from '../../utils/format.js';
+import { useListado, useTotales } from '../../hooks/useListado.js';
+import { formatearBs, formatearEntero, formatearFechaCorta, formatearMonto, parteDe, tiempoRestante } from '../../utils/format.js';
+import { Identidad } from '../../components/ui/Identidad.jsx';
+import { FichaRifa } from '../../components/organizador/FichaRifa.jsx';
 
 const ESTADOS = [
-  { value: '', label: 'Todos los estados' },
+  { value: '', label: 'Todas' },
   { value: 'ACTIVA', label: 'Activas' },
   { value: 'EXTENDIDA', label: 'Extendidas' },
   { value: 'FINALIZADA', label: 'Finalizadas' },
@@ -57,17 +48,14 @@ const COLUMNAS = [
     key: 'nombre',
     label: 'Rifa',
     icon: Gift,
-    render: (r) => (
-      <>
-        <p className="font-extrabold">{r.nombre}</p>
-        <p className="text-xs text-tinta/65">{r.causa?.nombre ?? 'Sin causa asignada'}</p>
-      </>
-    ),
+    csv: (r) => r.nombre,
+    render: (r) => <Identidad icono={Gift} titulo={r.nombre} apoyo={r.causa?.nombre ?? 'Sin causa asignada'} />,
   },
   {
     key: 'precio',
     label: 'Precio',
     icon: Banknote,
+    csv: (r) => formatearMonto(r.precioTicket),
     render: (r) => (
       <strong className="whitespace-nowrap tabular-nums">{formatearBs(r.precioTicket)}</strong>
     ),
@@ -76,6 +64,7 @@ const COLUMNAS = [
     key: 'venta',
     label: 'Venta',
     icon: Ticket,
+    csv: (r) => `${r.conteos.VENDIDO} de ${r.cantidadTickets}`,
     render: (r) => (
       <AvanceVenta conteos={r.conteos} total={r.cantidadTickets} className="mx-auto w-36" />
     ),
@@ -84,6 +73,7 @@ const COLUMNAS = [
     key: 'premios',
     label: 'Premios',
     icon: Trophy,
+    csv: (r) => r.premiosActivosCount,
     render: (r) =>
       r.premiosActivosCount > 0 ? (
         <strong className="tabular-nums">{r.premiosActivosCount}</strong>
@@ -97,6 +87,7 @@ const COLUMNAS = [
     key: 'cierre',
     label: 'Cierre',
     icon: CalendarClock,
+    csv: (r) => formatearFechaCorta(r.fechaFin),
     render: (r) => (
       <p className="text-xs whitespace-nowrap">
         {formatearFechaCorta(r.fechaFin)}
@@ -110,13 +101,15 @@ const COLUMNAS = [
     key: 'estado',
     label: 'Estado',
     icon: CheckCircle2,
+    csv: (r) => textoEstado(r.estado),
     render: (r) => <Badge estado={r.estado} />,
   },
 ];
 
 export function OrganizadorRifasPage() {
   const navigate = useNavigate();
-  const { consulta, filas, total, filtros, paginacion } = useListado({
+  const [ficha, setFicha] = useState(null);
+  const { consulta, filas, total, filtros, paginacion, exportar } = useListado({
     clave: 'mis-rifas',
     consultar: getMisRifasApi,
     campos,
@@ -131,6 +124,8 @@ export function OrganizadorRifasPage() {
   const vendidos = todas.reduce((n, r) => n + r.conteos.VENDIDO, 0);
   const emitidos = todas.reduce((n, r) => n + r.cantidadTickets, 0);
   const sinPremios = todas.filter((r) => abierta(r) && r.premiosActivosCount === 0).length;
+  const totales = useTotales('mis-rifas', getMisRifasApi, ['ACTIVA', 'EXTENDIDA', 'FINALIZADA']);
+  const abiertas = todas.filter(abierta).length;
   const sinNada = consulta.isSuccess && total === 0 && !filtros.hasActiveFilters;
 
   const columnas = [
@@ -141,9 +136,9 @@ export function OrganizadorRifasPage() {
       icon: SlidersHorizontal,
       render: (r) => (
         <RowActions>
+          <RowActionButton icon={Eye} title={`Ver ${r.nombre}`} tone="view" onClick={() => setFicha(r)} />
           <RowActionButton
             icon={Settings2}
-            label="Gestionar"
             title={`Gestionar ${r.nombre}`}
             tone="primary"
             onClick={() => navigate(`/organizador/rifas/${r.rifaId}`)}
@@ -151,7 +146,7 @@ export function OrganizadorRifasPage() {
           <RowActionButton
             icon={abierta(r) ? ExternalLink : Trophy}
             title={abierta(r) ? 'Ver en la web' : 'Ver el resultado'}
-            tone="view"
+            tone="edit"
             onClick={() => navigate(`/rifas/${r.rifaId}${abierta(r) ? '' : '/resultado'}`)}
           />
         </RowActions>
@@ -163,7 +158,6 @@ export function OrganizadorRifasPage() {
     <>
       <PanelHero
         icon={Gift}
-        sobre="Campañas"
         title="Mis"
         resalte="rifas"
         subtitle="Carga los premios, sigue la venta y realiza el sorteo de cada rifa aprobada."
@@ -175,31 +169,10 @@ export function OrganizadorRifasPage() {
       />
       <PanelKpiGrid
         items={[
-          {
-            label: 'Abiertas',
-            value: todas.filter(abierta).length,
-            icon: Gift,
-            trendText: 'En venta o por sortear',
-          },
-          {
-            label: 'Números vendidos',
-            value: vendidos,
-            parte: emitidos ? vendidos / emitidos : 0,
-            trendText: `de ${formatearEntero(emitidos)}`,
-          },
-          {
-            label: 'Finalizadas',
-            value: todas.filter((r) => !abierta(r)).length,
-            icon: Trophy,
-            trendText: 'Ya cerraron',
-          },
-          {
-            label: 'Sin premios',
-            value: sinPremios,
-            icon: AlertTriangle,
-            accent: sinPremios ? 'rosa' : 'verde',
-            trendText: sinPremios ? 'No se publican todavía' : 'Nada pendiente',
-          },
+          { label: 'Abiertas', value: abiertas, icon: Gift, trendText: `de ${todas.length} rifas`, texto: 'En venta o por sortear', parte: parteDe(abiertas, todas.length) },
+          { label: 'Números vendidos', value: vendidos, icon: Ticket, trendText: `de ${formatearEntero(emitidos)}`, texto: 'Con pago confirmado', parte: parteDe(vendidos, emitidos) },
+          { label: 'Finalizadas', value: todas.length - abiertas, icon: Trophy, trendText: `de ${todas.length} rifas`, texto: 'Ya cerraron', parte: parteDe(todas.length - abiertas, todas.length) },
+          { label: 'Sin premios', value: sinPremios, icon: AlertTriangle, accent: sinPremios ? 'rosa' : 'verde', trendText: `de ${abiertas} abiertas`, texto: sinPremios ? 'No se publican todavía' : 'Nada pendiente', parte: parteDe(sinPremios, abiertas) },
         ]}
       />
       {consulta.isError && <ErrorState onRetry={consulta.refetch} />}
@@ -217,7 +190,12 @@ export function OrganizadorRifasPage() {
       )}
       {!consulta.isError && !sinNada && (
         <>
-          <PanelFilterBar {...filtros} searchPlaceholder="Buscar por rifa o causa" />
+          <PanelFilterBar
+            {...filtros}
+            conteos={totales}
+            csv={exportar('mis-rifas', COLUMNAS)}
+            searchPlaceholder="Buscar por rifa o causa"
+          />
           <DataTable
             title="Rifas aprobadas"
             subtitle="En la barra, verde es vendido y ámbar es reservado"
@@ -233,6 +211,7 @@ export function OrganizadorRifasPage() {
           />
         </>
       )}
+      {ficha && <FichaRifa rifa={ficha} onClose={() => setFicha(null)} />}
     </>
   );
 }
