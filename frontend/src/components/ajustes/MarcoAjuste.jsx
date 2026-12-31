@@ -25,12 +25,11 @@ export function MarcoAjuste({ formulario, icon, title, subtitle, accent, vistaPr
       >
         <form noValidate onSubmit={guardar} className="space-y-3.5">
           {children}
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-tinta/10 pt-3.5">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 border-t border-tinta/10 pt-3.5">
             {guardado && (
               <Button
                 variant="ghost"
                 size="sm"
-                className="mr-auto"
                 disabled={ocupado}
                 onClick={() => setConfirmando(true)}
               >
