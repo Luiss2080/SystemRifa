@@ -169,7 +169,7 @@ export function AdminRifasPage() {
           <RowActionButton
             icon={Eye}
             title={`Ver ${r.nombre}`}
-            tone="edit"
+            tone="view"
             onClick={() => setFicha(r)}
           />
           <RowActionButton
@@ -181,7 +181,7 @@ export function AdminRifasPage() {
           <RowActionButton
             icon={abierta(r) ? ExternalLink : Trophy}
             title={abierta(r) ? 'Ver en la web' : 'Ver el resultado'}
-            tone="view"
+            tone="edit"
             onClick={() => navigate(`/rifas/${r.rifaId}${abierta(r) ? '' : '/resultado'}`)}
           />
         </RowActions>
