@@ -27,6 +27,25 @@ export function DetallePago({ pago, onClose, onConfirmar, onRechazar }) {
       description="Compara la referencia y el monto con el movimiento de la cuenta."
       badge="Comprobante"
       icon={CreditCard}
+      tone="amber"
+      lado={
+        <>
+          <strong className="font-titulo text-3xl leading-none font-extrabold whitespace-nowrap tabular-nums">
+            {formatearBs(pago.monto)}
+          </strong>
+          <span className="rounded-full bg-white">
+            <Badge estado={pago.estado} />
+          </span>
+          {tickets.length > 0 && (
+            <div className="w-full rounded-2xl bg-white/85 p-2.5 text-tinta">
+              <p className="mb-1.5 text-xs font-bold">
+                {tickets.length === 1 ? '1 número' : `${tickets.length} números`}
+              </p>
+              <Numeros tickets={tickets} className="justify-center" />
+            </div>
+          )}
+        </>
+      }
       maxWidth="max-w-3xl"
       footer={
         pago.estado === 'PENDIENTE' ? (
@@ -45,38 +64,17 @@ export function DetallePago({ pago, onClose, onConfirmar, onRechazar }) {
         )
       }
     >
-      <div className="grid gap-3 md:grid-cols-[1fr_1.8fr]">
-        <div className="acento-ambar flex flex-col items-center justify-center gap-2 rounded-2xl bg-(--acento) p-4 text-center text-(--sobre-acento)">
-          <span className="text-xs font-bold">Monto</span>
-          <strong className="font-titulo text-3xl leading-none font-extrabold tabular-nums">
-            {formatearBs(pago.monto)}
-          </strong>
-          <span className="rounded-full bg-white">
-            <Badge estado={pago.estado} />
-          </span>
-          {tickets.length > 0 && (
-            <div className="mt-1 w-full rounded-xl bg-white/85 p-2.5">
-              <p className="mb-1.5 text-xs font-bold">
-                {tickets.length === 1 ? '1 número' : `${tickets.length} números`}
-              </p>
-              <Numeros tickets={tickets} className="max-h-20 justify-center overflow-y-auto" />
-            </div>
-          )}
-        </div>
-        <Datos
-          datos={[
-            [User, 'Participante', nombrePersona(pago.usuario)],
-            [AtSign, 'Alias', pago.usuario?.alias ?? '—'],
-            [Gift, 'Rifa', pago.rifa?.nombre ?? '—'],
-            [CreditCard, 'Método', metodoPago(pago.metodo).nombre],
-            [Hash, 'Referencia', pago.referencia || 'Sin referencia'],
-            [CalendarDays, 'Registrado', formatearFecha(pago.fecha)],
-            ...(pago.verificador
-              ? [[ShieldCheck, 'Revisado por', `@${pago.verificador.alias}`]]
-              : []),
-          ]}
-        />
-      </div>
+      <Datos
+        datos={[
+          [User, 'Participante', nombrePersona(pago.usuario)],
+          [AtSign, 'Alias', pago.usuario?.alias ?? '—'],
+          [Gift, 'Rifa', pago.rifa?.nombre ?? '—'],
+          [CreditCard, 'Método', metodoPago(pago.metodo).nombre],
+          [Hash, 'Referencia', pago.referencia || 'Sin referencia'],
+          [CalendarDays, 'Registrado', formatearFecha(pago.fecha)],
+          ...(pago.verificador ? [[ShieldCheck, 'Revisado por', `@${pago.verificador.alias}`]] : []),
+        ]}
+      />
     </Modal>
   );
 }
