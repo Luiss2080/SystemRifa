@@ -43,7 +43,7 @@ export function PanelPestanas({ pestanas, conteos = {}, descarga, children }) {
         <div
           role="group"
           aria-label={pestanas.label}
-          className="flex min-w-0 flex-1 gap-1 max-lg:basis-full max-lg:overflow-x-auto max-lg:[scrollbar-width:none] lg:flex-wrap"
+          className="flex min-w-0 flex-1 flex-wrap gap-1 max-lg:basis-full max-sm:justify-center"
         >
           {pestanas.options.map(({ value, label, cantidad = conteos[value] }) => {
             const Icono = iconoOpcion(value);
@@ -53,7 +53,7 @@ export function PanelPestanas({ pestanas, conteos = {}, descarga, children }) {
                 type="button"
                 aria-pressed={value === pestanas.value}
                 onClick={() => pestanas.onChange(value)}
-                className="group flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-bold whitespace-nowrap text-tinta/75 transition duration-300 hover:bg-(--acento)/12 aria-pressed:bg-(--acento) aria-pressed:text-(--sobre-acento) aria-pressed:shadow-md aria-pressed:shadow-tinta/20"
+                className="group flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] max-sm:h-9 max-sm:gap-1 max-sm:px-2 max-sm:text-xs font-bold whitespace-nowrap text-tinta/75 transition duration-300 hover:bg-(--acento)/12 aria-pressed:bg-(--acento) aria-pressed:text-(--sobre-acento) aria-pressed:shadow-md aria-pressed:shadow-tinta/20"
               >
                 <Icono
                   className="size-4 text-(--acento-texto) group-aria-pressed:text-current"
