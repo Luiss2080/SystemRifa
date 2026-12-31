@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Banknote, Gift } from 'lucide-react';
+import { Banknote, Gift, Trophy } from 'lucide-react';
 import { dibujoPremio } from '../../datos/premios.js';
 import { actualizarPremioApi, crearPremioApi } from '../../features/panel/panelApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
@@ -18,7 +18,6 @@ export function PremioModal({ rifaId, premio, onClose }) {
   });
   const [ocupado, ejecutar] = useAccion(clavesRifa(rifaId));
   const cambiar = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }));
-  const Dibujo = dibujoPremio(form.nombre);
 
   async function guardar(e) {
     e.preventDefault();
@@ -46,8 +45,13 @@ export function PremioModal({ rifaId, premio, onClose }) {
       title={premio ? 'Editar premio' : 'Agregar un premio'}
       description="Se sortean en el orden en que los cargas."
       badge="Premios"
-      icon={Gift}
+      icon={form.nombre.trim() ? dibujoPremio(form.nombre) : Gift}
       tone="amber"
+      datos={[
+        [Gift, 'Así se llamará', form.nombre.trim() || 'Escribe el nombre'],
+        [Banknote, 'Valor', form.valor ? formatearBs(form.valor) : 'Sin valor declarado'],
+        [Trophy, 'Sorteo', premio ? 'Mantiene su turno' : 'Después de los ya cargados'],
+      ]}
       maxWidth="max-w-2xl"
       footer={
         <>
@@ -63,9 +67,8 @@ export function PremioModal({ rifaId, premio, onClose }) {
       <form
         id="premio"
         onSubmit={guardar}
-        className="acento-ambar grid gap-4 sm:grid-cols-[1.6fr_1fr]"
+        className="acento-ambar space-y-4"
       >
-        <div className="space-y-4">
           <Input
             id="premio-nombre"
             label="Nombre del premio"
@@ -95,16 +98,6 @@ export function PremioModal({ rifaId, premio, onClose }) {
             value={form.descripcion}
             onChange={cambiar('descripcion')}
           />
-        </div>
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-(--acento) p-4 text-center text-(--sobre-acento)">
-          <span className="flex size-24 animate-flotar items-center justify-center rounded-3xl bg-white shadow-lg">
-            <Dibujo className="size-14" strokeWidth={1.5} aria-hidden="true" />
-          </span>
-          <strong className="line-clamp-2 font-titulo leading-tight font-extrabold">
-            {form.nombre.trim() || 'Tu premio'}
-          </strong>
-          {form.valor && <span className="text-sm font-bold">{formatearBs(form.valor)}</span>}
-        </div>
       </form>
     </Modal>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Gift, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Banknote, Gift, Pencil, Plus, Ticket, Trash2 } from 'lucide-react';
 import { dibujoPremio } from '../../datos/premios.js';
 import { desactivarPremioApi } from '../../features/panel/panelApi.js';
 import { useAccion } from '../../hooks/useAccion.js';
@@ -110,6 +110,11 @@ export function PremiosRifa({ rifa, puedeEditar }) {
           </>
         }
         confirmText="Retirar premio"
+        datos={[
+          [Gift, 'Premio', ventana.premio?.nombre],
+          [Banknote, 'Valor', ventana.premio?.valor ? formatearBs(ventana.premio.valor) : 'Sin valor declarado'],
+          [Ticket, 'Rifa', rifa.nombre],
+        ]}
       />
     </PanelCard>
   );
