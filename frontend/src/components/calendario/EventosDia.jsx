@@ -30,10 +30,10 @@ export function EventosDia({ eventos }) {
                 <span className="block text-[11px] font-bold text-tinta/70 tabular-nums">
                   {texto} · {horaDe(evento.fecha)}
                 </span>
-                <strong className="block truncate text-sm leading-tight font-extrabold">
+                <strong className="line-clamp-2 text-sm leading-tight font-extrabold">
                   {evento.nombre}
                 </strong>
-                <span className="block truncate text-xs text-tinta/70">{detalleDe(evento)}</span>
+                <span className="line-clamp-2 text-xs text-tinta/70">{detalleDe(evento)}</span>
               </span>
               <ChevronRight
                 className="size-4 shrink-0 text-tinta/40 transition group-hover:translate-x-1 group-hover:text-(--acento-texto)"
