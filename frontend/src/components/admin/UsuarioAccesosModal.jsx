@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Check, KeyRound, Mail, Phone, Plus, ShieldCheck } from 'lucide-react';
+import { Check, KeyRound, Mail, Phone, Power, Plus, ShieldCheck } from 'lucide-react';
 import {
   asignarPermisoUsuarioApi,
   asignarRolUsuarioApi,
@@ -10,7 +10,6 @@ import {
   quitarRolUsuarioApi,
 } from '../../features/panel/panelApi.js';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
-import { Avatar } from '../ui/Avatar.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
 import { ErrorState, Spinner } from '../ui/Feedback.jsx';
@@ -75,6 +74,12 @@ export function UsuarioAccesosModal({ usuario, onClose }) {
       onClose={onClose}
       icon={ShieldCheck}
       badge="Accesos de la cuenta"
+      datos={[
+        [Mail, 'Correo', usuario.email],
+        [Phone, 'Teléfono', usuario.telefono || 'Sin teléfono'],
+        [Power, 'Cuenta', usuario.activo ? 'Activa' : 'Desactivada'],
+        [KeyRound, 'Permisos en total', efectivos.size],
+      ]}
       title={`${usuario.nombres} ${usuario.apellidos}`}
       description={`@${usuario.alias}`}
       footer={
@@ -83,26 +88,6 @@ export function UsuarioAccesosModal({ usuario, onClose }) {
         </Button>
       }
     >
-      <div className="grid gap-4 md:grid-cols-[15rem_1fr]">
-        <aside className="flex self-start md:sticky md:top-0 flex-col items-center gap-3 rounded-2xl bg-nube p-4 text-center">
-          <Avatar nombre={`${usuario.nombres} ${usuario.apellidos}`} size="lg" />
-          <Badge color={usuario.activo ? 'emerald' : 'slate'}>
-            {usuario.activo ? 'Cuenta activa' : 'Cuenta desactivada'}
-          </Badge>
-          <p className="flex items-center gap-1.5 text-xs break-all">
-            <Mail className="size-3.5 shrink-0" /> {usuario.email}
-          </p>
-          <p className="flex items-center gap-1.5 text-xs">
-            <Phone className="size-3.5" /> {usuario.telefono || 'Sin teléfono'}
-          </p>
-          <p className="w-full rounded-xl bg-white py-2.5 text-xs text-tinta/70 shadow-sm">
-            <strong className="block font-titulo text-2xl text-tinta tabular-nums">
-              {efectivos.size}
-            </strong>
-            permisos en total
-          </p>
-        </aside>
-
         {detalle.isPending && <Spinner className="m-auto my-16" />}
         {detalle.isError && <ErrorState onRetry={detalle.refetch} />}
         {detalle.isSuccess && (
@@ -161,7 +146,6 @@ export function UsuarioAccesosModal({ usuario, onClose }) {
             )}
           </div>
         )}
-      </div>
     </Modal>
   );
 }
